@@ -64,6 +64,18 @@ const getWeekday = () =>
 // =====================================================
 
 export default function SupervisorDashboard() {
+  // MOBILE SIDEBAR STATE
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const handleMenuToggle = () => {
+    setSidebarOpen((previous) => !previous);
+  };
+
+  const handleSidebarClose = () => {
+    setSidebarOpen(false);
+  };
+
+  // DASHBOARD STATE
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -259,7 +271,6 @@ export default function SupervisorDashboard() {
       nextStatus = "";
     }
 
-    // Mark only this worker as saving.
     setSavingWorkers((current) => {
       const updated = new Set(current);
       updated.add(worker.id);
@@ -381,16 +392,30 @@ export default function SupervisorDashboard() {
   };
 
   // =====================================================
+  // SHARED LAYOUT PROPS
+  // =====================================================
+
+  const sidebarProps = {
+    open: sidebarOpen,
+    onClose: handleSidebarClose,
+  };
+
+  const headerProps = {
+    onMenuToggle: handleMenuToggle,
+    sidebarOpen,
+  };
+
+  // =====================================================
   // LOADING SCREEN
   // =====================================================
 
   if (loading) {
     return (
       <div className="supervisor-layout">
-        <SupervisorSidebar />
+        <SupervisorSidebar {...sidebarProps} />
 
         <div className="supervisor-main">
-          <SupervisorHeader />
+          <SupervisorHeader {...headerProps} />
 
           <main className="supervisor-dashboard-page">
             <div className="supervisor-dashboard-loading">
@@ -414,10 +439,13 @@ export default function SupervisorDashboard() {
 
   return (
     <div className="supervisor-layout">
-      <SupervisorSidebar />
+      <SupervisorSidebar {...sidebarProps} />
 
       <div className="supervisor-main">
-        <SupervisorHeader onSignOut={handleLogout} />
+        <SupervisorHeader
+          {...headerProps}
+          onSignOut={handleLogout}
+        />
 
         <main className="supervisor-dashboard-page">
           {/* PAGE HEADER */}

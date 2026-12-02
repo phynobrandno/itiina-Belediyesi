@@ -9,7 +9,12 @@ import {
 
 import "./SupervisorLayout.css";
 
-function SupervisorHeader({ profile, onMenuToggle, onSignOut }) {
+function SupervisorHeader({
+  profile,
+  onMenuToggle,
+  onSignOut,
+  sidebarOpen = false,
+}) {
   const [profileOpen, setProfileOpen] = useState(false);
 
   const supervisorName =
@@ -32,15 +37,25 @@ function SupervisorHeader({ profile, onMenuToggle, onSignOut }) {
     onSignOut?.();
   }
 
+  function handleMenuClick() {
+    setProfileOpen(false);
+    onMenuToggle?.();
+  }
+
   return (
     <header className="supervisor-header">
       <div className="supervisor-header-left">
         <button
           type="button"
           className="supervisor-menu-button"
-          onClick={onMenuToggle}
-          aria-label="Open navigation menu"
+          onClick={handleMenuClick}
+          aria-label={
+            sidebarOpen
+              ? "Close navigation menu"
+              : "Open navigation menu"
+          }
           aria-controls="supervisor-sidebar"
+          aria-expanded={sidebarOpen}
         >
           <Menu size={23} />
         </button>
@@ -62,7 +77,9 @@ function SupervisorHeader({ profile, onMenuToggle, onSignOut }) {
           <button
             type="button"
             className="supervisor-profile-button"
-            onClick={() => setProfileOpen((previous) => !previous)}
+            onClick={() =>
+              setProfileOpen((previous) => !previous)
+            }
             aria-expanded={profileOpen}
             aria-label="Open supervisor profile menu"
           >
@@ -100,7 +117,10 @@ function SupervisorHeader({ profile, onMenuToggle, onSignOut }) {
                   <span>{supervisorName}</span>
                 </div>
 
-                <button type="button" onClick={handleSignOut}>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                >
                   <LogOut size={17} />
                   Sign out
                 </button>

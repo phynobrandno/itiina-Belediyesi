@@ -33,7 +33,7 @@ function GrassDecoration() {
   );
 }
 
-function SupervisorSidebar({ open = false, onClose }) {
+function SupervisorSidebar({ open = false, onClose = () => {} }) {
   const navigation = [
     {
       name: "Dashboard",
@@ -61,6 +61,7 @@ function SupervisorSidebar({ open = false, onClose }) {
           className="supervisor-sidebar-overlay"
           onClick={onClose}
           aria-label="Close navigation menu"
+          tabIndex={0}
         />
       )}
 
@@ -70,6 +71,7 @@ function SupervisorSidebar({ open = false, onClose }) {
           open ? "sidebar-open" : ""
         }`}
         aria-label="Supervisor navigation"
+        aria-hidden={!open && window.innerWidth <= 900}
       >
         <div className="supervisor-sidebar-top">
           <div className="supervisor-sidebar-heading">

@@ -1,203 +1,133 @@
 
 /* =========================================
-   GRASSCUT PRO — SUPERVISORS PAGE
-   Modern 3D Floating Admin Design
+   ADMIN SUPERVISORS - 3D FLOATING DESIGN
 ========================================= */
 
 .admin-supervisors-page {
-  --green: #075333;
-  --deep-green: #043c28;
-  --gold: #d5bb70;
-  --text: #183d2c;
-  --muted: #718579;
-  --border: #e2ece5;
-  --surface: #ffffff;
-  --soft-green: #f0f7f2;
+  --supervisor-green: #075333;
+  --supervisor-dark: #063e29;
+  --supervisor-light: #eaf6ee;
+  --supervisor-gold: #d5bb70;
+  --supervisor-text: #173a2b;
 
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 5px 0 35px;
-  color: var(--text);
-  width: 100%;
-  min-width: 0;
+  gap: 24px;
+  padding-bottom: 35px;
+  color: var(--supervisor-text);
 }
 
-/* =========================================
-   PAGE HEADER
-========================================= */
-
-.admin-supervisors-page .gc-page-header,
-.admin-supervisors-page .supervisor-page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
-  margin-bottom: 0;
-}
-
-.admin-supervisors-page h1 {
-  color: var(--deep-green);
-  font-size: 25px;
-  font-weight: 850;
-  letter-spacing: -0.7px;
-  margin: 0;
-}
-
-.admin-supervisors-page .gc-muted {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-/* =========================================
-   STATISTICS GRID
-========================================= */
+/* Statistics layout */
 
 .admin-supervisors-page .supervisor-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  width: 100%;
-  align-items: stretch;
+  gap: 20px;
 }
 
 .admin-supervisors-page .supervisor-stat-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 142px;
-  padding: 20px 22px;
   overflow: hidden;
-
+  padding: 23px;
+  border: 1px solid rgba(7, 83, 51, 0.09);
+  border-radius: 18px;
   background: linear-gradient(
     145deg,
     #ffffff 0%,
     #f5faf6 100%
   );
-
-  border: 1px solid rgba(7, 83, 51, 0.09);
-  border-radius: 17px;
-
   box-shadow:
-    0 7px 16px rgba(4, 60, 40, 0.055),
-    0 2px 5px rgba(4, 60, 40, 0.035),
+    0 8px 18px rgba(13, 61, 38, 0.07),
+    0 2px 5px rgba(13, 61, 38, 0.04),
     inset 0 1px 0 #ffffff;
-
+  transform: translateY(0);
+  animation: supervisorFloat 5s ease-in-out infinite;
   transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease,
-    border-color 0.3s ease;
-
-  animation: statFloat 5s ease-in-out infinite;
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 .admin-supervisors-page .supervisor-stat-card:nth-child(2) {
-  animation-delay: 0.5s;
+  animation-delay: 0.4s;
 }
 
 .admin-supervisors-page .supervisor-stat-card:nth-child(3) {
-  animation-delay: 1s;
+  animation-delay: 0.8s;
+}
+
+.admin-supervisors-page .supervisor-stat-card:nth-child(4) {
+  animation-delay: 1.2s;
 }
 
 .admin-supervisors-page .supervisor-stat-card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(7, 83, 51, 0.2);
-
+  transform: translateY(-8px) rotateX(2deg);
   box-shadow:
-    0 17px 30px rgba(4, 60, 40, 0.11),
-    0 5px 12px rgba(4, 60, 40, 0.06);
-}
-
-.admin-supervisors-page .supervisor-stat-card::after {
-  content: "";
-  position: absolute;
-  width: 110px;
-  height: 110px;
-  right: -40px;
-  top: -45px;
-  border-radius: 50%;
-  background: rgba(7, 83, 51, 0.035);
-  pointer-events: none;
+    0 20px 35px rgba(7, 83, 51, 0.13),
+    0 8px 15px rgba(7, 83, 51, 0.07);
 }
 
 .supervisor-stat-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 43px;
-  height: 43px;
-  border-radius: 13px;
-  margin-bottom: 14px;
-
-  color: var(--green);
-  background: linear-gradient(145deg, #ffffff, #e6f3e9);
-
+  width: 45px;
+  height: 45px;
+  margin-bottom: 17px;
+  border-radius: 14px;
+  color: var(--supervisor-green);
+  background: linear-gradient(145deg, #ffffff, #e1f1e6);
   box-shadow:
-    4px 5px 10px rgba(7, 83, 51, 0.09),
+    5px 5px 12px rgba(7, 83, 51, 0.10),
     -3px -3px 8px #ffffff;
 }
 
-.supervisor-stat-icon svg {
-  width: 21px;
-  height: 21px;
-}
-
 .admin-supervisors-page .gc-stat-label {
-  display: block;
-  color: #74887b;
-  font-size: 12px;
-  font-weight: 650;
-  margin-bottom: 4px;
+  color: #668072;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .admin-supervisors-page .gc-stat-value {
-  display: block;
-  color: var(--deep-green);
-  font-size: 27px;
-  font-weight: 850;
-  line-height: 1.2;
+  margin-top: 6px;
+  color: var(--supervisor-dark);
+  font-size: 29px;
+  font-weight: 800;
 }
 
-/* =========================================
-   SECTIONS
-========================================= */
+/* Main sections */
 
 .admin-supervisors-page .supervisor-section {
-  position: relative;
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: 17px;
-
+  position: relative;
+  border: 1px solid rgba(7, 83, 51, 0.12);
+  border-radius: 19px;
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f8fcf9
+  );
   box-shadow:
-    0 8px 22px rgba(4, 60, 40, 0.055),
-    0 2px 5px rgba(4, 60, 40, 0.025);
-
-  transition: box-shadow 0.3s ease;
+    0 12px 30px rgba(7, 83, 51, 0.075),
+    0 3px 8px rgba(7, 83, 51, 0.035),
+    inset 0 1px 0 #ffffff;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .admin-supervisors-page .supervisor-section:hover {
   box-shadow:
-    0 13px 28px rgba(4, 60, 40, 0.08);
+    0 17px 38px rgba(7, 83, 51, 0.11),
+    0 5px 12px rgba(7, 83, 51, 0.05);
 }
 
 .admin-supervisors-page .gc-section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 20px 23px;
-
+  padding: 23px 24px;
+  margin: 0;
   background: linear-gradient(
-    110deg,
+    120deg,
     #ffffff,
-    #f5faf6
+    #f3faf5
   );
-
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #e6efe8;
 }
 
 .admin-supervisors-page .gc-section-heading h2 {
@@ -205,25 +135,23 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-
-  color: var(--deep-green);
-  font-size: 17px;
+  color: var(--supervisor-dark);
+  font-size: 19px;
   font-weight: 800;
 }
 
 .admin-supervisors-page .gc-section-heading h2 svg {
-  color: var(--green);
+  color: var(--supervisor-green);
 }
 
 .admin-supervisors-page .gc-section-heading p {
-  margin: 5px 0 0;
-  color: var(--muted);
-  font-size: 12px;
+  margin: 7px 0 0;
+  color: #6d8075;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-/* =========================================
-   TABLE
-========================================= */
+/* Table */
 
 .admin-supervisors-page .gc-table-wrap {
   width: 100%;
@@ -232,106 +160,159 @@
 
 .admin-supervisors-page .supervisor-table {
   width: 100%;
-  min-width: 620px;
   border-collapse: separate;
   border-spacing: 0;
+  min-width: 650px;
 }
 
 .admin-supervisors-page .supervisor-table thead {
-  background: #f3f8f4;
+  background: linear-gradient(
+    120deg,
+    #075333,
+    #0b6540
+  );
 }
 
 .admin-supervisors-page .supervisor-table th {
-  padding: 14px 19px;
-  color: #547261;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.55px;
-  text-align: left;
-  text-transform: uppercase;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--border);
-}
-
-.admin-supervisors-page .supervisor-table td {
-  padding: 16px 19px;
-  color: #355744;
+  padding: 16px 18px;
+  color: #ffffff;
   font-size: 13px;
-  border-bottom: 1px solid #edf2ee;
-  vertical-align: middle;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  border: none;
 }
 
 .admin-supervisors-page .supervisor-table tbody tr {
   background: #ffffff;
-  transition: background 0.2s ease;
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
 }
 
 .admin-supervisors-page .supervisor-table tbody tr:hover {
-  background: #f6faf7;
+  background: #f0f8f2;
+}
+
+.admin-supervisors-page .supervisor-table td {
+  padding: 17px 18px;
+  color: #294d3a;
+  font-size: 13px;
+  border-bottom: 1px solid #eaf0eb;
+  vertical-align: middle;
 }
 
 .admin-supervisors-page .supervisor-table tbody tr:last-child td {
   border-bottom: none;
 }
 
-/* =========================================
-   GROUP AND SUPERVISOR NAMES
-========================================= */
-
 .supervisor-group-name {
-  color: var(--deep-green);
-  font-size: 13px;
+  color: #103f29;
   font-weight: 800;
+  font-size: 14px;
 }
 
 .supervisor-current-name {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #355d45;
-  font-weight: 650;
+  color: #345b44;
+  font-weight: 600;
 }
 
 .supervisor-current-name svg {
   color: #0a8050;
 }
 
+/* Supervisor dropdown */
+
+.supervisor-select-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 400px;
+}
+
+.admin-supervisors-page .supervisor-select {
+  width: 100%;
+  min-height: 45px;
+  padding: 0 15px;
+  color: #16452e;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #b9d8c2;
+  border-radius: 11px;
+  outline: none;
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f2f9f4
+  );
+  box-shadow:
+    0 4px 10px rgba(7, 83, 51, 0.06),
+    inset 0 1px 0 #ffffff;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.admin-supervisors-page .supervisor-select:hover {
+  border-color: #16834e;
+  box-shadow: 0 5px 13px rgba(7, 83, 51, 0.12);
+}
+
+.admin-supervisors-page .supervisor-select:focus {
+  border-color: #0a9c51;
+  box-shadow:
+    0 0 0 3px rgba(10, 156, 81, 0.13),
+    0 6px 15px rgba(7, 83, 51, 0.09);
+}
+
+.admin-supervisors-page .supervisor-select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.supervisor-saving {
+  color: #0b8050;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Supervisor account names */
+
 .supervisor-person {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
 }
 
 .supervisor-avatar {
   display: flex;
-  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-
-  width: 39px;
-  height: 39px;
-
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
   color: #ffffff;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 800;
-
   border-radius: 12px;
-  background: linear-gradient(145deg, #168452, #064329);
-
+  background: linear-gradient(
+    145deg,
+    #148353,
+    #064329
+  );
   box-shadow:
-    0 5px 10px rgba(7, 83, 51, 0.16),
-    inset 0 1px 2px rgba(255,255,255,0.25);
+    4px 5px 10px rgba(7, 83, 51, 0.19),
+    inset 0 1px 2px rgba(255,255,255,0.3);
 }
 
 .supervisor-person-name {
   color: #16442e;
-  font-size: 13px;
-  font-weight: 750;
-}
-
-.supervisor-muted {
-  color: #89978d;
-  font-size: 12px;
+  font-weight: 700;
 }
 
 .supervisor-group-list {
@@ -342,91 +323,35 @@
 
 .supervisor-group-list span {
   padding: 5px 10px;
-  color: var(--green);
+  color: #075333;
   font-size: 11px;
   font-weight: 700;
-  background: #edf7f0;
-  border: 1px solid #dceee1;
   border-radius: 20px;
+  background: #e6f5eb;
+  border: 1px solid #d2ebda;
 }
 
-/* =========================================
-   ASSIGNMENT DROPDOWN
-========================================= */
-
-.supervisor-select-container {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  max-width: 320px;
+.supervisor-muted {
+  color: #89978d;
+  font-size: 12px;
 }
 
-.admin-supervisors-page .supervisor-select {
-  width: 100%;
-  min-height: 43px;
-  padding: 0 13px;
-
-  color: #16452e;
-  font-size: 13px;
-  font-weight: 650;
-
-  background: linear-gradient(145deg, #ffffff, #f5faf6);
-  border: 1px solid #d5e5d9;
-  border-radius: 10px;
-  outline: none;
-
-  box-shadow:
-    0 3px 7px rgba(7, 83, 51, 0.045),
-    inset 0 1px 0 #ffffff;
-
-  cursor: pointer;
-
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.admin-supervisors-page .supervisor-select:hover {
-  border-color: #80b997;
-}
-
-.admin-supervisors-page .supervisor-select:focus {
-  border-color: #0a8050;
-  box-shadow: 0 0 0 3px rgba(10, 128, 80, 0.12);
-}
-
-.admin-supervisors-page .supervisor-select:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.supervisor-saving {
-  color: #0a8050;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-/* =========================================
-   EMPTY STATES
-========================================= */
+/* Empty and loading states */
 
 .supervisor-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 145px;
+  gap: 12px;
+  min-height: 150px;
   padding: 25px;
-  color: var(--muted);
+  color: #789083;
   text-align: center;
 }
 
 .supervisor-empty svg {
-  color: var(--green);
-  width: 30px;
-  height: 30px;
+  color: #0a8050;
 }
 
 .supervisor-empty p {
@@ -435,24 +360,7 @@
   font-weight: 600;
 }
 
-/* =========================================
-   BUTTONS
-========================================= */
-
-.admin-supervisors-page button {
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.admin-supervisors-page button:hover:not(:disabled) {
-  transform: translateY(-2px);
-}
-
-.admin-supervisors-page button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+/* Refresh animation */
 
 .supervisor-spin {
   animation: supervisorRotate 1s linear infinite;
@@ -464,95 +372,72 @@
   }
 }
 
-/* =========================================
-   FLOATING ANIMATION
-========================================= */
+/* Floating movement */
 
-@keyframes statFloat {
+@keyframes supervisorFloat {
   0%, 100% {
     transform: translateY(0);
   }
 
   50% {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
   }
 }
 
-/* =========================================
-   TABLET
-========================================= */
+/* Mobile responsive */
 
-@media (max-width: 900px) {
-  .admin-supervisors-page .supervisor-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* =========================================
-   MOBILE
-========================================= */
-
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .admin-supervisors-page {
-    gap: 16px;
-  }
-
-  .admin-supervisors-page h1 {
-    font-size: 22px;
+    gap: 17px;
   }
 
   .admin-supervisors-page .supervisor-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 11px;
+    gap: 12px;
   }
 
   .admin-supervisors-page .supervisor-stat-card {
-    min-height: 120px;
-    padding: 15px;
-    border-radius: 14px;
-  }
-
-  .supervisor-stat-icon {
-    width: 37px;
-    height: 37px;
-    margin-bottom: 10px;
-  }
-
-  .admin-supervisors-page .gc-stat-value {
-    font-size: 23px;
-  }
-
-  .admin-supervisors-page .gc-stat-label {
-    font-size: 11px;
-  }
-
-  .admin-supervisors-page .gc-section-heading {
     padding: 16px;
   }
 
+  .supervisor-stat-icon {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 12px;
+  }
+
+  .admin-supervisors-page .gc-stat-value {
+    font-size: 24px;
+  }
+
+  .admin-supervisors-page .gc-section-heading {
+    padding: 18px;
+  }
+
   .admin-supervisors-page .gc-section-heading h2 {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .admin-supervisors-page .supervisor-table {
     min-width: 600px;
   }
+}
 
-  .admin-supervisors-page .supervisor-table th,
-  .admin-supervisors-page .supervisor-table td {
+@media (max-width: 480px) {
+  .admin-supervisors-page .supervisor-stats {
+    gap: 10px;
+  }
+
+  .admin-supervisors-page .supervisor-stat-card {
     padding: 13px;
   }
-}
 
-@media (max-width: 360px) {
-  .admin-supervisors-page .supervisor-stats {
-    grid-template-columns: 1fr;
+  .admin-supervisors-page .gc-stat-value {
+    font-size: 22px;
   }
 }
 
-/* =========================================
-   ACCESSIBILITY
-========================================= */
+/* Accessibility */
 
 @media (prefers-reduced-motion: reduce) {
   .admin-supervisors-page *,
@@ -561,4 +446,350 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* =====================================================
+   FINAL RESPONSIVE FIX
+   ITINA BELEDIYESI — PERSONNEL PAGE
+===================================================== */
+
+/* Prevent accidental horizontal overflow */
+.personel-layout,
+.personel-layout *,
+.personel-layout *::before,
+.personel-layout *::after {
+  box-sizing: border-box;
+}
+
+.personel-layout {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* =====================================================
+   SIDEBAR — KEEP ICONS CLICKABLE
+===================================================== */
+
+.personel-layout .supervisor-sidebar {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1200 !important;
+  width: 252px;
+  min-width: 252px;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  pointer-events: auto !important;
+  isolation: isolate;
+}
+
+/* Make sure sidebar navigation receives clicks */
+.personel-layout .supervisor-sidebar a,
+.personel-layout .supervisor-sidebar button,
+.personel-layout .supervisor-sidebar [role="button"] {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+/* Keep icons visible and interactive */
+.personel-layout .supervisor-sidebar svg {
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* =====================================================
+   MAIN CONTENT
+===================================================== */
+
+.personel-layout .personel-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: calc(100% - 252px);
+  min-width: 0;
+  min-height: 100vh;
+  margin-left: 252px;
+  overflow-x: clip;
+}
+
+.personel-layout .personel-content {
+  width: 100%;
+  max-width: 1600px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 32px 30px 42px;
+  flex: 1 0 auto;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.personel-layout .personel-main .supervisor-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  margin-top: auto;
+  margin-left: 0;
+  padding: 18px 30px;
+  gap: 20px;
+}
+
+/* =====================================================
+   DESKTOP AND LAPTOP
+===================================================== */
+
+@media (min-width: 1101px) {
+  .personel-worker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .personel-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 1100px) {
+  .personel-layout .personel-content {
+    padding: 25px 20px 35px;
+  }
+
+  .personel-worker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .personel-calendar-day {
+    min-height: 80px;
+  }
+
+  .personel-calendar-status-text {
+    font-size: 9px;
+  }
+}
+
+/* =====================================================
+   MOBILE — ICON SIDEBAR
+===================================================== */
+
+@media (max-width: 768px) {
+  /* Keep a narrow sidebar rail for navigation icons */
+  .personel-layout .supervisor-sidebar {
+    width: 72px !important;
+    min-width: 72px !important;
+    z-index: 1200 !important;
+    pointer-events: auto !important;
+  }
+
+  .personel-layout .personel-main {
+    width: calc(100% - 72px);
+    min-width: 0;
+    margin-left: 72px;
+  }
+
+  .personel-layout .personel-content {
+    width: 100%;
+    padding: 22px 14px 30px;
+  }
+
+  /* Keep sidebar links large enough to tap */
+  .personel-layout .supervisor-sidebar a,
+  .personel-layout .supervisor-sidebar button {
+    min-height: 46px;
+    pointer-events: auto !important;
+    touch-action: manipulation;
+  }
+
+  .personel-layout .supervisor-footer {
+    width: 100%;
+    padding: 15px 12px;
+    gap: 8px;
+  }
+
+  .personel-layout .supervisor-footer-brand {
+    justify-content: center;
+  }
+
+  .personel-layout .supervisor-footer p {
+    text-align: center;
+  }
+
+  .personel-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .personel-worker-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .personel-calendar {
+    display: none;
+  }
+
+  .personel-mobile-weeks {
+    display: block;
+  }
+}
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 480px) {
+  .personel-layout .supervisor-sidebar {
+    width: 62px !important;
+    min-width: 62px !important;
+  }
+
+  .personel-layout .personel-main {
+    width: calc(100% - 62px);
+    margin-left: 62px;
+  }
+
+  .personel-layout .personel-content {
+    padding: 18px 10px 25px;
+  }
+
+  .personel-page-heading h1,
+  .personel-detail-heading h1 {
+    font-size: 23px;
+  }
+
+  .personel-page-heading p {
+    font-size: 11px;
+  }
+
+  .personel-stat-card {
+    min-height: 78px;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .personel-stat-icon {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .personel-stat-card strong {
+    font-size: 19px;
+  }
+
+  .personel-directory,
+  .personel-attendance-panel {
+    padding: 13px 10px;
+  }
+
+  .personel-mobile-week {
+    padding: 8px;
+  }
+
+  .personel-mobile-week-days {
+    gap: 2px;
+  }
+
+  .personel-mobile-day {
+    min-height: 65px;
+    padding: 4px 1px;
+  }
+
+  .personel-mobile-day > span {
+    font-size: 8px;
+  }
+
+  .personel-mobile-day > strong {
+    font-size: 11px;
+  }
+
+  .personel-add-modal {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    padding: 17px;
+  }
+
+  .personel-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .personel-cancel-button,
+  .personel-save-button {
+    width: 100%;
+  }
+}
+
+/* =====================================================
+   VERY SMALL SCREENS
+===================================================== */
+
+@media (max-width: 360px) {
+  .personel-layout .supervisor-sidebar {
+    width: 56px !important;
+    min-width: 56px !important;
+  }
+
+  .personel-layout .personel-main {
+    width: calc(100% - 56px);
+    margin-left: 56px;
+  }
+
+  .personel-layout .personel-content {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .personel-stat-grid {
+    gap: 7px;
+  }
+
+  .personel-stat-card {
+    padding: 8px;
+  }
+}
+
+/* =====================================================
+   MODAL MUST ALWAYS BE ABOVE THE SIDEBAR
+===================================================== */
+
+.personel-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999 !important;
+  pointer-events: auto;
+}
+
+.personel-add-modal {
+  position: relative;
+  z-index: 10000;
+}
+
+/* =====================================================
+   CLICK AND TOUCH FIX
+===================================================== */
+
+.personel-layout button,
+.personel-layout a,
+.personel-layout select,
+.personel-layout input {
+  touch-action: manipulation;
+}
+
+.personel-layout button:disabled {
+  cursor: not-allowed;
 }

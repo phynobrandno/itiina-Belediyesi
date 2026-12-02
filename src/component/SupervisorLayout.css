@@ -872,3 +872,109 @@ button {
     transition: none !important;
   }
 }
+
+/* =====================================================
+   SUPERVISOR SIDEBAR — MOBILE NAVIGATION FIX
+===================================================== */
+
+.supervisor-sidebar {
+  pointer-events: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.supervisor-navigation {
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.supervisor-nav-link {
+  position: relative;
+  z-index: 11;
+  display: flex;
+  min-height: 48px;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.supervisor-nav-link span {
+  pointer-events: none;
+}
+
+.supervisor-sidebar-close {
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+@media (max-width: 900px) {
+  .supervisor-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    z-index: 1000 !important;
+
+    width: min(290px, 85vw) !important;
+    height: 100dvh !important;
+
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translateX(-105%);
+    transition:
+      transform 0.28s ease,
+      visibility 0.28s ease;
+  }
+
+  .supervisor-sidebar.sidebar-open {
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  .supervisor-sidebar-overlay {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+
+    z-index: 999 !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    background: rgba(4, 30, 18, 0.55) !important;
+    border: none !important;
+
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .supervisor-sidebar-top {
+    position: relative;
+    z-index: 12;
+  }
+
+  .supervisor-sidebar-close {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .supervisor-navigation {
+    z-index: 15;
+  }
+
+  .supervisor-nav-link {
+    z-index: 16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .supervisor-sidebar {
+    transition: none !important;
+  }
+}

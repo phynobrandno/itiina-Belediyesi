@@ -31,6 +31,9 @@ import "../component/SupervisorLayout.css";
 import "./Personel.css";
 
 function Personel() {
+  // Mobile sidebar state
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   const [workers, setWorkers] = useState([]);
   const [groups, setGroups] = useState([]);
   const [attendance, setAttendance] = useState([]);
@@ -49,7 +52,6 @@ function Personel() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Add employee form
   const [showAddForm, setShowAddForm] = useState(false);
 
   const [newWorker, setNewWorker] = useState({
@@ -157,7 +159,6 @@ function Personel() {
       return;
     }
 
-    // Verify that the selected group belongs to this supervisor.
     const validGroup = groups.some((group) => group.id === groupId);
 
     if (!validGroup) {
@@ -174,7 +175,6 @@ function Personel() {
       return;
     }
 
-    // Check duplicate worker codes in the currently loaded directory.
     if (
       workerCode &&
       workers.some(
@@ -202,7 +202,6 @@ function Personel() {
 
       if (insertError) throw insertError;
 
-      // Add the new employee immediately to the directory.
       setWorkers((previous) =>
         [...previous, data].sort((a, b) =>
           a.full_name.localeCompare(b.full_name)
@@ -415,6 +414,7 @@ function Personel() {
       return;
     }
 
+    setSidebarOpen(false);
     setError("");
     setSuccess("");
     setAttendance([]);
@@ -465,10 +465,17 @@ function Personel() {
 
   return (
     <div className="supervisor-layout personel-layout">
-      <SupervisorSidebar />
+      {/* Sidebar receives the mobile open state and close handler. */}
+      <SupervisorSidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
 
       <div className="supervisor-main personel-main">
-        <SupervisorHeader />
+        {/* Hamburger button controls the sidebar. */}
+        <SupervisorHeader
+          onMenuToggle={() => setSidebarOpen((open) => !open)}
+        />
 
         <main className="personel-content">
           {!selectedWorker ? (
@@ -646,7 +653,10 @@ function Personel() {
                       <button
                         type="button"
                         className="personel-add-button"
-                        onClick={() => setShowAddForm(true)}
+                        onClick={() => {
+                          setError("");
+                          setShowAddForm(true);
+                        }}
                       >
                         <Plus size={18} />
                         Add your first employee
