@@ -1,0 +1,621 @@
+
+/* =====================================================
+   LOCATION CONTAINERS
+===================================================== */
+
+.gc-location-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.gc-location-list > .gc-card {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: 16px;
+}
+
+.gc-location-list > .gc-card + .gc-card {
+  margin-top: 0;
+}
+
+/* =====================================================
+   GROUP ACTIONS
+===================================================== */
+
+.gc-group-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* =====================================================
+   GROUP ATTENDANCE PANEL
+===================================================== */
+
+.gc-group-attendance {
+  margin-top: 24px;
+  padding: 24px;
+  min-width: 0;
+}
+
+/* =====================================================
+   CENTRED REPORT HEADING
+===================================================== */
+
+.gc-attendance-report-heading {
+  text-align: center;
+  padding: 20px 10px 24px;
+  border-bottom: 2px solid #e5ece5;
+  margin-bottom: 22px;
+}
+
+.gc-attendance-report-heading > span {
+  display: block;
+  color: #43835b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+.gc-attendance-report-heading h1 {
+  margin: 0;
+  color: #183629;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.gc-attendance-report-heading h2 {
+  margin: 8px 0 5px;
+  color: #607367;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gc-attendance-report-heading p {
+  margin: 0;
+  color: #43835b;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* =====================================================
+   PRINT AND SHARE BUTTONS
+===================================================== */
+
+.gc-attendance-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.gc-attendance-actions .gc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+}
+
+/* =====================================================
+   ATTENDANCE TOOLBAR
+===================================================== */
+
+.gc-attendance-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.gc-attendance-toolbar .gc-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.gc-attendance-subtitle {
+  margin: 8px 0 0;
+  color: #748278;
+  font-size: 13px;
+}
+
+.gc-attendance-month {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 12px;
+  border: 1px solid #e2eae3;
+  border-radius: 12px;
+  background: #f8faf8;
+}
+
+.gc-attendance-month strong {
+  min-width: 145px;
+  text-align: center;
+  color: #183629;
+  font-size: 14px;
+}
+
+.gc-attendance-month button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: #eaf1eb;
+  color: #23613e;
+  cursor: pointer;
+}
+
+.gc-attendance-month button:hover {
+  background: #dceade;
+}
+
+/* =====================================================
+   SUMMARY FOR PRINT
+===================================================== */
+
+.gc-print-summary {
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 15px 0 22px;
+}
+
+.gc-print-summary div {
+  padding: 12px;
+  text-align: center;
+  border: 1px solid #e2eae3;
+  border-radius: 10px;
+}
+
+.gc-print-summary strong,
+.gc-print-summary span {
+  display: block;
+}
+
+.gc-print-summary strong {
+  color: #183629;
+  font-size: 20px;
+}
+
+.gc-print-summary span {
+  margin-top: 4px;
+  color: #647568;
+  font-size: 11px;
+}
+
+/* =====================================================
+   LEGEND
+===================================================== */
+
+.gc-attendance-legend {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: #f6f9f6;
+}
+
+.gc-attendance-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #526357;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gc-attendance-present {
+  color: #21864b;
+}
+
+.gc-attendance-absent {
+  color: #d94b4b;
+}
+
+.gc-attendance-unrecorded {
+  color: #a4afa7;
+}
+
+/* =====================================================
+   ATTENDANCE TABLE
+===================================================== */
+
+.gc-attendance-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e4ebe5;
+  border-radius: 12px;
+  scrollbar-width: thin;
+}
+
+.gc-attendance-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+
+.gc-attendance-table th,
+.gc-attendance-table td {
+  padding: 12px 9px;
+  border-bottom: 1px solid #edf1ed;
+  border-right: 1px solid #edf1ed;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.gc-attendance-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f1f6f1;
+  color: #496052;
+  font-weight: 700;
+}
+
+.gc-attendance-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.gc-attendance-table tbody tr:hover {
+  background: #f8fbf8;
+}
+
+.gc-attendance-table th:last-child,
+.gc-attendance-table td:last-child {
+  border-right: 0;
+}
+
+.gc-attendance-employee-heading,
+.gc-attendance-employee {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  min-width: 190px;
+  max-width: 230px;
+  text-align: left !important;
+  background: #fff;
+}
+
+.gc-attendance-employee-heading {
+  z-index: 4 !important;
+  background: #f1f6f1 !important;
+}
+
+.gc-attendance-employee strong {
+  display: block;
+  overflow: hidden;
+  color: #183629;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.gc-attendance-day-heading {
+  min-width: 43px;
+}
+
+.gc-attendance-day-heading span,
+.gc-attendance-day-heading small {
+  display: block;
+}
+
+.gc-attendance-day-heading span {
+  color: #183629;
+  font-size: 13px;
+}
+
+.gc-attendance-day-heading small {
+  margin-top: 3px;
+  color: #89968c;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.gc-attendance-cell {
+  min-width: 43px;
+}
+
+.gc-attendance-cell svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.gc-print-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.gc-print-status small {
+  display: none;
+  font-size: 8px;
+}
+
+.gc-attendance-footnote {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  color: #7a887e;
+  font-size: 12px;
+}
+
+.gc-attendance-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+  padding: 13px 15px;
+  border: 1px solid #f0caca;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: #a52e2e;
+  font-size: 13px;
+}
+
+.gc-attendance-error p {
+  margin: 0;
+}
+
+.gc-attendance-spin {
+  animation: gc-attendance-rotation 1s linear infinite;
+}
+
+@keyframes gc-attendance-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 768px) {
+  .gc-location-list {
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  .gc-group-attendance {
+    padding: 16px;
+  }
+
+  .gc-attendance-report-heading h1 {
+    font-size: 26px;
+  }
+
+  .gc-attendance-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .gc-attendance-month {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .gc-attendance-legend {
+    gap: 12px;
+  }
+
+  .gc-attendance-table {
+    font-size: 11px;
+  }
+
+  .gc-attendance-employee-heading,
+  .gc-attendance-employee {
+    min-width: 150px;
+  }
+
+  .gc-attendance-table th,
+  .gc-attendance-table td {
+    padding: 10px 7px;
+  }
+
+  .gc-group-actions {
+    justify-content: flex-start;
+  }
+
+  .gc-attendance-footnote {
+    flex-direction: column;
+  }
+
+  .gc-attendance-actions {
+    justify-content: stretch;
+  }
+
+  .gc-attendance-actions .gc-btn {
+    flex: 1;
+  }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 480px) {
+  .gc-location-list {
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .gc-group-actions {
+    width: 100%;
+  }
+
+  .gc-group-actions .gc-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .gc-attendance-month strong {
+    min-width: 120px;
+    font-size: 13px;
+  }
+
+  .gc-print-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* =====================================================
+   PRINT REPORT
+===================================================== */
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .gc-attendance-print-area,
+  .gc-attendance-print-area * {
+    visibility: visible !important;
+  }
+
+  .gc-attendance-print-area {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .gc-no-print {
+    display: none !important;
+  }
+
+  .gc-group-attendance {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    width: 100% !important;
+  }
+
+  .gc-attendance-report-heading {
+    display: block !important;
+    text-align: center !important;
+    padding: 10px 0 15px !important;
+    margin-bottom: 12px !important;
+    border-bottom: 2px solid #183629 !important;
+  }
+
+  .gc-attendance-report-heading h1 {
+    font-size: 25px !important;
+    color: #183629 !important;
+  }
+
+  .gc-attendance-report-heading h2 {
+    font-size: 14px !important;
+  }
+
+  .gc-attendance-report-heading p {
+    font-size: 13px !important;
+  }
+
+  .gc-print-summary {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    margin: 10px 0 15px !important;
+  }
+
+  .gc-attendance-table-wrap {
+    overflow: visible !important;
+    border: 1px solid #cbd5cd !important;
+    border-radius: 0 !important;
+  }
+
+  .gc-attendance-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: auto !important;
+    font-size: 8px !important;
+  }
+
+  .gc-attendance-table th,
+  .gc-attendance-table td {
+    padding: 5px 3px !important;
+    border: 1px solid #dce3dd !important;
+    color: #183629 !important;
+  }
+
+  .gc-attendance-table thead th {
+    position: static !important;
+    background: #eaf1eb !important;
+  }
+
+  .gc-attendance-employee-heading,
+  .gc-attendance-employee {
+    position: static !important;
+    min-width: 100px !important;
+    background: #fff !important;
+  }
+
+  .gc-attendance-employee strong {
+    font-size: 9px !important;
+    white-space: normal !important;
+  }
+
+  .gc-attendance-day-heading {
+    min-width: 0 !important;
+  }
+
+  .gc-print-status small {
+    display: block !important;
+  }
+
+  .gc-attendance-present {
+    color: #21864b !important;
+  }
+
+  .gc-attendance-absent {
+    color: #d94b4b !important;
+  }
+
+  .gc-attendance-unrecorded {
+    color: #9aa49c !important;
+  }
+
+  .gc-attendance-footnote {
+    margin-top: 12px !important;
+    font-size: 9px !important;
+  }
+
+  .gc-attendance-table tr {
+    break-inside: avoid !important;
+  }
+}

@@ -1,0 +1,564 @@
+
+/* =========================================
+   GRASSCUT PRO — SUPERVISORS PAGE
+   Modern 3D Floating Admin Design
+========================================= */
+
+.admin-supervisors-page {
+  --green: #075333;
+  --deep-green: #043c28;
+  --gold: #d5bb70;
+  --text: #183d2c;
+  --muted: #718579;
+  --border: #e2ece5;
+  --surface: #ffffff;
+  --soft-green: #f0f7f2;
+
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 5px 0 35px;
+  color: var(--text);
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.admin-supervisors-page .gc-page-header,
+.admin-supervisors-page .supervisor-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+
+.admin-supervisors-page h1 {
+  color: var(--deep-green);
+  font-size: 25px;
+  font-weight: 850;
+  letter-spacing: -0.7px;
+  margin: 0;
+}
+
+.admin-supervisors-page .gc-muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   STATISTICS GRID
+========================================= */
+
+.admin-supervisors-page .supervisor-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.admin-supervisors-page .supervisor-stat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 142px;
+  padding: 20px 22px;
+  overflow: hidden;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #f5faf6 100%
+  );
+
+  border: 1px solid rgba(7, 83, 51, 0.09);
+  border-radius: 17px;
+
+  box-shadow:
+    0 7px 16px rgba(4, 60, 40, 0.055),
+    0 2px 5px rgba(4, 60, 40, 0.035),
+    inset 0 1px 0 #ffffff;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+
+  animation: statFloat 5s ease-in-out infinite;
+}
+
+.admin-supervisors-page .supervisor-stat-card:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.admin-supervisors-page .supervisor-stat-card:nth-child(3) {
+  animation-delay: 1s;
+}
+
+.admin-supervisors-page .supervisor-stat-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(7, 83, 51, 0.2);
+
+  box-shadow:
+    0 17px 30px rgba(4, 60, 40, 0.11),
+    0 5px 12px rgba(4, 60, 40, 0.06);
+}
+
+.admin-supervisors-page .supervisor-stat-card::after {
+  content: "";
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  right: -40px;
+  top: -45px;
+  border-radius: 50%;
+  background: rgba(7, 83, 51, 0.035);
+  pointer-events: none;
+}
+
+.supervisor-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  margin-bottom: 14px;
+
+  color: var(--green);
+  background: linear-gradient(145deg, #ffffff, #e6f3e9);
+
+  box-shadow:
+    4px 5px 10px rgba(7, 83, 51, 0.09),
+    -3px -3px 8px #ffffff;
+}
+
+.supervisor-stat-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.admin-supervisors-page .gc-stat-label {
+  display: block;
+  color: #74887b;
+  font-size: 12px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+
+.admin-supervisors-page .gc-stat-value {
+  display: block;
+  color: var(--deep-green);
+  font-size: 27px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+/* =========================================
+   SECTIONS
+========================================= */
+
+.admin-supervisors-page .supervisor-section {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+
+  box-shadow:
+    0 8px 22px rgba(4, 60, 40, 0.055),
+    0 2px 5px rgba(4, 60, 40, 0.025);
+
+  transition: box-shadow 0.3s ease;
+}
+
+.admin-supervisors-page .supervisor-section:hover {
+  box-shadow:
+    0 13px 28px rgba(4, 60, 40, 0.08);
+}
+
+.admin-supervisors-page .gc-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px 23px;
+
+  background: linear-gradient(
+    110deg,
+    #ffffff,
+    #f5faf6
+  );
+
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-supervisors-page .gc-section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+
+  color: var(--deep-green);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.admin-supervisors-page .gc-section-heading h2 svg {
+  color: var(--green);
+}
+
+.admin-supervisors-page .gc-section-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* =========================================
+   TABLE
+========================================= */
+
+.admin-supervisors-page .gc-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-supervisors-page .supervisor-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-supervisors-page .supervisor-table thead {
+  background: #f3f8f4;
+}
+
+.admin-supervisors-page .supervisor-table th {
+  padding: 14px 19px;
+  color: #547261;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.55px;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-supervisors-page .supervisor-table td {
+  padding: 16px 19px;
+  color: #355744;
+  font-size: 13px;
+  border-bottom: 1px solid #edf2ee;
+  vertical-align: middle;
+}
+
+.admin-supervisors-page .supervisor-table tbody tr {
+  background: #ffffff;
+  transition: background 0.2s ease;
+}
+
+.admin-supervisors-page .supervisor-table tbody tr:hover {
+  background: #f6faf7;
+}
+
+.admin-supervisors-page .supervisor-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* =========================================
+   GROUP AND SUPERVISOR NAMES
+========================================= */
+
+.supervisor-group-name {
+  color: var(--deep-green);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.supervisor-current-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #355d45;
+  font-weight: 650;
+}
+
+.supervisor-current-name svg {
+  color: #0a8050;
+}
+
+.supervisor-person {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.supervisor-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  width: 39px;
+  height: 39px;
+
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+
+  border-radius: 12px;
+  background: linear-gradient(145deg, #168452, #064329);
+
+  box-shadow:
+    0 5px 10px rgba(7, 83, 51, 0.16),
+    inset 0 1px 2px rgba(255,255,255,0.25);
+}
+
+.supervisor-person-name {
+  color: #16442e;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.supervisor-muted {
+  color: #89978d;
+  font-size: 12px;
+}
+
+.supervisor-group-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.supervisor-group-list span {
+  padding: 5px 10px;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  background: #edf7f0;
+  border: 1px solid #dceee1;
+  border-radius: 20px;
+}
+
+/* =========================================
+   ASSIGNMENT DROPDOWN
+========================================= */
+
+.supervisor-select-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.admin-supervisors-page .supervisor-select {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 13px;
+
+  color: #16452e;
+  font-size: 13px;
+  font-weight: 650;
+
+  background: linear-gradient(145deg, #ffffff, #f5faf6);
+  border: 1px solid #d5e5d9;
+  border-radius: 10px;
+  outline: none;
+
+  box-shadow:
+    0 3px 7px rgba(7, 83, 51, 0.045),
+    inset 0 1px 0 #ffffff;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin-supervisors-page .supervisor-select:hover {
+  border-color: #80b997;
+}
+
+.admin-supervisors-page .supervisor-select:focus {
+  border-color: #0a8050;
+  box-shadow: 0 0 0 3px rgba(10, 128, 80, 0.12);
+}
+
+.admin-supervisors-page .supervisor-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.supervisor-saving {
+  color: #0a8050;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* =========================================
+   EMPTY STATES
+========================================= */
+
+.supervisor-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 145px;
+  padding: 25px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.supervisor-empty svg {
+  color: var(--green);
+  width: 30px;
+  height: 30px;
+}
+
+.supervisor-empty p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.admin-supervisors-page button {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin-supervisors-page button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.admin-supervisors-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.supervisor-spin {
+  animation: supervisorRotate 1s linear infinite;
+}
+
+@keyframes supervisorRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   FLOATING ANIMATION
+========================================= */
+
+@keyframes statFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+  .admin-supervisors-page .supervisor-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .admin-supervisors-page {
+    gap: 16px;
+  }
+
+  .admin-supervisors-page h1 {
+    font-size: 22px;
+  }
+
+  .admin-supervisors-page .supervisor-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .admin-supervisors-page .supervisor-stat-card {
+    min-height: 120px;
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .supervisor-stat-icon {
+    width: 37px;
+    height: 37px;
+    margin-bottom: 10px;
+  }
+
+  .admin-supervisors-page .gc-stat-value {
+    font-size: 23px;
+  }
+
+  .admin-supervisors-page .gc-stat-label {
+    font-size: 11px;
+  }
+
+  .admin-supervisors-page .gc-section-heading {
+    padding: 16px;
+  }
+
+  .admin-supervisors-page .gc-section-heading h2 {
+    font-size: 15px;
+  }
+
+  .admin-supervisors-page .supervisor-table {
+    min-width: 600px;
+  }
+
+  .admin-supervisors-page .supervisor-table th,
+  .admin-supervisors-page .supervisor-table td {
+    padding: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .admin-supervisors-page .supervisor-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-supervisors-page *,
+  .admin-supervisors-page *::before,
+  .admin-supervisors-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

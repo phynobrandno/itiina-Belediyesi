@@ -1,0 +1,874 @@
+
+/* =====================================================
+   GRASSCUT PRO — SHARED SUPERVISOR LAYOUT
+   Responsive: desktop, laptop, tablet and mobile
+===================================================== */
+
+:root {
+  --supervisor-green: #105c37;
+  --supervisor-dark: #064329;
+  --supervisor-deep: #033b27;
+  --supervisor-bright: #20b34f;
+  --supervisor-lime: #8bd342;
+  --supervisor-gold: #d5bb70;
+
+  --supervisor-background: #f2f7f2;
+  --supervisor-white: #ffffff;
+  --supervisor-text: #173d2b;
+  --supervisor-muted: #82948a;
+  --supervisor-border: #e0eae1;
+
+  --supervisor-header-height: 76px;
+  --supervisor-sidebar-width: 255px;
+}
+
+/* =====================================================
+   GLOBAL RESET
+===================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--supervisor-background);
+  color: var(--supervisor-text);
+  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.supervisor-app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--supervisor-background);
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.supervisor-header {
+  position: sticky;
+  top: 0;
+  z-index: 150;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  flex: 0 0 var(--supervisor-header-height);
+  width: 100%;
+  height: var(--supervisor-header-height);
+  min-height: var(--supervisor-header-height);
+
+  padding: 0 25px;
+
+  background: #ffffff;
+  border-bottom: 1px solid #e5eee7;
+  box-shadow: 0 4px 15px rgba(4, 60, 40, 0.045);
+}
+
+.supervisor-header-left,
+.supervisor-header-right {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.supervisor-header-left {
+  gap: 17px;
+}
+
+.supervisor-header-right {
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.supervisor-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.supervisor-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+
+  width: 42px;
+  height: 42px;
+
+  color: #ffffff;
+  background: linear-gradient(145deg, #138451, #043c28);
+  border-radius: 13px;
+
+  box-shadow:
+    0 5px 12px rgba(7, 83, 51, 0.2),
+    inset 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+
+.supervisor-brand-icon span {
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.supervisor-brand-text {
+  min-width: 0;
+}
+
+.supervisor-header-brand h2 {
+  margin: 0;
+  color: #064b32;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.supervisor-header-brand p {
+  margin: 3px 0 0;
+  color: #819087;
+  font-size: 11px;
+}
+
+.supervisor-menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+
+  width: 40px;
+  height: 40px;
+
+  color: #075333;
+  background: #f0f7f2;
+  border: 1px solid #e1ece4;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.supervisor-menu-button:hover {
+  background: #e5f2e9;
+}
+
+.supervisor-menu-button:focus-visible,
+.supervisor-profile-button:focus-visible,
+.supervisor-sidebar-close:focus-visible,
+.supervisor-profile-dropdown button:focus-visible {
+  outline: 3px solid rgba(32, 179, 79, 0.3);
+  outline-offset: 3px;
+}
+
+/* =====================================================
+   PROFILE DROPDOWN
+===================================================== */
+
+.supervisor-profile-wrapper {
+  position: relative;
+}
+
+.supervisor-profile-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 280px;
+  padding: 7px 10px;
+
+  background: #f7faf8;
+  border: 1px solid #e6eee8;
+  border-radius: 13px;
+  cursor: pointer;
+}
+
+.supervisor-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 39px;
+
+  width: 39px;
+  height: 39px;
+
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+
+  background: linear-gradient(145deg, #168452, #064329);
+  border-radius: 12px;
+}
+
+.supervisor-profile-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.supervisor-profile-details strong {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  color: #17462f;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.supervisor-profile-details span {
+  color: #87958b;
+  font-size: 11px;
+}
+
+.profile-chevron {
+  flex-shrink: 0;
+  color: #65816f;
+  transition: transform 0.2s ease;
+}
+
+.profile-chevron.open {
+  transform: rotate(180deg);
+}
+
+.supervisor-dropdown-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  cursor: default;
+}
+
+.supervisor-profile-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 300;
+
+  width: min(250px, calc(100vw - 24px));
+  padding: 8px;
+
+  background: #ffffff;
+  border: 1px solid #e2ece5;
+  border-radius: 13px;
+
+  box-shadow: 0 14px 35px rgba(4, 60, 40, 0.14);
+  animation: supervisorDropdown 0.2s ease;
+}
+
+.supervisor-dropdown-user,
+.supervisor-profile-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  color: #345b44;
+  font-size: 12px;
+}
+
+.supervisor-dropdown-user {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid #edf2ee;
+}
+
+.supervisor-profile-dropdown button {
+  width: 100%;
+  color: #a13e37;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.supervisor-profile-dropdown button:hover {
+  background: #fff3f1;
+}
+
+/* =====================================================
+   SIDEBAR — DESKTOP
+===================================================== */
+
+.supervisor-sidebar {
+  position: fixed;
+  top: var(--supervisor-header-height);
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+
+  display: flex;
+  flex-direction: column;
+
+  width: var(--supervisor-sidebar-width);
+  min-width: var(--supervisor-sidebar-width);
+  height: calc(100vh - var(--supervisor-header-height));
+  height: calc(100dvh - var(--supervisor-header-height));
+
+  padding: 25px 12px 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  isolation: isolate;
+
+  color: #ffffff;
+  background: linear-gradient(
+    180deg,
+    #105c37 0%,
+    #064329 58%,
+    #033b27 100%
+  ) !important;
+
+  border-right: 1px solid #064329;
+  box-shadow: 5px 0 20px rgba(4, 60, 40, 0.12);
+
+  scrollbar-width: thin;
+  scrollbar-color: #347d52 #064329;
+}
+
+.supervisor-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.supervisor-sidebar::-webkit-scrollbar-thumb {
+  background: #347d52;
+  border-radius: 10px;
+}
+
+/* =====================================================
+   SIDEBAR BRAND
+===================================================== */
+
+.supervisor-sidebar-top {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  padding: 0 0 24px;
+}
+
+.supervisor-sidebar-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  width: 100%;
+  text-align: center;
+}
+
+.supervisor-sidebar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+  margin-bottom: 5px;
+
+  color: var(--supervisor-lime);
+  background: transparent;
+}
+
+.supervisor-sidebar-logo svg {
+  width: 42px;
+  height: 42px;
+  color: var(--supervisor-lime);
+  stroke: var(--supervisor-lime);
+  stroke-width: 1.8;
+}
+
+.supervisor-sidebar-heading h3 {
+  margin: 0;
+  color: #ffffff !important;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.supervisor-sidebar-heading p {
+  margin: -3px 0 0;
+  color: #d0e9d8 !important;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* =====================================================
+   SIDEBAR CLOSE BUTTON
+===================================================== */
+
+.supervisor-sidebar-close {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 5;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+/* =====================================================
+   SIDEBAR NAVIGATION
+===================================================== */
+
+.supervisor-navigation {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  width: 100%;
+  margin-top: 0;
+}
+
+.supervisor-nav-link {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 46px;
+  padding: 0 15px;
+
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none !important;
+
+  background: transparent;
+  border-radius: 12px;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.supervisor-nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 21px;
+
+  width: 21px;
+  color: #e4f2e8;
+}
+
+.supervisor-nav-link:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.09);
+  transform: translateX(2px);
+}
+
+.supervisor-nav-link.active {
+  color: #ffffff !important;
+  background: #20b34f !important;
+
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.15),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18);
+}
+
+.supervisor-nav-link.active .supervisor-nav-icon {
+  color: #ffffff !important;
+}
+
+/* =====================================================
+   SIDEBAR GRASS DECORATION
+===================================================== */
+
+.gc-grass {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+
+  display: block;
+  width: 100%;
+  height: 115px;
+
+  pointer-events: none;
+}
+
+/* =====================================================
+   MOBILE SIDEBAR OVERLAY
+===================================================== */
+
+.supervisor-sidebar-overlay {
+  display: none;
+}
+
+/* =====================================================
+   MAIN PAGE CONTENT — SHARED BY ALL PAGES
+===================================================== */
+
+.supervisor-main-content {
+  display: block;
+  flex: 1 0 auto;
+
+  width: calc(100% - var(--supervisor-sidebar-width));
+  min-width: 0;
+  min-height: calc(100vh - var(--supervisor-header-height));
+
+  margin-left: var(--supervisor-sidebar-width);
+  padding: 25px;
+
+  background: var(--supervisor-background);
+  overflow-x: clip;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.supervisor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  flex: 0 0 auto;
+  width: calc(100% - var(--supervisor-sidebar-width));
+  min-width: 0;
+
+  margin-left: var(--supervisor-sidebar-width);
+  padding: 17px 24px;
+
+  background: #ffffff;
+  border-top: 1px solid #e7eee8;
+}
+
+.supervisor-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #075333;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.4px;
+}
+
+.supervisor-footer-brand svg {
+  flex-shrink: 0;
+  color: #c3a85b;
+}
+
+.supervisor-footer p,
+.supervisor-footer-tagline {
+  margin: 0;
+  color: #8a998e;
+  font-size: 11px;
+}
+
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes supervisorDropdown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================================================
+   LAPTOP
+===================================================== */
+
+@media (max-width: 1200px) and (min-width: 901px) {
+  :root {
+    --supervisor-sidebar-width: 235px;
+  }
+
+  .supervisor-main-content {
+    padding: 22px;
+  }
+
+  .supervisor-footer {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
+/* =====================================================
+   TABLET — SIDEBAR BECOMES A DRAWER
+===================================================== */
+
+@media (max-width: 900px) {
+  :root {
+    --supervisor-header-height: 70px;
+  }
+
+  .supervisor-menu-button {
+    display: flex;
+  }
+
+  .supervisor-sidebar {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 220;
+
+    width: min(290px, 85vw);
+    min-width: 0;
+    height: 100vh;
+    height: 100dvh;
+
+    padding: 28px 13px 0;
+
+    transform: translateX(-105%);
+    transition: transform 0.28s ease;
+
+    box-shadow: 10px 0 35px rgba(4, 60, 40, 0.2);
+  }
+
+  .supervisor-sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .supervisor-sidebar-close {
+    display: flex;
+  }
+
+  .supervisor-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+
+    width: 100%;
+    height: 100%;
+    padding: 0;
+
+    background: rgba(4, 30, 18, 0.48);
+    border: none;
+    cursor: pointer;
+  }
+
+  .supervisor-main-content {
+    width: 100%;
+    min-height: calc(100vh - var(--supervisor-header-height));
+    margin-left: 0;
+    padding: 22px;
+  }
+
+  .supervisor-footer {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+  :root {
+    --supervisor-header-height: 66px;
+  }
+
+  .supervisor-header {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .supervisor-header-left {
+    gap: 9px;
+  }
+
+  .supervisor-menu-button {
+    flex-basis: 37px;
+    width: 37px;
+    height: 37px;
+  }
+
+  .supervisor-header-brand {
+    gap: 8px;
+  }
+
+  .supervisor-brand-icon {
+    flex-basis: 35px;
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+  }
+
+  .supervisor-brand-icon span {
+    font-size: 19px;
+  }
+
+  .supervisor-header-brand h2 {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+
+  .supervisor-header-brand p {
+    margin-top: 2px;
+    font-size: 9px;
+  }
+
+  .supervisor-profile-button {
+    gap: 5px;
+    padding: 4px;
+    border-radius: 10px;
+  }
+
+  .supervisor-profile-avatar {
+    flex-basis: 35px;
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+  }
+
+  .supervisor-profile-details {
+    display: none;
+  }
+
+  .supervisor-profile-button > .profile-chevron {
+    width: 14px;
+  }
+
+  .supervisor-main-content {
+    padding: 16px 12px;
+  }
+
+  .supervisor-footer {
+    justify-content: center;
+    gap: 9px;
+    padding: 17px 12px;
+    text-align: center;
+  }
+
+  .supervisor-footer-brand,
+  .supervisor-footer p,
+  .supervisor-footer-tagline {
+    justify-content: center;
+    width: 100%;
+    line-height: 1.5;
+  }
+
+  .gc-grass {
+    height: 100px;
+  }
+}
+
+/* =====================================================
+   VERY SMALL MOBILE
+===================================================== */
+
+@media (max-width: 360px) {
+  .supervisor-header {
+    padding: 0 8px;
+  }
+
+  .supervisor-header-left {
+    gap: 6px;
+  }
+
+  .supervisor-header-brand {
+    gap: 6px;
+  }
+
+  .supervisor-header-brand h2 {
+    font-size: 11px;
+  }
+
+  .supervisor-brand-icon {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .supervisor-menu-button {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .supervisor-profile-avatar {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .supervisor-main-content {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+}
+
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .supervisor-header *,
+  .supervisor-sidebar *,
+  .supervisor-footer * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

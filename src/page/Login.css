@@ -1,0 +1,338 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.grass-login-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background:
+    radial-gradient(circle at top left, #e1f4e9 0%, transparent 35%),
+    linear-gradient(135deg, #f7fbf8, #edf5ef);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.grass-login-wrapper {
+  width: 100%;
+  max-width: 460px;
+  margin: auto;
+}
+
+/* BRAND */
+
+.grass-login-brand {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.grass-brand-icon {
+  width: 65px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 13px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #168b58, #075b38);
+  box-shadow: 0 8px 20px rgba(6, 90, 54, 0.22);
+}
+
+.grass-brand-icon span {
+  color: #ffffff;
+  font-size: 35px;
+  font-weight: 800;
+}
+
+.grass-login-brand h1 {
+  margin: 0;
+  color: #124a32;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.grass-login-brand p {
+  margin-top: 7px;
+  color: #7b8c81;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+}
+
+/* LOGIN CARD */
+
+.grass-login-card {
+  width: 100%;
+  padding: 38px;
+  background: #ffffff;
+  border: 1px solid #e8eee9;
+  border-radius: 18px;
+  box-shadow: 0 18px 55px rgba(24, 76, 48, 0.09);
+}
+
+.grass-login-heading {
+  text-align: center;
+  margin-bottom: 27px;
+}
+
+.grass-login-heading h2 {
+  margin: 0;
+  color: #173d2b;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.grass-login-heading p {
+  margin: 10px 0 0;
+  color: #89968d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* TABS */
+
+.grass-login-tabs {
+  display: flex;
+  padding: 5px;
+  margin-bottom: 27px;
+  background: #f0f5f1;
+  border-radius: 10px;
+  gap: 5px;
+}
+
+.grass-login-tabs button {
+  flex: 1;
+  min-height: 43px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #78877c;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.grass-login-tabs button span {
+  margin-right: 7px;
+  font-size: 16px;
+}
+
+.grass-login-tabs button.active {
+  color: #087443;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+/* INPUTS */
+
+.grass-form-group {
+  margin-bottom: 19px;
+}
+
+.grass-form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #314a39;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.grass-form-group input {
+  width: 100%;
+  height: 49px;
+  padding: 0 14px;
+  border: 1px solid #dfe8e1;
+  border-radius: 8px;
+  outline: none;
+  background: #fbfdfb;
+  color: #244331;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.grass-form-group input::placeholder {
+  color: #aab5ac;
+}
+
+.grass-form-group input:focus {
+  border-color: #168b58;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(22, 139, 88, 0.10);
+}
+
+/* PASSWORD */
+
+.grass-password-wrapper {
+  position: relative;
+}
+
+.grass-password-wrapper input {
+  padding-right: 65px;
+}
+
+.grass-password-toggle {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #168b58;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* FORGOT PASSWORD */
+
+.grass-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -7px;
+  margin-bottom: 22px;
+}
+
+.grass-forgot-row button {
+  border: none;
+  background: transparent;
+  color: #168b58;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.grass-forgot-row button:hover,
+.grass-register-link button:hover {
+  color: #075b38;
+  text-decoration: underline;
+}
+
+/* SUBMIT */
+
+.grass-submit-button {
+  width: 100%;
+  height: 50px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #15945c, #087044);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 15px rgba(8, 112, 68, 0.16);
+  transition: all 0.2s ease;
+}
+
+.grass-submit-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #087b49, #055c36);
+  transform: translateY(-1px);
+}
+
+.grass-submit-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* MESSAGES */
+
+.grass-message {
+  margin-bottom: 17px;
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.grass-error {
+  border: 1px solid #f4caca;
+  background: #fff3f3;
+  color: #bd3030;
+}
+
+.grass-success {
+  border: 1px solid #c8e8d3;
+  background: #effaf2;
+  color: #187443;
+}
+
+/* REGISTER */
+
+.grass-register-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 25px;
+  color: #89968d;
+  font-size: 12px;
+}
+
+.grass-register-link button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #168b58;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.grass-admin-note {
+  margin-top: 24px;
+  padding: 12px;
+  border-radius: 7px;
+  background: #f2f7f3;
+  color: #6d8073;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* FOOTER */
+
+.grass-login-footer {
+  margin-top: 25px;
+  text-align: center;
+}
+
+.grass-login-footer p {
+  margin: 0 0 5px;
+  color: #75867a;
+  font-size: 11px;
+}
+
+.grass-login-footer span {
+  color: #a0aca3;
+  font-size: 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 520px) {
+  .grass-login-page {
+    padding: 25px 15px;
+  }
+
+  .grass-login-card {
+    padding: 27px 20px;
+  }
+
+  .grass-login-brand h1 {
+    font-size: 26px;
+  }
+
+  .grass-login-heading h2 {
+    font-size: 22px;
+  }
+
+  .grass-login-tabs button {
+    font-size: 12px;
+  }
+}
