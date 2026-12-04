@@ -1738,3 +1738,116 @@ body {
     display: none !important;
   }
 }
+
+/* =====================================================
+   WORKER EDIT AND DELETE ACTIONS
+===================================================== */
+
+.attendance-actions-column,
+.attendance-worker-actions {
+  min-width: 105px;
+  text-align: center;
+}
+
+.attendance-worker-action-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+
+.attendance-worker-action-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #e1e9e2;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.attendance-worker-edit-button {
+  color: #267345;
+}
+
+.attendance-worker-edit-button:hover {
+  background: #eaf5ed;
+  border-color: #b8d9c0;
+}
+
+.attendance-worker-delete-button {
+  color: #d14343;
+}
+
+.attendance-worker-delete-button:hover {
+  background: #fff0f0;
+  border-color: #efc1c1;
+}
+
+.attendance-worker-save-button {
+  color: #fff;
+  background: #176b3a !important;
+  border-color: #176b3a !important;
+}
+
+.attendance-worker-save-button:hover {
+  background: #10552d !important;
+}
+
+.attendance-worker-cancel-button {
+  color: #647568;
+}
+
+.attendance-worker-cancel-button:hover {
+  background: #f0f3f0;
+}
+
+.attendance-worker-action-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.attendance-edit-name-input {
+  width: 100%;
+  min-width: 130px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #78ad85;
+  border-radius: 7px;
+  outline: none;
+  color: #183629;
+  background: #fff;
+  font: inherit;
+}
+
+.attendance-edit-name-input:focus {
+  border-color: #176b3a;
+  box-shadow: 0 0 0 3px rgba(23, 107, 58, 0.12);
+}
+
+@media (max-width: 600px) {
+  .attendance-actions-column,
+  .attendance-worker-actions {
+    min-width: 90px;
+  }
+
+  .attendance-worker-action-buttons {
+    gap: 5px;
+  }
+
+  .attendance-worker-action-buttons button {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media print {
+  .attendance-actions-column,
+  .attendance-worker-actions {
+    display: none !important;
+  }
+}

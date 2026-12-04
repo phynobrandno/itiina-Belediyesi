@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -13,6 +14,9 @@ import {
   ChevronRight,
   Printer,
   Download,
+  Pencil,
+  Trash2,
+  Save,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
@@ -51,13 +55,6 @@ function getMonthDates(month) {
   });
 }
 
-/*
-  Creates Monday-to-Sunday weeks.
-
-  Dates outside the selected month are excluded.
-  Therefore, a week at the beginning or end of the
-  month may contain fewer than seven dates.
-*/
 function getMonthWeeks(month) {
   const dates = getMonthDates(month);
   if (!dates.length) return [];
@@ -168,6 +165,12 @@ function Attendance() {
 
   const [workerName, setWorkerName] = useState("");
 
+  // Worker editing state
+  const [editingWorkerId, setEditingWorkerId] = useState("");
+  const [editingWorkerName, setEditingWorkerName] = useState("");
+  const [savingWorker, setSavingWorker] = useState(false);
+  const [deletingWorkerId, setDeletingWorkerId] = useState("");
+
   const [loading, setLoading] = useState(true);
   const [addingWorker, setAddingWorker] = useState(false);
   const [savingCell, setSavingCell] = useState("");
@@ -213,6 +216,12 @@ function Attendance() {
 
     setSelectedWeekIndex(todayIndex >= 0 ? todayIndex : 0);
   }, [selectedMonth, today, monthWeeks]);
+
+  // Close an unfinished name edit when changing groups.
+  useEffect(() => {
+    setEditingWorkerId("");
+    setEditingWorkerName("");
+  }, [selectedGroup]);
 
   /* =====================================================
      LOAD SUPERVISOR GROUPS
@@ -489,6 +498,135 @@ function Attendance() {
   }
 
   /* =====================================================
+     EDIT WORKER NAME
+  ===================================================== */
+
+  function startEditingWorker(worker) {
+    setError("");
+    setSuccess("");
+    setEditingWorkerId(worker.id);
+    setEditingWorkerName(worker.full_name || "");
+  }
+
+  function cancelEditingWorker() {
+    setEditingWorkerId("");
+    setEditingWorkerName("");
+  }
+
+  async function handleUpdateWorker(worker) {
+    const newName = editingWorkerName.trim();
+
+    if (!newName) {
+      setError("Worker name cannot be empty.");
+      return;
+    }
+
+    if (newName === worker.full_name) {
+      cancelEditingWorker();
+      return;
+    }
+
+    setSavingWorker(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const { data, error: updateError } = await supabase
+        .from("workers")
+        .update({ full_name: newName })
+        .eq("id", worker.id)
+        .eq("group_id", selectedGroup)
+        .select("id, worker_code, full_name, group_id, daily_wage")
+        .maybeSingle();
+
+      if (updateError) throw updateError;
+
+      if (!data) {
+        throw new Error(
+          "Worker name was not updated. Check your permissions and try again."
+        );
+      }
+
+      setWorkers((current) =>
+        current
+          .map((item) => (item.id === worker.id ? data : item))
+          .sort((a, b) => a.full_name.localeCompare(b.full_name))
+      );
+
+      setEditingWorkerId("");
+      setEditingWorkerName("");
+      setSuccess(`Worker name updated to ${newName}.`);
+    } catch (err) {
+      console.error("Error updating worker:", err);
+      setError(err.message || "Unable to update worker name.");
+    } finally {
+      setSavingWorker(false);
+    }
+  }
+
+  /* =====================================================
+     DELETE WORKER
+  ===================================================== */
+
+  async function handleDeleteWorker(worker) {
+    const confirmed = window.confirm(
+      `Permanently delete ${worker.full_name}?\n\nThis will remove the worker from this group and delete all attendance records belonging to this worker. This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setDeletingWorkerId(worker.id);
+    setError("");
+    setSuccess("");
+
+    try {
+      // The attendance.worker_id foreign key must use ON DELETE CASCADE.
+      // Supabase will then remove this worker's attendance records
+      // automatically when the worker is deleted.
+
+      const { data, error: deleteError } = await supabase
+        .from("workers")
+        .delete()
+        .eq("id", worker.id)
+        .eq("group_id", selectedGroup)
+        .select("id");
+
+      if (deleteError) throw deleteError;
+
+      if (!data || data.length === 0) {
+        throw new Error(
+          "Worker was not deleted. Check your permissions and try again."
+        );
+      }
+
+      setWorkers((current) =>
+        current.filter((item) => item.id !== worker.id)
+      );
+
+      setAttendance((current) =>
+        current.filter((item) => item.worker_id !== worker.id)
+      );
+
+      if (editingWorkerId === worker.id) {
+        cancelEditingWorker();
+      }
+
+      setSuccess(
+        `${worker.full_name} and their attendance records have been deleted.`
+      );
+    } catch (err) {
+      console.error("Error deleting worker:", err);
+
+      setError(
+        err.message ||
+          "Unable to delete this worker. Check the attendance foreign key and your Supabase permissions."
+      );
+    } finally {
+      setDeletingWorkerId("");
+    }
+  }
+
+  /* =====================================================
      REFRESH
   ===================================================== */
 
@@ -579,6 +717,7 @@ function Attendance() {
     }
 
     const exportDates = monthDates.filter((date) => date <= today);
+
     const headers = [
       "Worker Name",
       ...exportDates,
@@ -719,6 +858,7 @@ function Attendance() {
             ))}
 
             <th className="attendance-total-column">Present</th>
+            <th className="attendance-actions-column">Actions</th>
           </tr>
         </thead>
 
@@ -730,10 +870,37 @@ function Attendance() {
                 item.status === "present"
             ).length;
 
+            const isEditing = editingWorkerId === worker.id;
+            const isDeleting = deletingWorkerId === worker.id;
+
             return (
               <tr key={worker.id}>
                 <td className="attendance-worker-name">
-                  {worker.full_name}
+                  {isEditing ? (
+                    <input
+                      type="text"
+                      className="attendance-edit-name-input"
+                      value={editingWorkerName}
+                      onChange={(event) =>
+                        setEditingWorkerName(event.target.value)
+                      }
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          handleUpdateWorker(worker);
+                        }
+
+                        if (event.key === "Escape") {
+                          cancelEditingWorker();
+                        }
+                      }}
+                      autoFocus
+                      maxLength={120}
+                      aria-label={`Edit ${worker.full_name}`}
+                    />
+                  ) : (
+                    worker.full_name
+                  )}
                 </td>
 
                 {dates.map((date) => {
@@ -765,7 +932,12 @@ function Attendance() {
                               : ""
                         } ${isLocked ? "is-locked" : ""}`}
                         onClick={() => markAttendance(worker.id, date)}
-                        disabled={saving || isLocked}
+                        disabled={
+                          saving ||
+                          isLocked ||
+                          isEditing ||
+                          isDeleting
+                        }
                         title={
                           isFuture
                             ? "Future date — attendance is not available yet"
@@ -805,6 +977,66 @@ function Attendance() {
 
                 <td className="attendance-total-cell">
                   {workerPresentCount}
+                </td>
+
+                <td className="attendance-worker-actions">
+                  {isEditing ? (
+                    <div className="attendance-worker-action-buttons">
+                      <button
+                        type="button"
+                        className="attendance-worker-save-button"
+                        onClick={() => handleUpdateWorker(worker)}
+                        disabled={savingWorker || !editingWorkerName.trim()}
+                        title="Save worker name"
+                        aria-label="Save worker name"
+                      >
+                        {savingWorker ? (
+                          <RefreshCw size={15} className="attendance-loading-icon" />
+                        ) : (
+                          <Save size={15} />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="attendance-worker-cancel-button"
+                        onClick={cancelEditingWorker}
+                        disabled={savingWorker}
+                        title="Cancel editing"
+                        aria-label="Cancel editing"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="attendance-worker-action-buttons">
+                      <button
+                        type="button"
+                        className="attendance-worker-edit-button"
+                        onClick={() => startEditingWorker(worker)}
+                        disabled={isDeleting || Boolean(deletingWorkerId)}
+                        title={`Edit ${worker.full_name}`}
+                        aria-label={`Edit ${worker.full_name}`}
+                      >
+                        <Pencil size={15} />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="attendance-worker-delete-button"
+                        onClick={() => handleDeleteWorker(worker)}
+                        disabled={isDeleting || Boolean(deletingWorkerId)}
+                        title={`Delete ${worker.full_name}`}
+                        aria-label={`Delete ${worker.full_name}`}
+                      >
+                        {isDeleting ? (
+                          <RefreshCw size={15} className="attendance-loading-icon" />
+                        ) : (
+                          <Trash2 size={15} />
+                        )}
+                      </button>
+                    </div>
+                  )}
                 </td>
               </tr>
             );
