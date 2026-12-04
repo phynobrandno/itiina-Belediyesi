@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -80,8 +79,12 @@ export default function AdminGroups() {
   const [groupWorkers, setGroupWorkers] = useState([]);
   const [groupAttendance, setGroupAttendance] = useState([]);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
-  const [attendanceError, setAttendanceError] = useState(false);
+  const [attendanceError, setAttendanceError] = useState("");
   const [sharing, setSharing] = useState(false);
+
+  // ============================================================
+  // LOAD LOCATIONS, GROUPS AND SUPERVISORS
+  // ============================================================
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -94,6 +97,7 @@ export default function AdminGroups() {
 
       setLocations(locationData);
       setGroups(groupData.groups);
+
       setSupervisors(
         groupData.supervisors.filter(
           (supervisor) => supervisor.active !== false
@@ -118,13 +122,24 @@ export default function AdminGroups() {
     load();
   }, [load]);
 
+  // ============================================================
+  // URL PARAMETER
+  // ============================================================
+
   const clearNewParam = () => {
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      next.delete("new");
-      return next;
-    }, { replace: true });
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete("new");
+        return next;
+      },
+      { replace: true }
+    );
   };
+
+  // ============================================================
+  // MODALS
+  // ============================================================
 
   const closeGroupModal = () => {
     setGroupModal(false);
@@ -139,6 +154,10 @@ export default function AdminGroups() {
     setLocationName("");
     setFormError("");
   };
+
+  // ============================================================
+  // CREATE LOCATION
+  // ============================================================
 
   const submitLocation = async (event) => {
     event.preventDefault();
@@ -155,6 +174,7 @@ export default function AdminGroups() {
       const created = await createLocation(locationName.trim());
 
       setSelectedLocation(created.id);
+
       setNotice({
         title: "Location created",
         text: created.name,
@@ -172,6 +192,10 @@ export default function AdminGroups() {
       setSaving(false);
     }
   };
+
+  // ============================================================
+  // CREATE GROUP
+  // ============================================================
 
   const submitGroup = async (event) => {
     event.preventDefault();
@@ -214,6 +238,10 @@ export default function AdminGroups() {
     }
   };
 
+  // ============================================================
+  // CHANGE SUPERVISOR
+  // ============================================================
+
   const changeSupervisor = async (group, supervisorId) => {
     try {
       await assignSupervisor(group.id, supervisorId);
@@ -232,6 +260,10 @@ export default function AdminGroups() {
       });
     }
   };
+
+  // ============================================================
+  // MOVE GROUP TO ANOTHER LOCATION
+  // ============================================================
 
   const changeGroupLocation = async (group, locationId) => {
     if (!locationId || locationId === group.location_id) return;
@@ -257,39 +289,64 @@ export default function AdminGroups() {
     }
   };
 
-  const removeGroup = async (group) => {
-    if (group.workerCount > 0) {
-      setNotice({
-        type: "error",
-        title: "Group cannot be deleted",
-        text: "Move or remove its workers first.",
-      });
-      return;
-    }
+  // ============================================================
+  // DELETE GROUP AND ALL ITS RELATED RECORDS
+  // ============================================================
 
-    if (
-      !window.confirm(
-        `Delete ${group.name}? This cannot be undone.`
-      )
-    ) return;
+  const removeGroup = async (group) => {
+    const workerCount = Number(group.workerCount || 0);
+
+    const confirmed = window.confirm(
+      `PERMANENTLY DELETE GROUP: ${group.name}?\n\n` +
+        `This action will permanently delete:\n` +
+        `• The group\n` +
+        `• ${workerCount} assigned employee(s)\n` +
+        `• All attendance records belonging to those employees\n` +
+        `• All monthly approvals belonging to this group\n\n` +
+        `The location itself will NOT be deleted.\n\n` +
+        `This action cannot be undone. Are you sure?`
+    );
+
+    if (!confirmed) return;
+
+    setSaving(true);
+    setNotice(null);
 
     try {
-      await deleteGroup(group.id);
+      const result = await deleteGroup(group.id);
+
+      // Immediately remove the deleted group from the screen.
+      setGroups((currentGroups) =>
+        currentGroups.filter((item) => item.id !== group.id)
+      );
+
+      // Close the attendance view if this was the selected group.
+      if (attendanceGroup?.id === group.id) {
+        closeGroupAttendance();
+      }
 
       setNotice({
-        title: "Group deleted",
-        text: group.name,
+        title: "Group permanently deleted",
+        text: `${group.name} and ${result.deletedWorkers} employee(s), including their attendance records and monthly approvals, were deleted. The location remains.`,
       });
 
       await load();
     } catch (error) {
+      console.error("Group deletion failed:", error);
+
       setNotice({
         type: "error",
         title: "Could not delete group",
-        text: error.message,
+        text: error.message || "An unexpected error occurred.",
       });
+    } finally {
+      setSaving(false);
     }
   };
+
+  // ============================================================
+  // DELETE LOCATION
+  // ============================================================
 
   const removeLocation = async (location) => {
     const locationGroups = groups.filter(
@@ -309,7 +366,9 @@ export default function AdminGroups() {
       !window.confirm(
         `Delete location ${location.name}? This cannot be undone.`
       )
-    ) return;
+    ) {
+      return;
+    }
 
     try {
       await deleteLocation(location.id);
@@ -333,7 +392,10 @@ export default function AdminGroups() {
     }
   };
 
-  // Load employees and attendance for the selected group and month.
+  // ============================================================
+  // LOAD EMPLOYEES AND ATTENDANCE FOR SELECTED GROUP
+  // ============================================================
+
   const loadGroupAttendance = useCallback(async () => {
     if (!attendanceGroup?.id) return;
 
@@ -344,18 +406,25 @@ export default function AdminGroups() {
       const year = attendanceMonth.getFullYear();
       const month = attendanceMonth.getMonth();
 
-      const startDate = formatDateKey(new Date(year, month, 1));
-      const endDate = formatDateKey(new Date(year, month + 1, 0));
+      const startDate = formatDateKey(
+        new Date(year, month, 1)
+      );
 
-      const { data: workerData, error: workerError } = await supabase
-        .from("workers")
-        .select("id, worker_code, full_name, group_id")
-        .eq("group_id", attendanceGroup.id)
-        .order("full_name", { ascending: true });
+      const endDate = formatDateKey(
+        new Date(year, month + 1, 0)
+      );
+
+      const { data: workerData, error: workerError } =
+        await supabase
+          .from("workers")
+          .select("id, worker_code, full_name, group_id")
+          .eq("group_id", attendanceGroup.id)
+          .order("full_name", { ascending: true });
 
       if (workerError) throw workerError;
 
       const workers = workerData || [];
+
       setGroupWorkers(workers);
 
       if (workers.length === 0) {
@@ -365,22 +434,26 @@ export default function AdminGroups() {
 
       const workerIds = workers.map((worker) => worker.id);
 
-      const { data: attendanceData, error: attendanceQueryError } =
-        await supabase
-          .from("attendance")
-          .select("id, worker_id, work_date, status")
-          .in("worker_id", workerIds)
-          .gte("work_date", startDate)
-          .lte("work_date", endDate)
-          .order("work_date", { ascending: true });
+      const {
+        data: attendanceData,
+        error: attendanceQueryError,
+      } = await supabase
+        .from("attendance")
+        .select("id, worker_id, work_date, status")
+        .in("worker_id", workerIds)
+        .gte("work_date", startDate)
+        .lte("work_date", endDate)
+        .order("work_date", { ascending: true });
 
       if (attendanceQueryError) throw attendanceQueryError;
 
       setGroupAttendance(attendanceData || []);
     } catch (error) {
       console.error("Group attendance error:", error);
+
       setAttendanceError(
-        error.message || "Unable to load this group's attendance."
+        error.message ||
+          "Unable to load this group's attendance."
       );
     } finally {
       setAttendanceLoading(false);
@@ -391,13 +464,27 @@ export default function AdminGroups() {
     if (attendanceGroup) {
       loadGroupAttendance();
     }
-  }, [attendanceGroup, attendanceMonth, loadGroupAttendance]);
+  }, [
+    attendanceGroup,
+    attendanceMonth,
+    loadGroupAttendance,
+  ]);
+
+  // ============================================================
+  // OPEN AND CLOSE GROUP ATTENDANCE
+  // ============================================================
 
   const openGroupAttendance = (group) => {
     setAttendanceGroup(group);
+
     setAttendanceMonth(
-      new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+      new Date(
+        new Date().getFullYear(),
+        new Date().getMonth(),
+        1
+      )
     );
+
     setAttendanceError("");
     setNotice(null);
   };
@@ -408,6 +495,10 @@ export default function AdminGroups() {
     setGroupAttendance([]);
     setAttendanceError("");
   };
+
+  // ============================================================
+  // CHANGE ATTENDANCE MONTH
+  // ============================================================
 
   const changeAttendanceMonth = (direction) => {
     setAttendanceMonth((previous) =>
@@ -425,10 +516,17 @@ export default function AdminGroups() {
     0
   ).getDate();
 
-  const monthLabel = attendanceMonth.toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
+  const monthLabel = attendanceMonth.toLocaleDateString(
+    "en-US",
+    {
+      month: "long",
+      year: "numeric",
+    }
+  );
+
+  // ============================================================
+  // ATTENDANCE LOOKUP
+  // ============================================================
 
   const attendanceByWorker = useMemo(() => {
     const result = {};
@@ -438,17 +536,28 @@ export default function AdminGroups() {
         result[record.worker_id] = {};
       }
 
-      result[record.worker_id][record.work_date] = record.status;
+      result[record.worker_id][record.work_date] =
+        record.status;
     });
 
     return result;
   }, [groupAttendance]);
 
+  // ============================================================
+  // ATTENDANCE TOTALS
+  // ============================================================
+
   const attendanceTotals = useMemo(() => {
     return groupAttendance.reduce(
       (totals, record) => {
-        if (record.status === "present") totals.present += 1;
-        if (record.status === "absent") totals.absent += 1;
+        if (record.status === "present") {
+          totals.present += 1;
+        }
+
+        if (record.status === "absent") {
+          totals.absent += 1;
+        }
+
         return totals;
       },
       { present: 0, absent: 0 }
@@ -460,7 +569,10 @@ export default function AdminGroups() {
     attendanceTotals.present -
     attendanceTotals.absent;
 
-  // Build a complete text report for sharing.
+  // ============================================================
+  // BUILD ATTENDANCE REPORT FOR SHARING
+  // ============================================================
+
   const buildAttendanceReport = () => {
     const lines = [
       "ITINA BELEDIYESI",
@@ -483,7 +595,11 @@ export default function AdminGroups() {
         `${worker.full_name} (${worker.worker_code || "No code"})`
       );
 
-      for (let day = 1; day <= daysInAttendanceMonth; day++) {
+      for (
+        let day = 1;
+        day <= daysInAttendanceMonth;
+        day++
+      ) {
         const dateKey = formatDateKey(
           new Date(
             attendanceMonth.getFullYear(),
@@ -492,7 +608,8 @@ export default function AdminGroups() {
           )
         );
 
-        const status = attendanceByWorker[worker.id]?.[dateKey];
+        const status =
+          attendanceByWorker[worker.id]?.[dateKey];
 
         const label =
           status === "present"
@@ -506,14 +623,24 @@ export default function AdminGroups() {
     });
 
     lines.push("");
-    lines.push("Generated from the ITina Belediyesi attendance system.");
+    lines.push(
+      "Generated from the ITina Belediyesi attendance system."
+    );
 
     return lines.join("\n");
   };
 
+  // ============================================================
+  // PRINT ATTENDANCE
+  // ============================================================
+
   const printAttendance = () => {
     window.print();
   };
+
+  // ============================================================
+  // SHARE ATTENDANCE
+  // ============================================================
 
   const shareAttendance = async () => {
     if (!attendanceGroup || attendanceLoading) return;
@@ -536,7 +663,10 @@ export default function AdminGroups() {
           text: "The report has been copied. You can now paste and share it.",
         });
       } else {
-        window.prompt("Copy the attendance report below:", report);
+        window.prompt(
+          "Copy the attendance report below:",
+          report
+        );
       }
     } catch (error) {
       if (error.name !== "AbortError") {
@@ -551,7 +681,10 @@ export default function AdminGroups() {
     }
   };
 
+  // ============================================================
   // GROUP ATTENDANCE VIEW
+  // ============================================================
+
   if (attendanceGroup) {
     return (
       <div className="gc-attendance-print-area">
@@ -584,8 +717,11 @@ export default function AdminGroups() {
             <div className="gc-stat-icon">
               <Users />
             </div>
+
             <div className="gc-stat-body">
-              <p className="gc-stat-value">{groupWorkers.length}</p>
+              <p className="gc-stat-value">
+                {groupWorkers.length}
+              </p>
               <p className="gc-stat-label">Group employees</p>
             </div>
           </div>
@@ -594,8 +730,11 @@ export default function AdminGroups() {
             <div className="gc-stat-icon">
               <CheckCircle2 />
             </div>
+
             <div className="gc-stat-body">
-              <p className="gc-stat-value">{attendanceTotals.present}</p>
+              <p className="gc-stat-value">
+                {attendanceTotals.present}
+              </p>
               <p className="gc-stat-label">Present records</p>
             </div>
           </div>
@@ -604,15 +743,17 @@ export default function AdminGroups() {
             <div className="gc-stat-icon">
               <XCircle />
             </div>
+
             <div className="gc-stat-body">
-              <p className="gc-stat-value">{attendanceTotals.absent}</p>
+              <p className="gc-stat-value">
+                {attendanceTotals.absent}
+              </p>
               <p className="gc-stat-label">Absent records</p>
             </div>
           </div>
         </section>
 
         <section className="gc-card gc-group-attendance">
-          {/* Centred report heading */}
           <div className="gc-attendance-report-heading">
             <span>ITINA BELEDIYESI</span>
             <h1>{attendanceGroup.name}</h1>
@@ -620,13 +761,15 @@ export default function AdminGroups() {
             <p>{monthLabel}</p>
           </div>
 
-          {/* Print and share controls */}
           <div className="gc-attendance-actions gc-no-print">
             <button
               type="button"
               className="gc-btn gc-btn--ghost"
               onClick={printAttendance}
-              disabled={attendanceLoading || groupWorkers.length === 0}
+              disabled={
+                attendanceLoading ||
+                groupWorkers.length === 0
+              }
             >
               <Printer size={17} />
               Print Attendance
@@ -636,7 +779,11 @@ export default function AdminGroups() {
               type="button"
               className="gc-btn gc-btn--primary"
               onClick={shareAttendance}
-              disabled={attendanceLoading || sharing || groupWorkers.length === 0}
+              disabled={
+                attendanceLoading ||
+                sharing ||
+                groupWorkers.length === 0
+              }
             >
               <Share2 size={17} />
               {sharing ? "Preparing..." : "Share Attendance"}
@@ -649,8 +796,10 @@ export default function AdminGroups() {
                 <CalendarDays size={20} />
                 Monthly attendance records
               </h2>
+
               <p className="gc-attendance-subtitle">
-                {groupWorkers.length} employees in {attendanceGroup.name}
+                {groupWorkers.length} employees in{" "}
+                {attendanceGroup.name}
               </p>
             </div>
 
@@ -675,44 +824,63 @@ export default function AdminGroups() {
             </div>
           </div>
 
-          {/* Summary for printed report */}
           <div className="gc-print-summary">
             <div>
               <strong>{groupWorkers.length}</strong>
               <span>Employees</span>
             </div>
+
             <div>
               <strong>{attendanceTotals.present}</strong>
               <span>Present records</span>
             </div>
+
             <div>
               <strong>{attendanceTotals.absent}</strong>
               <span>Absent records</span>
             </div>
+
             <div>
-              <strong>{Math.max(0, notRecordedCount)}</strong>
+              <strong>
+                {Math.max(0, notRecordedCount)}
+              </strong>
               <span>Not recorded</span>
             </div>
           </div>
 
           <div className="gc-attendance-legend gc-no-print">
             <span>
-              <CheckCircle2 size={16} className="gc-attendance-present" />
+              <CheckCircle2
+                size={16}
+                className="gc-attendance-present"
+              />
               Present
             </span>
+
             <span>
-              <XCircle size={16} className="gc-attendance-absent" />
+              <XCircle
+                size={16}
+                className="gc-attendance-absent"
+              />
               Absent
             </span>
+
             <span>
-              <MinusCircle size={16} className="gc-attendance-unrecorded" />
+              <MinusCircle
+                size={16}
+                className="gc-attendance-unrecorded"
+              />
               Not recorded
             </span>
           </div>
 
           {attendanceError && (
-            <div className="gc-attendance-error gc-no-print" role="alert">
+            <div
+              className="gc-attendance-error gc-no-print"
+              role="alert"
+            >
               <p>{attendanceError}</p>
+
               <button
                 type="button"
                 className="gc-btn gc-btn--ghost gc-btn--sm"
@@ -725,7 +893,10 @@ export default function AdminGroups() {
 
           {attendanceLoading ? (
             <div className="gc-state gc-no-print">
-              <RefreshCw className="gc-attendance-spin" size={28} />
+              <RefreshCw
+                className="gc-attendance-spin"
+                size={28}
+              />
               <p>Loading group attendance...</p>
             </div>
           ) : groupWorkers.length === 0 ? (
@@ -749,6 +920,7 @@ export default function AdminGroups() {
                         { length: daysInAttendanceMonth },
                         (_, index) => {
                           const day = index + 1;
+
                           const date = new Date(
                             attendanceMonth.getFullYear(),
                             attendanceMonth.getMonth(),
@@ -759,17 +931,24 @@ export default function AdminGroups() {
                             <th
                               key={day}
                               className="gc-attendance-day-heading"
-                              title={date.toLocaleDateString("en-US", {
-                                weekday: "long",
-                                month: "long",
-                                day: "numeric",
-                              })}
+                              title={date.toLocaleDateString(
+                                "en-US",
+                                {
+                                  weekday: "long",
+                                  month: "long",
+                                  day: "numeric",
+                                }
+                              )}
                             >
                               <span>{day}</span>
+
                               <small>
-                                {date.toLocaleDateString("en-US", {
-                                  weekday: "short",
-                                })}
+                                {date.toLocaleDateString(
+                                  "en-US",
+                                  {
+                                    weekday: "short",
+                                  }
+                                )}
                               </small>
                             </th>
                           );
@@ -804,7 +983,9 @@ export default function AdminGroups() {
                             );
 
                             const status =
-                              attendanceByWorker[worker.id]?.[dateKey];
+                              attendanceByWorker[worker.id]?.[
+                                dateKey
+                              ];
 
                             return (
                               <td
@@ -853,6 +1034,7 @@ export default function AdminGroups() {
                 <span>
                   Group: {attendanceGroup.name}
                 </span>
+
                 <span>
                   Report month: {monthLabel}
                 </span>
@@ -864,7 +1046,10 @@ export default function AdminGroups() {
     );
   }
 
+  // ============================================================
   // NORMAL LOCATIONS AND GROUPS VIEW
+  // ============================================================
+
   return (
     <>
       <PageHeader
@@ -907,8 +1092,11 @@ export default function AdminGroups() {
           <div className="gc-stat-icon">
             <MapPin />
           </div>
+
           <div className="gc-stat-body">
-            <p className="gc-stat-value">{locations.length}</p>
+            <p className="gc-stat-value">
+              {locations.length}
+            </p>
             <p className="gc-stat-label">Locations</p>
           </div>
         </div>
@@ -917,8 +1105,11 @@ export default function AdminGroups() {
           <div className="gc-stat-icon">
             <Layers />
           </div>
+
           <div className="gc-stat-body">
-            <p className="gc-stat-value">{groups.length}</p>
+            <p className="gc-stat-value">
+              {groups.length}
+            </p>
             <p className="gc-stat-label">Groups</p>
           </div>
         </div>
@@ -927,23 +1118,33 @@ export default function AdminGroups() {
           <div className="gc-stat-icon">
             <Users />
           </div>
+
           <div className="gc-stat-body">
-            <p className="gc-stat-value">{supervisors.length}</p>
-            <p className="gc-stat-label">Active supervisors</p>
+            <p className="gc-stat-value">
+              {supervisors.length}
+            </p>
+            <p className="gc-stat-label">
+              Active supervisors
+            </p>
           </div>
         </div>
       </section>
 
       {loading ? (
         <section className="gc-card">
-          <p className="gc-state">Loading locations and groups...</p>
+          <p className="gc-state">
+            Loading locations and groups...
+          </p>
         </section>
       ) : locations.length === 0 ? (
         <section className="gc-card">
           <div className="gc-state">
             <MapPin size={30} />
             <p>No locations have been created yet.</p>
-            <p>Create your first location, for example Magusa or Lefkosia.</p>
+            <p>
+              Create your first location, for example Magusa
+              or Lefkosia.
+            </p>
           </div>
         </section>
       ) : (
@@ -954,11 +1155,15 @@ export default function AdminGroups() {
             );
 
             return (
-              <section className="gc-card" key={location.id}>
+              <section
+                className="gc-card"
+                key={location.id}
+              >
                 <div className="gc-card-head">
                   <h2 className="gc-card-title">
                     <MapPin size={20} />
                     {location.name}
+
                     <span className="gc-badge">
                       {locationGroups.length} groups
                     </span>
@@ -982,7 +1187,9 @@ export default function AdminGroups() {
                       type="button"
                       className="gc-btn gc-btn--sm gc-btn--danger"
                       onClick={() => removeLocation(location)}
-                      disabled={locationGroups.length > 0}
+                      disabled={
+                        locationGroups.length > 0 || saving
+                      }
                     >
                       <Trash2 size={15} />
                       Delete location
@@ -992,7 +1199,8 @@ export default function AdminGroups() {
 
                 {locationGroups.length === 0 ? (
                   <p className="gc-state">
-                    No groups in this location yet. Select Add group to create one.
+                    No groups in this location yet. Select Add
+                    group to create one.
                   </p>
                 ) : (
                   <div className="gc-table-wrap">
@@ -1002,8 +1210,12 @@ export default function AdminGroups() {
                           <th>Group name</th>
                           <th>Supervisor</th>
                           <th>Move to location</th>
-                          <th className="gc-center">Workers</th>
-                          <th className="gc-right">Action</th>
+                          <th className="gc-center">
+                            Workers
+                          </th>
+                          <th className="gc-right">
+                            Action
+                          </th>
                         </tr>
                       </thead>
 
@@ -1022,18 +1234,27 @@ export default function AdminGroups() {
                                 className="gc-select gc-select--inline"
                                 value={group.supervisor_id ?? ""}
                                 onChange={(event) =>
-                                  changeSupervisor(group, event.target.value)
+                                  changeSupervisor(
+                                    group,
+                                    event.target.value
+                                  )
                                 }
+                                disabled={saving}
                               >
-                                <option value="">Unassigned</option>
-                                {supervisors.map((supervisor) => (
-                                  <option
-                                    key={supervisor.id}
-                                    value={supervisor.id}
-                                  >
-                                    {supervisor.full_name}
-                                  </option>
-                                ))}
+                                <option value="">
+                                  Unassigned
+                                </option>
+
+                                {supervisors.map(
+                                  (supervisor) => (
+                                    <option
+                                      key={supervisor.id}
+                                      value={supervisor.id}
+                                    >
+                                      {supervisor.full_name}
+                                    </option>
+                                  )
+                                )}
                               </select>
                             </td>
 
@@ -1047,25 +1268,37 @@ export default function AdminGroups() {
                                     event.target.value
                                   )
                                 }
+                                disabled={saving}
                               >
                                 {locations.map((item) => (
-                                  <option key={item.id} value={item.id}>
+                                  <option
+                                    key={item.id}
+                                    value={item.id}
+                                  >
                                     {item.name}
                                   </option>
                                 ))}
                               </select>
                             </td>
 
-                            <td data-label="Workers" className="gc-center">
+                            <td
+                              data-label="Workers"
+                              className="gc-center"
+                            >
                               {group.workerCount ?? 0}
                             </td>
 
-                            <td data-label="Action" className="gc-right">
+                            <td
+                              data-label="Action"
+                              className="gc-right"
+                            >
                               <div className="gc-group-actions">
                                 <button
                                   type="button"
                                   className="gc-btn gc-btn--sm gc-btn--ghost"
-                                  onClick={() => openGroupAttendance(group)}
+                                  onClick={() =>
+                                    openGroupAttendance(group)
+                                  }
                                 >
                                   <Eye size={15} />
                                   Attendance
@@ -1074,11 +1307,15 @@ export default function AdminGroups() {
                                 <button
                                   type="button"
                                   className="gc-btn gc-btn--sm gc-btn--danger"
-                                  onClick={() => removeGroup(group)}
-                                  disabled={group.workerCount > 0}
+                                  onClick={() =>
+                                    removeGroup(group)
+                                  }
+                                  disabled={saving}
                                 >
                                   <Trash2 size={15} />
-                                  Delete
+                                  {saving
+                                    ? "Please wait..."
+                                    : "Delete"}
                                 </button>
                               </div>
                             </td>
@@ -1094,9 +1331,19 @@ export default function AdminGroups() {
         </div>
       )}
 
+      {/* ======================================================
+          CREATE LOCATION MODAL
+      ====================================================== */}
+
       {locationModal && (
-        <Modal title="Create location" onClose={closeLocationModal}>
-          <form className="gc-form" onSubmit={submitLocation}>
+        <Modal
+          title="Create location"
+          onClose={closeLocationModal}
+        >
+          <form
+            className="gc-form"
+            onSubmit={submitLocation}
+          >
             <Field
               label="Location name"
               id="location-name"
@@ -1106,7 +1353,9 @@ export default function AdminGroups() {
                 id="location-name"
                 className="gc-input"
                 value={locationName}
-                onChange={(event) => setLocationName(event.target.value)}
+                onChange={(event) =>
+                  setLocationName(event.target.value)
+                }
                 placeholder="Enter location name"
                 autoFocus
               />
@@ -1139,15 +1388,27 @@ export default function AdminGroups() {
         </Modal>
       )}
 
+      {/* ======================================================
+          CREATE GROUP MODAL
+      ====================================================== */}
+
       {groupModal && (
-        <Modal title="Create group" onClose={closeGroupModal}>
-          <form className="gc-form" onSubmit={submitGroup}>
+        <Modal
+          title="Create group"
+          onClose={closeGroupModal}
+        >
+          <form
+            className="gc-form"
+            onSubmit={submitGroup}
+          >
             <Field label="Group name" id="group-name">
               <input
                 id="group-name"
                 className="gc-input"
                 value={groupName}
-                onChange={(event) => setGroupName(event.target.value)}
+                onChange={(event) =>
+                  setGroupName(event.target.value)
+                }
                 placeholder="For example: Group A"
                 autoFocus
               />
@@ -1158,11 +1419,17 @@ export default function AdminGroups() {
                 id="group-location"
                 className="gc-select"
                 value={selectedLocation}
-                onChange={(event) => setSelectedLocation(event.target.value)}
+                onChange={(event) =>
+                  setSelectedLocation(event.target.value)
+                }
               >
                 <option value="">Select location</option>
+
                 {locations.map((location) => (
-                  <option key={location.id} value={location.id}>
+                  <option
+                    key={location.id}
+                    value={location.id}
+                  >
                     {location.name}
                   </option>
                 ))}
@@ -1178,11 +1445,17 @@ export default function AdminGroups() {
                 id="group-supervisor"
                 className="gc-select"
                 value={selectedSupervisor}
-                onChange={(event) => setSelectedSupervisor(event.target.value)}
+                onChange={(event) =>
+                  setSelectedSupervisor(event.target.value)
+                }
               >
                 <option value="">Unassigned</option>
+
                 {supervisors.map((supervisor) => (
-                  <option key={supervisor.id} value={supervisor.id}>
+                  <option
+                    key={supervisor.id}
+                    value={supervisor.id}
+                  >
                     {supervisor.full_name}
                   </option>
                 ))}
@@ -1207,7 +1480,9 @@ export default function AdminGroups() {
               <button
                 type="submit"
                 className="gc-btn gc-btn--primary"
-                disabled={saving || locations.length === 0}
+                disabled={
+                  saving || locations.length === 0
+                }
               >
                 {saving ? "Creating..." : "Create group"}
               </button>

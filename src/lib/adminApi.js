@@ -1,4 +1,3 @@
-
 import { supabase } from "./supabaseClient";
 
 // ============================================================
@@ -65,9 +64,10 @@ async function fetchAllRows(buildQuery) {
   const rows = [];
 
   for (let from = 0; ; from += size) {
-    const batch = unwrap(
-      await buildQuery().range(from, from + size - 1)
-    ) || [];
+    const batch =
+      unwrap(
+        await buildQuery().range(from, from + size - 1)
+      ) || [];
 
     rows.push(...batch);
 
@@ -158,9 +158,6 @@ export async function fetchSupervisors() {
   const supervisorProfiles = unwrap(profiles) || [];
   const allGroups = groups || [];
 
-  // Build a lookup map instead of filtering all groups
-  // separately for every supervisor.
-
   const groupsBySupervisor = new Map();
 
   for (const group of allGroups) {
@@ -238,9 +235,6 @@ export async function createLocation(name) {
 }
 
 export async function deleteLocation(id) {
-  // Only check whether one group exists.
-  // No need to download every group.
-
   const existingGroup = unwrap(
     await supabase
       .from("groups")
@@ -294,8 +288,6 @@ export async function fetchGroups() {
   const groups = unwrap(groupResult) || [];
   const supervisors = unwrap(supervisorResult) || [];
 
-  // Count workers in one pass.
-
   const workerCounts = new Map();
 
   for (const worker of workers) {
@@ -306,8 +298,6 @@ export async function fetchGroups() {
       (workerCounts.get(worker.group_id) || 0) + 1
     );
   }
-
-  // Build supervisor lookup once.
 
   const supervisorMap = new Map(
     supervisors.map((supervisor) => [
@@ -321,10 +311,8 @@ export async function fetchGroups() {
 
     groups: groups.map((group) => ({
       ...group,
-
       supervisor:
         supervisorMap.get(group.supervisor_id) ?? null,
-
       workerCount: workerCounts.get(group.id) || 0,
     })),
   };
@@ -418,7 +406,9 @@ export async function assignSupervisor(
   }
 
   if (data.supervisor_id !== selectedSupervisorId) {
-    throw new Error("The group assignment was not saved correctly.");
+    throw new Error(
+      "The group assignment was not saved correctly."
+    );
   }
 
   return data;
@@ -438,30 +428,149 @@ export async function moveGroup(groupId, locationId) {
   );
 }
 
-export async function deleteGroup(id) {
-  // Check only the first matching worker.
+// ============================================================
+// PERMANENTLY DELETE GROUP AND ITS RELATED RECORDS
+// ============================================================
 
-  const existingWorker = unwrap(
+export async function deleteGroup(id) {
+  if (!id) {
+    throw new Error("Group ID is missing.");
+  }
+
+  // 1. Confirm that the group exists.
+
+  const group = unwrap(
     await supabase
-      .from("workers")
-      .select("id")
-      .eq("group_id", id)
-      .limit(1)
+      .from("groups")
+      .select("id, name")
+      .eq("id", id)
+      .maybeSingle()
   );
 
-  if (existingWorker?.length > 0) {
+  if (!group) {
     throw new Error(
-      "This group still has workers. Move or remove the workers first."
+      "This group could not be found. It may already have been deleted."
     );
   }
 
-  return unwrap(
+  // 2. Get every employee assigned to this group.
+  // fetchAllRows prevents Supabase's normal row limit
+  // from leaving some employees behind.
+
+  const workers = await fetchAllRows(() =>
+    supabase
+      .from("workers")
+      .select("id")
+      .eq("group_id", id)
+      .order("id")
+  );
+
+  const workerIds = workers.map((worker) => worker.id);
+
+  // 3. Delete monthly approvals for this group.
+
+  const { error: approvalError } = await supabase
+    .from("monthly_approvals")
+    .delete()
+    .eq("group_id", id);
+
+  if (approvalError) {
+    console.error(
+      "Could not delete group monthly approvals:",
+      approvalError
+    );
+
+    throw new Error(
+      `Could not delete monthly approvals: ${approvalError.message}`
+    );
+  }
+
+  // 4. Delete attendance records for all employees.
+  // Split employee IDs into batches to avoid oversized queries.
+
+  const batchSize = 500;
+
+  for (let index = 0; index < workerIds.length; index += batchSize) {
+    const workerBatch = workerIds.slice(
+      index,
+      index + batchSize
+    );
+
+    const { error: attendanceError } = await supabase
+      .from("attendance")
+      .delete()
+      .in("worker_id", workerBatch);
+
+    if (attendanceError) {
+      console.error(
+        "Could not delete group attendance:",
+        attendanceError
+      );
+
+      throw new Error(
+        `Could not delete employee attendance: ${attendanceError.message}`
+      );
+    }
+  }
+
+  // 5. Delete all employees belonging to this group.
+
+  const { data: deletedWorkers, error: workerError } =
+    await supabase
+      .from("workers")
+      .delete()
+      .eq("group_id", id)
+      .select("id");
+
+  if (workerError) {
+    console.error(
+      "Could not delete group employees:",
+      workerError
+    );
+
+    throw new Error(
+      `Could not delete group employees: ${workerError.message}`
+    );
+  }
+
+  // Check that every employee was actually deleted.
+  // This also helps detect missing Supabase DELETE permissions.
+
+  if ((deletedWorkers || []).length !== workerIds.length) {
+    throw new Error(
+      "Not all employees could be deleted. Check your Supabase workers DELETE policy."
+    );
+  }
+
+  // 6. Delete the group last.
+  // The location is deliberately not deleted.
+
+  const { data: deletedGroup, error: groupError } =
     await supabase
       .from("groups")
       .delete()
       .eq("id", id)
       .select("id")
-  );
+      .maybeSingle();
+
+  if (groupError) {
+    console.error("Could not delete group:", groupError);
+
+    throw new Error(
+      `Could not delete the group: ${groupError.message}`
+    );
+  }
+
+  if (!deletedGroup) {
+    throw new Error(
+      "The group was not deleted. Check your Supabase groups DELETE policy."
+    );
+  }
+
+  return {
+    id: deletedGroup.id,
+    deletedWorkers: workerIds.length,
+  };
 }
 
 // ============================================================
@@ -469,9 +578,6 @@ export async function deleteGroup(id) {
 // ============================================================
 
 export async function fetchApprovals() {
-  // Fetch approvals, groups and supervisors directly.
-  // Do not call fetchGroups(), which also downloads workers.
-
   const [approvals, groups, supervisors] = await Promise.all([
     fetchAllRows(() =>
       supabase
@@ -539,8 +645,6 @@ export async function setApprovalStatus(id, status) {
 export async function fetchMonthlyReport(month) {
   const { start, end } = monthRange(month);
 
-  // Fetch independent datasets simultaneously.
-
   const [
     groupResult,
     supervisorResult,
@@ -585,8 +689,6 @@ export async function fetchMonthlyReport(month) {
   const groups = unwrap(groupResult) || [];
   const supervisors = unwrap(supervisorResult) || [];
   const approvalList = unwrap(approvals) || [];
-
-  // Build lookup maps once.
 
   const supervisorMap = new Map(
     supervisors.map((supervisor) => [
