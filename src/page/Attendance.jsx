@@ -11,6 +11,8 @@ import {
   Lock,
   ChevronLeft,
   ChevronRight,
+  Printer,
+  Download,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
@@ -67,8 +69,6 @@ function getMonthWeeks(month) {
     const [year, monthNumber, day] = date.split("-").map(Number);
     const weekday = new Date(year, monthNumber - 1, day).getDay();
 
-    // Sunday = 0, Monday = 1 ... Saturday = 6
-    // Start a new week every Monday.
     if (weekday === 1 && currentWeek.length > 0) {
       weeks.push(currentWeek);
       currentWeek = [];
@@ -206,10 +206,6 @@ function Attendance() {
     return () => clearInterval(interval);
   }, []);
 
-  /*
-    Whenever the month changes, automatically select
-    the week containing today.
-  */
   useEffect(() => {
     const todayIndex = monthWeeks.findIndex((week) =>
       week.includes(today)
@@ -363,12 +359,14 @@ function Attendance() {
 
   /* =====================================================
      MARK ATTENDANCE
-     ONLY TODAY CAN BE MARKED
+     TODAY AND PREVIOUS DAYS ARE ALLOWED
   ===================================================== */
 
   async function markAttendance(workerId, date) {
-    if (date !== today) {
-      setError("Attendance can only be recorded for today.");
+    if (date > today) {
+      setError(
+        "Future dates cannot be marked. You can record attendance for today or previous dates."
+      );
       return;
     }
 
@@ -562,6 +560,82 @@ function Attendance() {
   }
 
   /* =====================================================
+     PRINT AND DOWNLOAD GROUP ATTENDANCE
+  ===================================================== */
+
+  function handlePrintAttendance() {
+    if (!selectedGroup || workers.length === 0) {
+      setError("Select a group with workers before printing attendance.");
+      return;
+    }
+
+    window.print();
+  }
+
+  function handleDownloadAttendance() {
+    if (!selectedGroup || workers.length === 0) {
+      setError("Select a group with workers before downloading attendance.");
+      return;
+    }
+
+    const exportDates = monthDates.filter((date) => date <= today);
+    const headers = [
+      "Worker Name",
+      ...exportDates,
+      "Total Present",
+      "Total Absent",
+    ];
+
+    const rows = workers.map((worker) => {
+      const workerRecords = validAttendance.filter(
+        (record) => record.worker_id === worker.id
+      );
+
+      const values = exportDates.map((date) => {
+        const record = workerRecords.find((item) => item.work_date === date);
+
+        if (record?.status === "present") return "Present";
+        if (record?.status === "absent") return "Absent";
+
+        return "Unmarked";
+      });
+
+      return [
+        worker.full_name,
+        ...values,
+        workerRecords.filter((item) => item.status === "present").length,
+        workerRecords.filter((item) => item.status === "absent").length,
+      ];
+    });
+
+    const escapeCsv = (value) =>
+      `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escapeCsv).join(","))
+      .join("\r\n");
+
+    const blob = new Blob(["\uFEFF", csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    const safeGroupName =
+      selectedGroupName.trim().replace(/[^a-z0-9-_]+/gi, "-") || "group";
+
+    link.href = url;
+    link.download = `${safeGroupName}-attendance-${selectedMonth}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+  }
+
+  /* =====================================================
      WEEK NAVIGATION
   ===================================================== */
 
@@ -665,7 +739,7 @@ function Attendance() {
                 {dates.map((date) => {
                   const isFuture = date > today;
                   const isToday = date === today;
-                  const isLocked = !isToday;
+                  const isLocked = isFuture;
 
                   const status = isFuture
                     ? ""
@@ -701,7 +775,7 @@ function Attendance() {
                                 : status === "absent"
                                   ? "Absent — click to clear"
                                   : "Click to mark present"
-                              : "Past date — locked"
+                              : "Previous date — click to update attendance"
                         }
                         aria-label={`${worker.full_name}, ${date}, ${
                           status || "unmarked"
@@ -757,8 +831,6 @@ function Attendance() {
       />
 
       <main className="supervisor-main-content attendance-page">
-        {/* PAGE HEADER */}
-
         <div className="attendance-page-header">
           <div>
             <span className="attendance-eyebrow">
@@ -783,8 +855,6 @@ function Attendance() {
           </button>
         </div>
 
-        {/* MESSAGES */}
-
         {error && (
           <div className="attendance-message attendance-error">
             <AlertCircle size={18} />
@@ -798,8 +868,6 @@ function Attendance() {
             <span>{success}</span>
           </div>
         )}
-
-        {/* GROUP AND MONTH */}
 
         <section className="attendance-toolbar">
           <div className="attendance-filter">
@@ -832,8 +900,6 @@ function Attendance() {
             </div>
           </div>
         </section>
-
-        {/* MONTHLY SUMMARY */}
 
         <section className="attendance-summary">
           <div className="attendance-summary-card">
@@ -879,8 +945,6 @@ function Attendance() {
           </div>
         </section>
 
-        {/* ADD WORKER */}
-
         <section className="attendance-worker-section">
           <div className="attendance-section-heading">
             <div>
@@ -916,8 +980,6 @@ function Attendance() {
           </form>
         </section>
 
-        {/* MONTHLY ATTENDANCE SHEET */}
-
         <section className="attendance-sheet-section">
           <div className="attendance-sheet-heading">
             <div>
@@ -928,6 +990,28 @@ function Attendance() {
                 {" · "}
                 Today: {formatToday(today)}
               </p>
+            </div>
+
+            <div className="attendance-sheet-actions">
+              <button
+                type="button"
+                className="attendance-export-button attendance-print-button"
+                onClick={handlePrintAttendance}
+                disabled={loading || workers.length === 0}
+              >
+                <Printer size={15} />
+                Print
+              </button>
+
+              <button
+                type="button"
+                className="attendance-export-button attendance-download-button"
+                onClick={handleDownloadAttendance}
+                disabled={loading || workers.length === 0}
+              >
+                <Download size={15} />
+                Download CSV
+              </button>
             </div>
 
             <div className="attendance-sheet-legend">
@@ -979,15 +1063,11 @@ function Attendance() {
             </div>
           ) : (
             <>
-              {/* DESKTOP: FULL MONTH TABLE */}
-
               <div className="attendance-month-view">
                 <div className="attendance-table-wrapper">
                   {renderAttendanceTable(monthDates)}
                 </div>
               </div>
-
-              {/* TABLET AND MOBILE: WEEKLY TABLE */}
 
               <div className="attendance-week-view">
                 <div className="attendance-week-navigation">
@@ -1042,8 +1122,8 @@ function Attendance() {
           )}
 
           <p className="attendance-instruction">
-            You can only record attendance on today's date.
-            Previous and future dates are locked.
+            You can record or update attendance for today and previous dates.
+            Future dates are locked until they arrive.
           </p>
         </section>
       </main>
