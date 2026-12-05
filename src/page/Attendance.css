@@ -2324,3 +2324,340 @@ body {
     padding: 7px;
   }
 }
+
+/* =====================================================
+   ATTENDANCE — WORKER MANAGEMENT
+===================================================== */
+
+.attendance-manage-workers {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.attendance-manage-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 11px 18px;
+  border: 1px solid #174f3b;
+  border-radius: 9px;
+  background: #174f3b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.attendance-manage-toggle:hover {
+  background: #103c2d;
+}
+
+.attendance-manage-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.attendance-manage-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #174f3b;
+  font-size: 11px;
+}
+
+.attendance-manage-panel {
+  width: 100%;
+  max-width: 650px;
+  margin-top: 15px;
+  padding: 22px;
+  border: 1px solid #dfe9e2;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(20, 65, 45, 0.06);
+}
+
+.attendance-manage-heading {
+  margin-bottom: 17px;
+}
+
+.attendance-manage-heading h3 {
+  margin: 0 0 6px;
+  color: #174f3b;
+  font-size: 17px;
+}
+
+.attendance-manage-heading p {
+  margin: 0;
+  color: #77877e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.attendance-manage-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #dce6df;
+  border-radius: 9px;
+  background: #f8faf8;
+  color: #668075;
+}
+
+.attendance-manage-search:focus-within {
+  border-color: #398463;
+  box-shadow: 0 0 0 3px rgba(57, 132, 99, 0.1);
+}
+
+.attendance-manage-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #253b30;
+  font-size: 14px;
+}
+
+.attendance-manage-search button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #7a8980;
+  cursor: pointer;
+}
+
+.attendance-manage-results {
+  width: 100%;
+  max-height: 230px;
+  margin-top: 8px;
+  overflow-y: auto;
+  border: 1px solid #e3ebe5;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.attendance-manage-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-bottom: 1px solid #edf1ed;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.attendance-manage-result:last-child {
+  border-bottom: none;
+}
+
+.attendance-manage-result:hover {
+  background: #f0f7f2;
+}
+
+.attendance-manage-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: #e6f1e9;
+  color: #174f3b;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.attendance-manage-result-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.attendance-manage-result-info strong {
+  color: #294536;
+  font-size: 13px;
+}
+
+.attendance-manage-result-info small {
+  color: #89978e;
+  font-size: 11px;
+}
+
+.attendance-manage-result > svg {
+  color: #91a399;
+}
+
+.attendance-manage-no-results,
+.attendance-manage-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 12px;
+  color: #829087;
+  font-size: 12px;
+  text-align: center;
+}
+
+.attendance-manage-hint p {
+  max-width: 350px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.attendance-manage-edit-form {
+  margin-top: 18px;
+  padding: 17px;
+  border: 1px solid #e0eae2;
+  border-radius: 10px;
+  background: #f8faf8;
+}
+
+.attendance-manage-selected {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 19px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e1e9e3;
+}
+
+.attendance-manage-selected > div:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.attendance-manage-selected strong {
+  color: #174f3b;
+  font-size: 12px;
+}
+
+.attendance-manage-selected span {
+  color: #53665a;
+  font-size: 13px;
+}
+
+.attendance-manage-selected > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #e1e8e2;
+  border-radius: 7px;
+  background: #fff;
+  color: #718078;
+  cursor: pointer;
+}
+
+.attendance-manage-edit-form > label {
+  display: block;
+  margin-bottom: 8px;
+  color: #40594a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.attendance-manage-edit-form > input {
+  width: 100%;
+  min-height: 45px;
+  padding: 0 12px;
+  border: 1px solid #dce6df;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #263d30;
+  font-size: 14px;
+}
+
+.attendance-manage-edit-form > input:focus {
+  border-color: #398463;
+  box-shadow: 0 0 0 3px rgba(57, 132, 99, 0.1);
+}
+
+.attendance-manage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.attendance-manage-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 41px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.attendance-manage-save {
+  border: 1px solid #174f3b;
+  background: #174f3b;
+  color: #fff;
+}
+
+.attendance-manage-save:hover {
+  background: #103c2d;
+}
+
+.attendance-manage-delete {
+  border: 1px solid #f0cccc;
+  background: #fff4f4;
+  color: #c33c3c;
+}
+
+.attendance-manage-delete:hover {
+  border-color: #c33c3c;
+  background: #fde7e7;
+}
+
+.attendance-manage-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .attendance-manage-panel {
+    padding: 15px;
+  }
+
+  .attendance-manage-actions {
+    flex-direction: column;
+  }
+
+  .attendance-manage-actions button {
+    width: 100%;
+  }
+
+  .attendance-manage-toggle {
+    width: 100%;
+  }
+}

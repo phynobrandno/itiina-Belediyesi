@@ -20,6 +20,10 @@ import {
   Link2,
   MessageCircle,
   FileSignature,
+  Search,
+  Edit2,
+  UserRoundCog,
+  Save,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
@@ -162,6 +166,14 @@ function Attendance() {
 
   const [workerName, setWorkerName] = useState("");
 
+  /* WORKER MANAGEMENT */
+  const [showWorkerManagement, setShowWorkerManagement] = useState(false);
+  const [workerSearch, setWorkerSearch] = useState("");
+  const [selectedManageWorker, setSelectedManageWorker] = useState(null);
+  const [editWorkerName, setEditWorkerName] = useState("");
+  const [editingWorker, setEditingWorker] = useState(false);
+  const [deletingWorker, setDeletingWorker] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [addingWorker, setAddingWorker] = useState(false);
   const [savingCell, setSavingCell] = useState("");
@@ -193,6 +205,18 @@ function Attendance() {
 
   const selectedGroupName =
     groups.find((g) => g.id === selectedGroup)?.name || "";
+
+  /* WORKER SEARCH RESULTS */
+
+  const filteredWorkers = useMemo(() => {
+    const query = workerSearch.trim().toLowerCase();
+
+    if (!query) return [];
+
+    return workers.filter((worker) =>
+      worker.full_name.toLowerCase().includes(query)
+    );
+  }, [workers, workerSearch]);
 
   /* =====================================================
      AUTOMATIC DATE UPDATE
@@ -353,6 +377,169 @@ function Attendance() {
   }, [loadWorkersAndAttendance]);
 
   /* =====================================================
+     WORKER MANAGEMENT
+  ===================================================== */
+
+  function openWorkerManagement() {
+    setShowWorkerManagement((current) => !current);
+    setWorkerSearch("");
+    setSelectedManageWorker(null);
+    setEditWorkerName("");
+    setError("");
+    setSuccess("");
+  }
+
+  function selectWorkerToManage(worker) {
+    setSelectedManageWorker(worker);
+    setEditWorkerName(worker.full_name);
+    setWorkerSearch(worker.full_name);
+    setError("");
+    setSuccess("");
+  }
+
+  function cancelWorkerSelection() {
+    setSelectedManageWorker(null);
+    setWorkerSearch("");
+    setEditWorkerName("");
+    setError("");
+  }
+
+  async function handleUpdateWorkerName(event) {
+    event.preventDefault();
+
+    if (!selectedManageWorker) return;
+
+    const newName = editWorkerName.trim();
+
+    if (!newName) {
+      setError("Please enter the employee's name.");
+      return;
+    }
+
+    if (newName === selectedManageWorker.full_name) {
+      setError("No name changes have been made.");
+      return;
+    }
+
+    setEditingWorker(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const { data, error: updateError } = await supabase
+        .from("workers")
+        .update({ full_name: newName })
+        .eq("id", selectedManageWorker.id)
+        .eq("group_id", selectedGroup)
+        .select("id, worker_code, full_name, group_id, daily_wage")
+        .single();
+
+      if (updateError) throw updateError;
+
+      setWorkers((current) =>
+        current
+          .map((worker) =>
+            worker.id === data.id ? data : worker
+          )
+          .sort((a, b) =>
+            a.full_name.localeCompare(b.full_name)
+          )
+      );
+
+      setSelectedManageWorker(data);
+      setEditWorkerName(data.full_name);
+      setWorkerSearch(data.full_name);
+
+      setSuccess(`Employee name updated to ${newName}.`);
+    } catch (err) {
+      console.error("Updating worker name:", err);
+      setError(getErrorMessage(err));
+    } finally {
+      setEditingWorker(false);
+    }
+  }
+
+  async function handleDeleteWorker() {
+    if (!selectedManageWorker) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${selectedManageWorker.full_name}?\n\nThis will also delete their attendance records and monthly signatures. This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setDeletingWorker(true);
+    setError("");
+    setSuccess("");
+
+    const workerId = selectedManageWorker.id;
+    const deletedName = selectedManageWorker.full_name;
+
+    try {
+      /* Remove monthly signatures first. */
+
+      const { error: signatureDeleteError } = await supabase
+        .from("monthly_attendance_signatures")
+        .delete()
+        .eq("worker_id", workerId);
+
+      if (signatureDeleteError) throw signatureDeleteError;
+
+      /* Remove attendance records. */
+
+      const { error: attendanceDeleteError } = await supabase
+        .from("attendance")
+        .delete()
+        .eq("worker_id", workerId);
+
+      if (attendanceDeleteError) throw attendanceDeleteError;
+
+      /* Remove the employee from the workers table. */
+
+      const { error: workerDeleteError } = await supabase
+        .from("workers")
+        .delete()
+        .eq("id", workerId)
+        .eq("group_id", selectedGroup);
+
+      if (workerDeleteError) throw workerDeleteError;
+
+      setWorkers((current) =>
+        current.filter((worker) => worker.id !== workerId)
+      );
+
+      setAttendance((current) =>
+        current.filter((record) => record.worker_id !== workerId)
+      );
+
+      setMonthlySignatures((current) =>
+        current.filter((record) => record.worker_id !== workerId)
+      );
+
+      setEmployeeSigningLinks((current) => {
+        const updated = { ...current };
+        delete updated[workerId];
+        return updated;
+      });
+
+      if (signingWorker?.id === workerId) {
+        setSigningWorker(null);
+      }
+
+      setSelectedManageWorker(null);
+      setWorkerSearch("");
+      setEditWorkerName("");
+
+      setSuccess(`${deletedName} has been deleted successfully.`);
+    } catch (err) {
+      console.error("Deleting worker:", err);
+      setError(getErrorMessage(err));
+    } finally {
+      setDeletingWorker(false);
+    }
+  }
+
+  /* =====================================================
      SIGNATURE HELPERS
   ===================================================== */
 
@@ -401,6 +588,25 @@ function Attendance() {
       present: records.filter((r) => r.status === "present").length,
       absent: records.filter((r) => r.status === "absent").length,
     };
+  }
+
+  /* =====================================================
+     DAILY TOTAL PRESENT
+  ===================================================== */
+
+  function getDailyPresentTotal(date) {
+    if (date > today) return 0;
+
+    return workers.filter(
+      (worker) => getStatus(worker.id, date) === "present"
+    ).length;
+  }
+
+  function getDisplayedDatesPresentTotal(dates) {
+    return dates.reduce(
+      (total, date) => total + getDailyPresentTotal(date),
+      0
+    );
   }
 
   /* =====================================================
@@ -539,7 +745,6 @@ function Attendance() {
 
   /* =====================================================
      BUILD ATTENDANCE SNAPSHOT
-     ONLY PRESENT DAYS COUNT AS WORKED
   ===================================================== */
 
   function buildMonthlySnapshot(worker) {
@@ -592,7 +797,6 @@ function Attendance() {
 
   /* =====================================================
      AUTHORIZE EMPLOYEE
-     AUTHORIZATION REMAINS IN THE BOTTOM SECTION
   ===================================================== */
 
   async function authorizeMonthlySignature(worker) {
@@ -1051,7 +1255,6 @@ function Attendance() {
 
   /* =====================================================
      ATTENDANCE TABLE
-     SIGNATURE IMAGE IS SHOWN IN THE SIGNATURE CELL
   ===================================================== */
 
   function renderAttendanceTable(dates, compact = false) {
@@ -1183,7 +1386,6 @@ function Attendance() {
                   );
                 })}
 
-                {/* SIGNATURE CELL */}
                 <td
                   className="attendance-sign-column"
                   style={{
@@ -1262,6 +1464,29 @@ function Attendance() {
               </tr>
             );
           })}
+
+          <tr className="attendance-daily-total-row">
+            <td className="attendance-worker-name attendance-daily-total-label">
+              TOTAL PRESENT
+            </td>
+
+            {dates.map((date) => (
+              <td
+                key={date}
+                className={
+                  date === today ? "attendance-today-column" : ""
+                }
+              >
+                <strong className="attendance-daily-total-number">
+                  {getDailyPresentTotal(date)}
+                </strong>
+              </td>
+            ))}
+
+            <td className="attendance-sign-column">—</td>
+
+            <td className="attendance-total-cell attendance-daily-grand-total"></td>
+          </tr>
         </tbody>
       </table>
     );
@@ -1287,8 +1512,6 @@ function Attendance() {
 
       <main className="supervisor-main-content attendance-page">
 
-        {/* PAGE HEADER */}
-
         <div className="attendance-page-header">
           <div>
             <span className="attendance-eyebrow">
@@ -1312,8 +1535,6 @@ function Attendance() {
             Refresh
           </button>
         </div>
-
-        {/* MESSAGES */}
 
         {error && (
           <div className="attendance-message attendance-error">
@@ -1354,7 +1575,12 @@ function Attendance() {
             <select
               id="attendance-group"
               value={selectedGroup}
-              onChange={(e) => setSelectedGroup(e.target.value)}
+              onChange={(e) => {
+                setSelectedGroup(e.target.value);
+                setSelectedManageWorker(null);
+                setWorkerSearch("");
+                setEditWorkerName("");
+              }}
               disabled={loading || groups.length === 0}
             >
               {groups.length === 0 ? (
@@ -1458,6 +1684,194 @@ function Attendance() {
               {addingWorker ? "Adding..." : "Add Worker"}
             </button>
           </form>
+
+          {/* =================================================
+              MANAGE WORKERS BUTTON
+          ================================================= */}
+
+          <div className="attendance-manage-workers">
+            <button
+              type="button"
+              className="attendance-manage-toggle"
+              onClick={openWorkerManagement}
+              disabled={!selectedGroup || workers.length === 0}
+            >
+              <UserRoundCog size={18} />
+              {showWorkerManagement
+                ? "Close Worker Management"
+                : "Manage Workers"}
+              <span className="attendance-manage-count">
+                {workers.length}
+              </span>
+            </button>
+
+            {showWorkerManagement && (
+              <div className="attendance-manage-panel">
+                <div className="attendance-manage-heading">
+                  <div>
+                    <h3>Edit or Delete Worker</h3>
+                    <p>
+                      Search for an employee in {selectedGroupName},
+                      then select their name.
+                    </p>
+                  </div>
+                </div>
+
+                {/* SEARCH */}
+
+                <div className="attendance-manage-search">
+                  <Search size={19} />
+
+                  <input
+                    type="text"
+                    placeholder="Search worker by name..."
+                    value={workerSearch}
+                    onChange={(e) => {
+                      setWorkerSearch(e.target.value);
+                      setSelectedManageWorker(null);
+                      setEditWorkerName("");
+                    }}
+                    autoComplete="off"
+                  />
+
+                  {workerSearch && (
+                    <button
+                      type="button"
+                      onClick={cancelWorkerSelection}
+                      aria-label="Clear search"
+                    >
+                      <X size={17} />
+                    </button>
+                  )}
+                </div>
+
+                {/* SEARCH RESULTS */}
+
+                {workerSearch.trim() && !selectedManageWorker && (
+                  <div className="attendance-manage-results">
+                    {filteredWorkers.length > 0 ? (
+                      filteredWorkers.map((worker) => (
+                        <button
+                          type="button"
+                          key={worker.id}
+                          className="attendance-manage-result"
+                          onClick={() => selectWorkerToManage(worker)}
+                        >
+                          <span className="attendance-manage-avatar">
+                            {worker.full_name.charAt(0).toUpperCase()}
+                          </span>
+
+                          <span className="attendance-manage-result-info">
+                            <strong>{worker.full_name}</strong>
+                            <small>
+                              {worker.worker_code || "Employee"}
+                            </small>
+                          </span>
+
+                          <ChevronRight size={18} />
+                        </button>
+                      ))
+                    ) : (
+                      <div className="attendance-manage-no-results">
+                        <Search size={22} />
+                        <span>No worker found matching "{workerSearch}".</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* SELECTED WORKER */}
+
+                {selectedManageWorker && (
+                  <form
+                    className="attendance-manage-edit-form"
+                    onSubmit={handleUpdateWorkerName}
+                  >
+                    <div className="attendance-manage-selected">
+                      <div className="attendance-manage-avatar">
+                        {selectedManageWorker.full_name
+                          .charAt(0)
+                          .toUpperCase()}
+                      </div>
+
+                      <div>
+                        <strong>Selected Employee</strong>
+                        <span>
+                          {selectedManageWorker.full_name}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={cancelWorkerSelection}
+                        aria-label="Deselect worker"
+                      >
+                        <X size={17} />
+                      </button>
+                    </div>
+
+                    <label htmlFor="edit-worker-name">
+                      Employee Full Name
+                    </label>
+
+                    <input
+                      id="edit-worker-name"
+                      type="text"
+                      value={editWorkerName}
+                      onChange={(e) =>
+                        setEditWorkerName(e.target.value)
+                      }
+                      placeholder="Enter new employee name"
+                      required
+                    />
+
+                    <div className="attendance-manage-actions">
+                      <button
+                        type="submit"
+                        className="attendance-manage-save"
+                        disabled={
+                          editingWorker ||
+                          deletingWorker ||
+                          !editWorkerName.trim()
+                        }
+                      >
+                        {editingWorker ? (
+                          <RefreshCw size={16} />
+                        ) : (
+                          <Save size={16} />
+                        )}
+                        {editingWorker ? "Saving..." : "Save Name"}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="attendance-manage-delete"
+                        onClick={handleDeleteWorker}
+                        disabled={editingWorker || deletingWorker}
+                      >
+                        {deletingWorker ? (
+                          <RefreshCw size={16} />
+                        ) : (
+                          <Trash2 size={16} />
+                        )}
+                        {deletingWorker ? "Deleting..." : "Delete Worker"}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {!workerSearch.trim() && !selectedManageWorker && (
+                  <div className="attendance-manage-hint">
+                    <Search size={22} />
+                    <p>
+                      Start typing a worker's name to find and select
+                      the employee you want to manage.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </section>
 
         {/* ATTENDANCE SHEET */}
@@ -1729,8 +2143,6 @@ function Attendance() {
                       )}
                     </div>
 
-                    {/* EMPLOYEE LINK */}
-
                     {employeeSigningLinks[worker.id]?.url && !signed && (
                       <div className="attendance-employee-link-panel">
                         <label>Employee signing link</label>
@@ -1787,9 +2199,7 @@ function Attendance() {
         </section>
       </main>
 
-      {/* =================================================
-          SIGNATURE BOARD MODAL
-      ================================================= */}
+      {/* SIGNATURE BOARD MODAL */}
 
       {signingWorker && (
         <div
@@ -1834,8 +2244,6 @@ function Attendance() {
                 <X size={20} />
               </button>
             </div>
-
-            {/* ATTENDANCE SUMMARY FOR EMPLOYEE */}
 
             <div className="attendance-signature-review">
               <h3>Attendance review</h3>
@@ -1933,6 +2341,5 @@ function Attendance() {
     </div>
   );
 }
-
 
 export default Attendance;
