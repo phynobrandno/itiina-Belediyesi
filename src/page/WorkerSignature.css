@@ -1,0 +1,535 @@
+
+.worker-signature-page {
+  min-height: 100vh;
+  padding: 35px 16px;
+  background: #f0f5f2;
+  color: #214b3d;
+  font-family: inherit;
+}
+
+.worker-signature-container {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.worker-signature-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.worker-brand-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #17684f;
+  color: white;
+  display: grid;
+  place-items: center;
+}
+
+.worker-signature-brand strong,
+.worker-signature-brand span {
+  display: block;
+}
+
+.worker-signature-brand strong {
+  font-size: 17px;
+  font-weight: 850;
+}
+
+.worker-signature-brand span {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #80968b;
+}
+
+.worker-signature-card {
+  background: white;
+  border: 1px solid #dce8e1;
+  border-radius: 19px;
+  padding: 28px;
+  box-shadow: 0 12px 40px rgba(26, 76, 55, .07);
+}
+
+.worker-verification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e8eee9;
+}
+
+.worker-overline {
+  color: #218365;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 1.5px;
+}
+
+.worker-verification-header h1 {
+  margin: 9px 0 5px;
+  font-size: 27px;
+  color: #194e3b;
+}
+
+.worker-verification-header p {
+  margin: 0;
+  color: #82938a;
+  font-size: 13px;
+}
+
+.worker-month-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #eff7f2;
+  color: #236a50;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.worker-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13px;
+  margin: 23px 0 30px;
+}
+
+.worker-summary-item {
+  padding: 17px;
+  border-radius: 12px;
+  border: 1px solid #e5eee8;
+}
+
+.worker-summary-item span,
+.worker-summary-item strong,
+.worker-summary-item small {
+  display: block;
+}
+
+.worker-summary-item span {
+  font-size: 12px;
+  color: #70867b;
+}
+
+.worker-summary-item strong {
+  font-size: 29px;
+  margin: 8px 0 3px;
+}
+
+.worker-summary-item small {
+  font-size: 10px;
+  color: #8b9b92;
+}
+
+.worker-summary-item.worked {
+  background: #eff9f2;
+}
+
+.worker-summary-item.worked strong {
+  color: #17804f;
+}
+
+.worker-summary-item.absent {
+  background: #fff3f1;
+}
+
+.worker-summary-item.absent strong {
+  color: #d65b50;
+}
+
+.worker-summary-item.unmarked {
+  background: #f5f7f8;
+}
+
+.worker-summary-item.unmarked strong {
+  color: #77868d;
+}
+
+.worker-calendar-heading {
+  margin-bottom: 15px;
+}
+
+.worker-calendar-heading h2 {
+  font-size: 17px;
+  margin: 0 0 5px;
+}
+
+.worker-calendar-heading p {
+  font-size: 12px;
+  color: #87958d;
+  margin: 0;
+}
+
+.worker-calendar {
+  border: 1px solid #e1eae4;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.worker-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.worker-calendar-weekday {
+  text-align: center;
+  padding: 9px 2px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #71877c;
+}
+
+.worker-calendar-day {
+  min-height: 67px;
+  border-radius: 9px;
+  padding: 8px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.worker-calendar-day strong {
+  font-size: 13px;
+}
+
+.day-present {
+  background: #e4f6e9;
+  color: #16834c;
+  border: 1px solid #bce6c9;
+}
+
+.day-absent {
+  background: #fff0ee;
+  color: #d45a50;
+  border: 1px solid #f4d0ca;
+}
+
+.day-unmarked {
+  background: #f4f6f7;
+  color: #9aa5a9;
+  border: 1px solid #e6eaec;
+}
+
+.worker-calendar-empty {
+  min-height: 67px;
+}
+
+.worker-calendar-legend {
+  display: flex;
+  gap: 19px;
+  flex-wrap: wrap;
+  margin: 13px 0 20px;
+}
+
+.worker-calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: #70847a;
+}
+
+.worker-calendar-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend-green {
+  background: #38a968;
+}
+
+.legend-red {
+  background: #df7064;
+}
+
+.legend-grey {
+  background: #aab4b8;
+}
+
+.worker-total-worked {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 19px;
+  background: #eaf7ee;
+  border: 1px solid #ccebd5;
+  border-radius: 12px;
+  color: #17804f;
+  margin: 20px 0 27px;
+}
+
+.worker-total-worked span,
+.worker-total-worked strong {
+  display: block;
+}
+
+.worker-total-worked span {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.worker-total-worked strong {
+  margin-top: 5px;
+  font-size: 23px;
+}
+
+.worker-signature-instructions {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.worker-signature-instructions > svg {
+  color: #20815d;
+  flex-shrink: 0;
+}
+
+.worker-signature-instructions strong {
+  font-size: 14px;
+}
+
+.worker-signature-instructions p {
+  margin: 5px 0 0;
+  color: #84938b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.worker-signature-board {
+  position: relative;
+  height: 190px;
+  border: 2px dashed #b9d4c5;
+  border-radius: 12px;
+  background:
+    linear-gradient(to bottom, transparent 93%, #e8eee9 93%);
+  overflow: hidden;
+}
+
+.worker-signature-board canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.worker-signature-board > span {
+  position: absolute;
+  bottom: 10px;
+  right: 13px;
+  color: #a3b5aa;
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.worker-signature-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.worker-signature-actions button,
+.worker-error-card button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 19px;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.worker-clear-button {
+  background: #f0f3f1;
+  color: #52685d;
+}
+
+.worker-submit-button,
+.worker-error-card button {
+  background: #177a58;
+  color: white;
+}
+
+.worker-signature-actions button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.worker-signature-error {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  margin-top: 12px;
+  background: #fff1ef;
+  color: #bb5048;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.worker-signed-success {
+  text-align: center;
+  padding: 35px 15px;
+  background: #eff9f2;
+  border: 1px solid #ccebd5;
+  border-radius: 13px;
+  color: #188050;
+}
+
+.worker-signed-success h2 {
+  font-size: 21px;
+}
+
+.worker-signed-success p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.worker-signed-success strong,
+.worker-signed-success span {
+  display: block;
+}
+
+.worker-signed-success span {
+  margin-top: 5px;
+  font-size: 12px;
+}
+
+.worker-security-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #81958a;
+  font-size: 11px;
+  margin-top: 22px;
+  line-height: 1.5;
+}
+
+.worker-signature-footer {
+  text-align: center;
+  color: #87988e;
+  font-size: 11px;
+  margin: 22px 0;
+}
+
+.worker-signature-loading,
+.worker-error-card {
+  text-align: center;
+  padding: 55px 20px;
+}
+
+.worker-error-card {
+  max-width: 500px;
+  margin: 70px auto;
+}
+
+.worker-error-card > svg {
+  color: #d45c50;
+}
+
+.worker-error-card p {
+  color: #82938a;
+  line-height: 1.6;
+}
+
+.worker-spin {
+  animation: worker-rotate 1s linear infinite;
+}
+
+@keyframes worker-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+  .worker-signature-page {
+    padding: 18px 10px;
+  }
+
+  .worker-signature-card {
+    padding: 17px 13px;
+    border-radius: 14px;
+  }
+
+  .worker-verification-header h1 {
+    font-size: 22px;
+  }
+
+  .worker-summary-grid {
+    gap: 7px;
+  }
+
+  .worker-summary-item {
+    padding: 11px 8px;
+  }
+
+  .worker-summary-item span {
+    font-size: 10px;
+  }
+
+  .worker-summary-item strong {
+    font-size: 23px;
+  }
+
+  .worker-summary-item small {
+    font-size: 9px;
+  }
+
+  .worker-calendar-grid {
+    gap: 4px;
+  }
+
+  .worker-calendar-day {
+    min-height: 53px;
+    padding: 5px 2px;
+    gap: 5px;
+  }
+
+  .worker-calendar-day strong {
+    font-size: 11px;
+  }
+
+  .worker-calendar-day svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .worker-calendar-empty {
+    min-height: 53px;
+  }
+
+  .worker-calendar-weekday {
+    font-size: 9px;
+  }
+
+  .worker-signature-board {
+    height: 155px;
+  }
+
+  .worker-signature-actions button {
+    padding: 11px 12px;
+    font-size: 11px;
+  }
+
+  .worker-calendar-legend {
+    gap: 11px;
+  }
+}

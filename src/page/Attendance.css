@@ -1586,6 +1586,7 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
 /* =====================================================
    ATTENDANCE PRINT / DOWNLOAD ACTIONS
 ===================================================== */
@@ -1632,10 +1633,6 @@ body {
   opacity: 0.5;
   cursor: not-allowed;
 }
-
-/* =====================================================
-   PRINT ATTENDANCE
-===================================================== */
 
 @media print {
   @page {
@@ -1739,115 +1736,396 @@ body {
   }
 }
 
-/* =====================================================
-   WORKER EDIT AND DELETE ACTIONS
-===================================================== */
 
-.attendance-actions-column,
-.attendance-worker-actions {
-  min-width: 105px;
-  text-align: center;
-}
+/* MONTHLY EMPLOYEE SIGNATURES */
+.attendance-signature-section{width:100%;min-width:0;padding:22px;background:#fff;border:1px solid #dceae5;border-radius:14px;box-shadow:0 5px 15px rgba(24,89,79,.045)}
+.attendance-signature-heading{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.attendance-signature-heading>div:first-child{min-width:0}
+.attendance-signature-heading>div:first-child>span,.attendance-signature-modal-heading>div:first-child>span{color:#a68b42;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.attendance-signature-heading h2{margin:5px 0;color:#18594f;font-size:19px;font-weight:900}
+.attendance-signature-heading p{margin:0;color:#78968f;font-size:12px;line-height:1.6}
+.attendance-signature-month{padding:9px 13px;color:#246f64;background:#edf7f2;border:1px solid #d5e9df;border-radius:9px;font-size:12px;font-weight:850}
+.attendance-signature-list{display:flex;flex-direction:column;gap:9px}
+.attendance-signature-worker{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;padding:14px 15px;background:#fbfdfc;border:1px solid #e1ece6;border-radius:10px}
+.attendance-signature-person{display:flex;flex-direction:column;gap:4px;min-width:0}
+.attendance-signature-person strong{color:#245e53;font-size:13px;font-weight:850;overflow-wrap:anywhere}
+.attendance-signature-person span,.attendance-signature-person small{color:#82988e;font-size:10px}
+.attendance-signature-status{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;flex-shrink:0}
+.attendance-signature-badge{padding:6px 9px;color:#8a7136;background:#f8f2e4;border:1px solid #eee2c3;border-radius:20px;font-size:9px;font-weight:850}
+.attendance-signature-badge.is-authorized{color:#226e59;background:#eaf6ef;border-color:#cfe8d8}
+.attendance-signature-badge.is-signed{color:#087346;background:#e2f6e8;border-color:#c5e9cf}
+.attendance-signature-action,.attendance-signature-done{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 12px;color:#fff;background:linear-gradient(120deg,#36a895,#238675);border:0;border-radius:8px;font-size:10px;font-weight:850;cursor:pointer;transition:.2s ease}
+.attendance-signature-action:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 12px rgba(35,134,117,.18)}
+.attendance-signature-action:disabled,.attendance-signature-done:disabled{opacity:.6;cursor:not-allowed}
+.attendance-signature-done{color:#087346;background:#e2f6e8;border:1px solid #c5e9cf}
+.attendance-signature-note,.attendance-signature-empty{margin:14px 0 0;color:#82988e;font-size:10px;line-height:1.6}
+.attendance-signature-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,35,26,.62);backdrop-filter:blur(4px)}
+.attendance-signature-modal{width:min(680px,100%);max-height:min(92vh,760px);overflow-y:auto;padding:23px;background:#fff;border:1px solid #dceae5;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.22)}
+.attendance-signature-modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.attendance-signature-modal-heading h2{margin:5px 0 3px;color:#18594f;font-size:20px;font-weight:900}
+.attendance-signature-modal-heading p{margin:0;color:#78968f;font-size:11px}
+.attendance-signature-modal-heading>button{display:grid;place-items:center;width:36px;height:36px;color:#58766c;background:#f1f7f3;border:1px solid #dceae5;border-radius:9px;cursor:pointer}
+.attendance-signature-prompt{margin:18px 0 12px;color:#65877d;font-size:11px;line-height:1.65}
+.attendance-signature-canvas-wrap{position:relative;width:100%;overflow:hidden;background:repeating-linear-gradient(0deg,#fff 0 35px,#eaf1ed 36px 37px);border:1px solid #b9d3c8;border-radius:10px}
+.attendance-signature-canvas{display:block;width:100%;height:190px;touch-action:none;cursor:crosshair}
+.attendance-signature-canvas-wrap>span{display:block;padding:8px 12px;color:#82988e;background:#f8fbf9;border-top:1px solid #e1ece6;font-size:9px;font-weight:750}
+.attendance-signature-modal-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:16px}
+.attendance-signature-clear,.attendance-signature-cancel,.attendance-signature-save{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 13px;border-radius:8px;font-size:11px;font-weight:850;cursor:pointer}
+.attendance-signature-clear{margin-right:auto;color:#a43b35;background:#fff4f2;border:1px solid #f1d8d4}
+.attendance-signature-cancel{color:#55736a;background:#fff;border:1px solid #dceae5}
+.attendance-signature-save{color:#fff;background:#176b54;border:1px solid #176b54}
+.attendance-signature-clear:disabled,.attendance-signature-cancel:disabled,.attendance-signature-save:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){.attendance-signature-section{padding:16px 13px}.attendance-signature-worker{align-items:flex-start;flex-direction:column;gap:11px}.attendance-signature-status{width:100%;justify-content:space-between}.attendance-signature-modal{padding:17px}.attendance-signature-canvas{height:165px}}
+@media print{.attendance-signature-section,.attendance-signature-overlay{display:none!important}}
 
-.attendance-worker-action-buttons {
+.attendance-employee-link-actions {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 7px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
 }
 
-.attendance-worker-action-buttons button {
+.attendance-employee-link-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid #e1e9e2;
-  border-radius: 8px;
-  background: #fff;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px solid #dce8df;
+  border-radius: 9px;
+  background: #f1f7f2;
+  color: #174f3b;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.attendance-worker-edit-button {
-  color: #267345;
+.attendance-employee-link-actions button:hover {
+  background: #e3efe5;
 }
 
-.attendance-worker-edit-button:hover {
-  background: #eaf5ed;
-  border-color: #b8d9c0;
-}
-
-.attendance-worker-delete-button {
-  color: #d14343;
-}
-
-.attendance-worker-delete-button:hover {
-  background: #fff0f0;
-  border-color: #efc1c1;
-}
-
-.attendance-worker-save-button {
-  color: #fff;
-  background: #176b3a !important;
-  border-color: #176b3a !important;
-}
-
-.attendance-worker-save-button:hover {
-  background: #10552d !important;
-}
-
-.attendance-worker-cancel-button {
-  color: #647568;
-}
-
-.attendance-worker-cancel-button:hover {
-  background: #f0f3f0;
-}
-
-.attendance-worker-action-buttons button:disabled {
-  opacity: 0.5;
+.attendance-employee-link-actions button:disabled {
+  opacity: .5;
   cursor: not-allowed;
 }
 
-.attendance-edit-name-input {
-  width: 100%;
-  min-width: 130px;
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border: 1px solid #78ad85;
-  border-radius: 7px;
-  outline: none;
-  color: #183629;
-  background: #fff;
-  font: inherit;
+@media (max-width: 600px) {
+  .attendance-employee-link-actions {
+    width: 100%;
+  }
+
+  .attendance-employee-link-actions button {
+    flex: 1;
+  }
 }
 
-.attendance-edit-name-input:focus {
-  border-color: #176b3a;
-  box-shadow: 0 0 0 3px rgba(23, 107, 58, 0.12);
+/* =====================================================
+   SIGNATURE BOARD - RESPONSIVE FIX
+===================================================== */
+
+.attendance-signature-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 30, 22, 0.72);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.attendance-signature-modal {
+  position: relative;
+  width: min(100%, 650px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+  animation: signatureBoardOpen 0.25s ease;
+}
+
+@keyframes signatureBoardOpen {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.attendance-signature-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e8eee9;
+}
+
+.attendance-signature-modal-heading > div > span {
+  color: #299879;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.attendance-signature-modal-heading h2 {
+  margin: 8px 0 5px;
+  color: #174f3b;
+  font-size: 23px;
+}
+
+.attendance-signature-modal-heading p {
+  margin: 0;
+  color: #82958c;
+  font-size: 13px;
+}
+
+.attendance-signature-modal-heading > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  background: #f0f5f1;
+  color: #315f50;
+  cursor: pointer;
+}
+
+.attendance-signature-prompt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 15px;
+  border-radius: 12px;
+  background: #eff8f2;
+  color: #315f50;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.attendance-signature-prompt svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.attendance-signature-prompt p {
+  margin: 0;
+}
+
+.attendance-signature-canvas-wrap {
+  width: 100%;
+  margin-top: 15px;
+}
+
+.attendance-signature-canvas-wrap > span {
+  display: block;
+  margin-top: 9px;
+  color: #789084;
+  font-size: 12px;
+  text-align: center;
+}
+
+.attendance-signature-canvas {
+  touch-action: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.attendance-signature-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.attendance-signature-modal-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 10px 17px;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.attendance-signature-clear {
+  background: #fff3ed;
+  color: #bc6541;
+}
+
+.attendance-signature-cancel {
+  background: #edf2ef;
+  color: #52685c;
+}
+
+.attendance-signature-save {
+  background: linear-gradient(135deg, #36ae91, #18836d);
+  color: white;
+}
+
+.attendance-signature-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.attendance-signature-modal-actions button:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.attendance-signature-worker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.attendance-signature-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 @media (max-width: 600px) {
-  .attendance-actions-column,
-  .attendance-worker-actions {
-    min-width: 90px;
+  .attendance-signature-overlay {
+    padding: 10px;
+    align-items: center;
   }
 
-  .attendance-worker-action-buttons {
-    gap: 5px;
+  .attendance-signature-modal {
+    width: 100%;
+    max-height: 92vh;
+    padding: 18px;
+    border-radius: 16px;
   }
 
-  .attendance-worker-action-buttons button {
-    width: 30px;
-    height: 30px;
+  .attendance-signature-modal-heading h2 {
+    font-size: 19px;
+  }
+
+  .attendance-signature-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .attendance-signature-modal-actions .attendance-signature-save {
+    grid-column: 1 / -1;
+  }
+
+  .attendance-signature-modal-actions button {
+    width: 100%;
+  }
+
+  .attendance-signature-worker {
+    align-items: flex-start;
+  }
+
+  .attendance-signature-status {
+    width: 100%;
+    justify-content: flex-start;
   }
 }
+/* =====================================================
+   FINAL FIX — LABEL AND NUMBER ON THE SAME LINE
+===================================================== */
 
-@media print {
-  .attendance-actions-column,
-  .attendance-worker-actions {
-    display: none !important;
+/* =====================================================
+   SIGNATURE REVIEW — LABEL AND NUMBER ON ONE LINE
+===================================================== */
+
+.attendance-signature-review-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.attendance-signature-review-grid > div {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  padding: 14px 12px !important;
+}
+
+.attendance-signature-review-grid > div span {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  font-size: 12px !important;
+}
+
+.attendance-signature-review-grid > div strong {
+  display: block !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  font-size: 24px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 480px) {
+  .attendance-signature-review-grid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .attendance-signature-review-grid > div {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    padding: 12px 14px !important;
+  }
+
+  .attendance-signature-review-grid > div span {
+    font-size: 12px !important;
+  }
+
+  .attendance-signature-review-grid > div strong {
+    font-size: 21px !important;
+  }
+}
+@media (max-width: 480px) {
+  .employee-signature-totals > div,
+  .worker-summary-item {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 10px 7px !important;
+  }
+
+  .employee-signature-totals > div span,
+  .worker-summary-item span {
+    font-size: 9px !important;
+  }
+
+  .employee-signature-totals > div strong,
+  .worker-summary-item strong {
+    font-size: 19px !important;
   }
 }

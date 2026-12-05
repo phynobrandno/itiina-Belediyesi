@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CalendarDays,
@@ -14,9 +14,12 @@ import {
   ChevronRight,
   Printer,
   Download,
-  Pencil,
+  PenLine,
   Trash2,
-  Save,
+  Copy,
+  Link2,
+  MessageCircle,
+  FileSignature,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
@@ -31,13 +34,8 @@ import "./Attendance.css";
 ===================================================== */
 
 function getToday() {
-  const date = new Date();
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function getCurrentMonth() {
@@ -47,44 +45,62 @@ function getCurrentMonth() {
 function getMonthDates(month) {
   if (!month) return [];
 
-  const [year, monthNumber] = month.split("-").map(Number);
-  const numberOfDays = new Date(year, monthNumber, 0).getDate();
+  const [year, m] = month.split("-").map(Number);
+  const count = new Date(year, m, 0).getDate();
 
-  return Array.from({ length: numberOfDays }, (_, index) => {
-    return `${month}-${String(index + 1).padStart(2, "0")}`;
-  });
+  return Array.from({ length: count }, (_, i) =>
+    `${month}-${String(i + 1).padStart(2, "0")}`
+  );
 }
 
 function getMonthWeeks(month) {
   const dates = getMonthDates(month);
-  if (!dates.length) return [];
-
   const weeks = [];
-  let currentWeek = [];
+  let week = [];
 
   dates.forEach((date) => {
-    const [year, monthNumber, day] = date.split("-").map(Number);
-    const weekday = new Date(year, monthNumber - 1, day).getDay();
+    const [y, m, d] = date.split("-").map(Number);
 
-    if (weekday === 1 && currentWeek.length > 0) {
-      weeks.push(currentWeek);
-      currentWeek = [];
+    if (new Date(y, m - 1, d).getDay() === 1 && week.length) {
+      weeks.push(week);
+      week = [];
     }
 
-    currentWeek.push(date);
+    week.push(date);
   });
 
-  if (currentWeek.length > 0) {
-    weeks.push(currentWeek);
-  }
-
+  if (week.length) weeks.push(week);
   return weeks;
 }
 
-function getWeekday(date) {
-  const [year, month, day] = date.split("-").map(Number);
+function formatMonth(month) {
+  if (!month) return "";
 
-  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+  const [y, m] = month.split("-").map(Number);
+
+  return new Date(y, m - 1, 1).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function formatDate(date) {
+  if (!date) return "";
+
+  const [y, m, d] = date.slice(0, 10).split("-").map(Number);
+
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function getWeekday(date) {
+  const [y, m, d] = date.split("-").map(Number);
+
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", {
     weekday: "short",
   });
 }
@@ -93,54 +109,35 @@ function getDayNumber(date) {
   return Number(date.slice(-2));
 }
 
-function formatMonth(month) {
-  if (!month) return "";
+function createSecureToken() {
+  const bytes = new Uint8Array(32);
+  window.crypto.getRandomValues(bytes);
 
-  const [year, monthNumber] = month.split("-").map(Number);
-
-  return new Date(year, monthNumber - 1, 1).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
+  return Array.from(bytes, (b) =>
+    b.toString(16).padStart(2, "0")
+  ).join("");
 }
 
-function formatToday(date) {
-  if (!date) return "";
+async function hashSigningToken(token) {
+  const data = new TextEncoder().encode(token);
+  const hash = await window.crypto.subtle.digest("SHA-256", data);
 
-  const [year, month, day] = date.split("-").map(Number);
-
-  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  return Array.from(new Uint8Array(hash), (b) =>
+    b.toString(16).padStart(2, "0")
+  ).join("");
 }
 
-function formatWeekRange(dates) {
-  if (!dates.length) return "";
+function getErrorMessage(error) {
+  if (!error) return "An unexpected error occurred.";
 
-  const first = dates[0];
-  const last = dates[dates.length - 1];
-
-  const [firstYear, firstMonth, firstDay] = first.split("-").map(Number);
-  const [lastYear, lastMonth, lastDay] = last.split("-").map(Number);
-
-  const firstDate = new Date(firstYear, firstMonth - 1, firstDay);
-  const lastDate = new Date(lastYear, lastMonth - 1, lastDay);
-
-  const firstText = firstDate.toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-  });
-
-  const lastText = lastDate.toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-
-  return `${firstText} – ${lastText}`;
+  return [
+    error.message,
+    error.details,
+    error.hint,
+    error.code ? `Code: ${error.code}` : "",
+  ]
+    .filter(Boolean)
+    .join(" — ");
 }
 
 /* =====================================================
@@ -157,26 +154,30 @@ function Attendance() {
 
   const [workers, setWorkers] = useState([]);
   const [attendance, setAttendance] = useState([]);
+  const [monthlySignatures, setMonthlySignatures] = useState([]);
 
   const [today, setToday] = useState(getToday());
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
-
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
 
   const [workerName, setWorkerName] = useState("");
 
-  // Worker editing state
-  const [editingWorkerId, setEditingWorkerId] = useState("");
-  const [editingWorkerName, setEditingWorkerName] = useState("");
-  const [savingWorker, setSavingWorker] = useState(false);
-  const [deletingWorkerId, setDeletingWorkerId] = useState("");
-
   const [loading, setLoading] = useState(true);
   const [addingWorker, setAddingWorker] = useState(false);
   const [savingCell, setSavingCell] = useState("");
+  const [savingSignature, setSavingSignature] = useState(false);
+  const [generatingLinkFor, setGeneratingLinkFor] = useState("");
+
+  const [signingWorker, setSigningWorker] = useState(null);
+
+  const [employeeSigningLinks, setEmployeeSigningLinks] = useState({});
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const signatureCanvasRef = useRef(null);
+  const signatureDrawingRef = useRef(false);
+  const signatureHasInkRef = useRef(false);
 
   const monthDates = useMemo(
     () => getMonthDates(selectedMonth),
@@ -190,41 +191,34 @@ function Attendance() {
 
   const currentWeek = monthWeeks[selectedWeekIndex] || [];
 
+  const selectedGroupName =
+    groups.find((g) => g.id === selectedGroup)?.name || "";
+
   /* =====================================================
-     AUTOMATIC DATE AND MONTH UPDATE
+     AUTOMATIC DATE UPDATE
   ===================================================== */
 
   useEffect(() => {
-    function updateCurrentDate() {
-      const currentDate = getToday();
+    const interval = setInterval(() => {
+      const current = getToday();
 
-      setToday(currentDate);
-      setSelectedMonth(currentDate.slice(0, 7));
-    }
-
-    updateCurrentDate();
-
-    const interval = setInterval(updateCurrentDate, 30000);
+      setToday(current);
+      setSelectedMonth(current.slice(0, 7));
+    }, 30000);
 
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    const todayIndex = monthWeeks.findIndex((week) =>
+    const index = monthWeeks.findIndex((week) =>
       week.includes(today)
     );
 
-    setSelectedWeekIndex(todayIndex >= 0 ? todayIndex : 0);
+    setSelectedWeekIndex(index >= 0 ? index : 0);
   }, [selectedMonth, today, monthWeeks]);
 
-  // Close an unfinished name edit when changing groups.
-  useEffect(() => {
-    setEditingWorkerId("");
-    setEditingWorkerName("");
-  }, [selectedGroup]);
-
   /* =====================================================
-     LOAD SUPERVISOR GROUPS
+     LOAD GROUPS
   ===================================================== */
 
   const loadGroups = useCallback(async () => {
@@ -242,46 +236,49 @@ function Attendance() {
         return;
       }
 
-      const { data, error: groupsError } = await supabase
+      const { data, error: groupError } = await supabase
         .from("groups")
         .select("id, name")
         .eq("supervisor_id", user.id)
         .order("name");
 
-      if (groupsError) throw groupsError;
+      if (groupError) throw groupError;
 
       setGroups(data || []);
 
-      if (data?.length > 0) {
-        setSelectedGroup((current) => {
-          if (current && data.some((group) => group.id === current)) {
-            return current;
-          }
-
-          return data[0].id;
-        });
+      if (data?.length) {
+        setSelectedGroup((current) =>
+          current && data.some((g) => g.id === current)
+            ? current
+            : data[0].id
+        );
       } else {
         setSelectedGroup("");
         setWorkers([]);
         setAttendance([]);
+        setMonthlySignatures([]);
       }
     } catch (err) {
-      console.error("Error loading groups:", err);
-      setError(err.message || "Unable to load your assigned groups.");
+      console.error("Loading groups:", err);
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
   }, [navigate]);
 
+  useEffect(() => {
+    loadGroups();
+  }, [loadGroups]);
+
   /* =====================================================
-     LOAD WORKERS AND MONTHLY ATTENDANCE
+     LOAD WORKERS AND ATTENDANCE
   ===================================================== */
 
   const loadWorkersAndAttendance = useCallback(async () => {
     if (!selectedGroup) {
       setWorkers([]);
       setAttendance([]);
-      setLoading(false);
+      setMonthlySignatures([]);
       return;
     }
 
@@ -289,107 +286,147 @@ function Attendance() {
     setError("");
 
     try {
-      const { data: workerData, error: workerError } = await supabase
-        .from("workers")
-        .select("id, worker_code, full_name, group_id, daily_wage")
-        .eq("group_id", selectedGroup)
-        .order("full_name");
+      const { data: workerData, error: workerError } =
+        await supabase
+          .from("workers")
+          .select("id, worker_code, full_name, group_id, daily_wage")
+          .eq("group_id", selectedGroup)
+          .order("full_name");
 
       if (workerError) throw workerError;
 
       const loadedWorkers = workerData || [];
       setWorkers(loadedWorkers);
 
-      if (loadedWorkers.length === 0) {
+      if (!loadedWorkers.length) {
         setAttendance([]);
+        setMonthlySignatures([]);
         return;
       }
 
-      const workerIds = loadedWorkers.map((worker) => worker.id);
+      const workerIds = loadedWorkers.map((w) => w.id);
 
       const firstDate = `${selectedMonth}-01`;
 
       const [year, month] = selectedMonth.split("-").map(Number);
       const lastDay = new Date(year, month, 0).getDate();
 
-      const monthLastDate = `${selectedMonth}-${String(lastDay).padStart(
-        2,
-        "0"
-      )}`;
+      const monthLastDate =
+        `${selectedMonth}-${String(lastDay).padStart(2, "0")}`;
 
       const lastDate = today < monthLastDate ? today : monthLastDate;
 
-      const { data: attendanceData, error: attendanceError } =
-        await supabase
+      const [attendanceResult, signatureResult] = await Promise.all([
+        supabase
           .from("attendance")
           .select("id, worker_id, work_date, status")
           .in("worker_id", workerIds)
           .gte("work_date", firstDate)
-          .lte("work_date", lastDate);
+          .lte("work_date", lastDate),
 
-      if (attendanceError) throw attendanceError;
+        supabase
+          .from("monthly_attendance_signatures")
+          .select("*")
+          .in("worker_id", workerIds)
+          .eq("month_key", selectedMonth),
+      ]);
+
+      if (attendanceResult.error) throw attendanceResult.error;
+      if (signatureResult.error) throw signatureResult.error;
 
       setAttendance(
-        (attendanceData || []).filter(
-          (record) => record.work_date <= today
+        (attendanceResult.data || []).filter(
+          (r) => r.work_date <= today
         )
       );
+
+      setMonthlySignatures(signatureResult.data || []);
     } catch (err) {
-      console.error("Error loading attendance:", err);
-      setError(err.message || "Unable to load attendance records.");
+      console.error("Loading attendance:", err);
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
   }, [selectedGroup, selectedMonth, today]);
 
   useEffect(() => {
-    loadGroups();
-  }, [loadGroups]);
-
-  useEffect(() => {
     loadWorkersAndAttendance();
   }, [loadWorkersAndAttendance]);
 
   /* =====================================================
-     GET WORKER ATTENDANCE STATUS
+     SIGNATURE HELPERS
+  ===================================================== */
+
+  function getWorkerSignature(workerId) {
+    return monthlySignatures.find(
+      (r) =>
+        r.worker_id === workerId &&
+        r.month_key === selectedMonth
+    );
+  }
+
+  function isAttendanceLocked(workerId, date) {
+    const record = getWorkerSignature(workerId);
+
+    if (record?.status !== "signed") return false;
+
+    const signedDate = record.signed_at?.slice(0, 10);
+
+    return signedDate ? date <= signedDate : true;
+  }
+
+  /* =====================================================
+     ATTENDANCE STATUS
   ===================================================== */
 
   function getStatus(workerId, date) {
     if (date > today) return "";
 
-    const record = attendance.find(
-      (item) =>
-        item.worker_id === workerId &&
-        item.work_date === date
+    return (
+      attendance.find(
+        (r) =>
+          r.worker_id === workerId &&
+          r.work_date === date
+      )?.status || ""
+    );
+  }
+
+  function getWorkerTotals(workerId) {
+    const records = attendance.filter(
+      (r) =>
+        r.worker_id === workerId &&
+        r.work_date <= today
     );
 
-    return record?.status || "";
+    return {
+      present: records.filter((r) => r.status === "present").length,
+      absent: records.filter((r) => r.status === "absent").length,
+    };
   }
 
   /* =====================================================
      MARK ATTENDANCE
-     TODAY AND PREVIOUS DAYS ARE ALLOWED
   ===================================================== */
 
   async function markAttendance(workerId, date) {
     if (date > today) {
-      setError(
-        "Future dates cannot be marked. You can record attendance for today or previous dates."
-      );
+      setError("Future dates cannot be marked.");
+      return;
+    }
+
+    if (isAttendanceLocked(workerId, date)) {
+      setError("This date is locked because the employee has signed.");
       return;
     }
 
     const currentStatus = getStatus(workerId, date);
 
-    let nextStatus = "";
-
-    if (currentStatus === "") {
-      nextStatus = "present";
-    } else if (currentStatus === "present") {
-      nextStatus = "absent";
-    } else {
-      nextStatus = "";
-    }
+    const nextStatus =
+      currentStatus === ""
+        ? "present"
+        : currentStatus === "present"
+          ? "absent"
+          : "";
 
     const cellKey = `${workerId}-${date}`;
 
@@ -398,7 +435,7 @@ function Attendance() {
     setSuccess("");
 
     try {
-      if (nextStatus === "") {
+      if (!nextStatus) {
         const { error: deleteError } = await supabase
           .from("attendance")
           .delete()
@@ -409,15 +446,12 @@ function Attendance() {
 
         setAttendance((current) =>
           current.filter(
-            (item) =>
-              !(
-                item.worker_id === workerId &&
-                item.work_date === date
-              )
+            (r) =>
+              !(r.worker_id === workerId && r.work_date === date)
           )
         );
       } else {
-        const { data, error: upsertError } = await supabase
+        const { data, error: saveError } = await supabase
           .from("attendance")
           .upsert(
             {
@@ -425,30 +459,24 @@ function Attendance() {
               work_date: date,
               status: nextStatus,
             },
-            {
-              onConflict: "worker_id,work_date",
-            }
+            { onConflict: "worker_id,work_date" }
           )
           .select()
           .single();
 
-        if (upsertError) throw upsertError;
+        if (saveError) throw saveError;
 
-        setAttendance((current) => {
-          const filtered = current.filter(
-            (item) =>
-              !(
-                item.worker_id === workerId &&
-                item.work_date === date
-              )
-          );
-
-          return [...filtered, data];
-        });
+        setAttendance((current) => [
+          ...current.filter(
+            (r) =>
+              !(r.worker_id === workerId && r.work_date === date)
+          ),
+          data,
+        ]);
       }
     } catch (err) {
-      console.error("Error saving attendance:", err);
-      setError(err.message || "Unable to save attendance.");
+      console.error("Saving attendance:", err);
+      setError(getErrorMessage(err));
     } finally {
       setSavingCell("");
     }
@@ -488,141 +516,12 @@ function Attendance() {
       );
 
       setWorkerName("");
-      setSuccess(`${name} has been added successfully.`);
+      setSuccess(`${name} added successfully.`);
     } catch (err) {
-      console.error("Error adding worker:", err);
-      setError(err.message || "Unable to add worker.");
+      console.error("Adding worker:", err);
+      setError(getErrorMessage(err));
     } finally {
       setAddingWorker(false);
-    }
-  }
-
-  /* =====================================================
-     EDIT WORKER NAME
-  ===================================================== */
-
-  function startEditingWorker(worker) {
-    setError("");
-    setSuccess("");
-    setEditingWorkerId(worker.id);
-    setEditingWorkerName(worker.full_name || "");
-  }
-
-  function cancelEditingWorker() {
-    setEditingWorkerId("");
-    setEditingWorkerName("");
-  }
-
-  async function handleUpdateWorker(worker) {
-    const newName = editingWorkerName.trim();
-
-    if (!newName) {
-      setError("Worker name cannot be empty.");
-      return;
-    }
-
-    if (newName === worker.full_name) {
-      cancelEditingWorker();
-      return;
-    }
-
-    setSavingWorker(true);
-    setError("");
-    setSuccess("");
-
-    try {
-      const { data, error: updateError } = await supabase
-        .from("workers")
-        .update({ full_name: newName })
-        .eq("id", worker.id)
-        .eq("group_id", selectedGroup)
-        .select("id, worker_code, full_name, group_id, daily_wage")
-        .maybeSingle();
-
-      if (updateError) throw updateError;
-
-      if (!data) {
-        throw new Error(
-          "Worker name was not updated. Check your permissions and try again."
-        );
-      }
-
-      setWorkers((current) =>
-        current
-          .map((item) => (item.id === worker.id ? data : item))
-          .sort((a, b) => a.full_name.localeCompare(b.full_name))
-      );
-
-      setEditingWorkerId("");
-      setEditingWorkerName("");
-      setSuccess(`Worker name updated to ${newName}.`);
-    } catch (err) {
-      console.error("Error updating worker:", err);
-      setError(err.message || "Unable to update worker name.");
-    } finally {
-      setSavingWorker(false);
-    }
-  }
-
-  /* =====================================================
-     DELETE WORKER
-  ===================================================== */
-
-  async function handleDeleteWorker(worker) {
-    const confirmed = window.confirm(
-      `Permanently delete ${worker.full_name}?\n\nThis will remove the worker from this group and delete all attendance records belonging to this worker. This action cannot be undone.`
-    );
-
-    if (!confirmed) return;
-
-    setDeletingWorkerId(worker.id);
-    setError("");
-    setSuccess("");
-
-    try {
-      // The attendance.worker_id foreign key must use ON DELETE CASCADE.
-      // Supabase will then remove this worker's attendance records
-      // automatically when the worker is deleted.
-
-      const { data, error: deleteError } = await supabase
-        .from("workers")
-        .delete()
-        .eq("id", worker.id)
-        .eq("group_id", selectedGroup)
-        .select("id");
-
-      if (deleteError) throw deleteError;
-
-      if (!data || data.length === 0) {
-        throw new Error(
-          "Worker was not deleted. Check your permissions and try again."
-        );
-      }
-
-      setWorkers((current) =>
-        current.filter((item) => item.id !== worker.id)
-      );
-
-      setAttendance((current) =>
-        current.filter((item) => item.worker_id !== worker.id)
-      );
-
-      if (editingWorkerId === worker.id) {
-        cancelEditingWorker();
-      }
-
-      setSuccess(
-        `${worker.full_name} and their attendance records have been deleted.`
-      );
-    } catch (err) {
-      console.error("Error deleting worker:", err);
-
-      setError(
-        err.message ||
-          "Unable to delete this worker. Check the attendance foreign key and your Supabase permissions."
-      );
-    } finally {
-      setDeletingWorkerId("");
     }
   }
 
@@ -631,119 +530,464 @@ function Attendance() {
   ===================================================== */
 
   async function handleRefresh() {
-    const currentDate = getToday();
-    const currentMonth = currentDate.slice(0, 7);
-
-    setToday(currentDate);
-    setSelectedMonth(currentMonth);
+    setToday(getToday());
+    setSelectedMonth(getCurrentMonth());
     setError("");
+    setSuccess("");
 
-    if (!selectedGroup) return;
+    await loadWorkersAndAttendance();
+  }
 
-    setLoading(true);
+  /* =====================================================
+     BUILD ATTENDANCE SNAPSHOT
+     ONLY PRESENT DAYS COUNT AS WORKED
+  ===================================================== */
+
+  function buildMonthlySnapshot(worker) {
+    const dates = monthDates.filter((date) => date <= today);
+
+    const days = dates.map((date) => {
+      const status = getStatus(worker.id, date);
+
+      return {
+        date,
+        status: status || "unmarked",
+        worked: status === "present",
+      };
+    });
+
+    const present = days.filter(
+      (day) => day.status === "present"
+    ).length;
+
+    const absent = days.filter(
+      (day) => day.status === "absent"
+    ).length;
+
+    const unmarked = days.filter(
+      (day) => day.status === "unmarked"
+    ).length;
+
+    return {
+      worker: {
+        id: worker.id,
+        worker_code: worker.worker_code || null,
+        full_name: worker.full_name,
+      },
+      group: {
+        id: selectedGroup,
+        name: selectedGroupName,
+      },
+      month_key: selectedMonth,
+      generated_at: new Date().toISOString(),
+      signed_through_date: today,
+      days,
+      totals: {
+        worked_days: present,
+        present,
+        absent,
+        unmarked,
+      },
+    };
+  }
+
+  /* =====================================================
+     AUTHORIZE EMPLOYEE
+  ===================================================== */
+
+  async function authorizeMonthlySignature(worker) {
+    const existing = getWorkerSignature(worker.id);
+
+    if (existing?.status === "signed") {
+      setError(`${worker.full_name} has already signed.`);
+      return;
+    }
+
+    if (existing?.status === "authorized") {
+      setError(`${worker.full_name} is already authorized.`);
+      return;
+    }
+
+    setSavingSignature(true);
+    setError("");
+    setSuccess("");
 
     try {
-      const { data: workerData, error: workerError } = await supabase
-        .from("workers")
-        .select("id, worker_code, full_name, group_id, daily_wage")
-        .eq("group_id", selectedGroup)
-        .order("full_name");
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
 
-      if (workerError) throw workerError;
-
-      const loadedWorkers = workerData || [];
-      setWorkers(loadedWorkers);
-
-      if (loadedWorkers.length === 0) {
-        setAttendance([]);
-        return;
+      if (authError || !user) {
+        throw authError || new Error("Session expired. Log in again.");
       }
 
-      const workerIds = loadedWorkers.map((worker) => worker.id);
+      const authorization = {
+        worker_id: worker.id,
+        group_id: selectedGroup,
+        month_key: selectedMonth,
+        status: "authorized",
+        attendance_snapshot: buildMonthlySnapshot(worker),
+        authorized_by: user.id,
+        authorized_at: new Date().toISOString(),
+      };
 
-      const firstDate = `${currentMonth}-01`;
+      let savedRecord;
 
-      const [year, month] = currentMonth.split("-").map(Number);
-      const lastDay = new Date(year, month, 0).getDate();
+      if (existing) {
+        const { data, error: updateError } = await supabase
+          .from("monthly_attendance_signatures")
+          .update(authorization)
+          .eq("id", existing.id)
+          .eq("status", "pending")
+          .select()
+          .single();
 
-      const monthLastDate = `${currentMonth}-${String(lastDay).padStart(
-        2,
-        "0"
-      )}`;
+        if (updateError) throw updateError;
 
-      const lastDate =
-        currentDate < monthLastDate ? currentDate : monthLastDate;
+        savedRecord = data;
+      } else {
+        const { data, error: insertError } = await supabase
+          .from("monthly_attendance_signatures")
+          .insert(authorization)
+          .select()
+          .single();
 
-      const { data: attendanceData, error: attendanceError } =
-        await supabase
-          .from("attendance")
-          .select("id, worker_id, work_date, status")
-          .in("worker_id", workerIds)
-          .gte("work_date", firstDate)
-          .lte("work_date", lastDate);
+        if (insertError) throw insertError;
 
-      if (attendanceError) throw attendanceError;
+        savedRecord = data;
+      }
 
-      setAttendance(
-        (attendanceData || []).filter(
-          (record) => record.work_date <= currentDate
-        )
+      setMonthlySignatures((current) => [
+        ...current.filter(
+          (r) => r.worker_id !== worker.id
+        ),
+        savedRecord,
+      ]);
+
+      setSuccess(
+        `${worker.full_name} is authorized. They can now sign on this phone or through a signing link.`
       );
     } catch (err) {
-      console.error("Error refreshing attendance:", err);
-      setError(err.message || "Unable to refresh attendance.");
+      console.error("Authorizing signature:", err);
+      setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      setSavingSignature(false);
     }
   }
 
   /* =====================================================
-     PRINT AND DOWNLOAD GROUP ATTENDANCE
+     GENERATE EMPLOYEE SIGNING LINK
+  ===================================================== */
+
+  async function generateEmployeeSigningLink(worker) {
+    const record = getWorkerSignature(worker.id);
+
+    if (!record || record.status !== "authorized") {
+      setError("Authorize this employee before generating a link.");
+      return;
+    }
+
+    if (
+      !window.crypto?.subtle ||
+      !window.crypto?.getRandomValues
+    ) {
+      setError("Secure signing links require HTTPS.");
+      return;
+    }
+
+    setGeneratingLinkFor(worker.id);
+    setError("");
+    setSuccess("");
+
+    try {
+      const token = createSecureToken();
+      const tokenHash = await hashSigningToken(token);
+
+      const expiresAt = new Date(
+        Date.now() + 7 * 24 * 60 * 60 * 1000
+      ).toISOString();
+
+      /*
+        This RPC must match the SQL function:
+
+        create_monthly_employee_signing_link(
+          uuid, text, text, timestamptz
+        )
+
+        The SQL function should return UUID.
+      */
+
+      const { data, error: rpcError } = await supabase.rpc(
+        "create_monthly_employee_signing_link",
+        {
+          p_worker_id: worker.id,
+          p_month_key: selectedMonth,
+          p_token_hash: tokenHash,
+          p_expires_at: expiresAt,
+        }
+      );
+
+      if (rpcError) {
+        console.error("Signing link RPC error:", rpcError);
+        throw new Error(getErrorMessage(rpcError));
+      }
+
+      if (!data) {
+        throw new Error(
+          "The database did not return a signing-link ID."
+        );
+      }
+
+      const signingUrl =
+        `${window.location.origin}/worker-signature/${token}`;
+
+      setEmployeeSigningLinks((current) => ({
+        ...current,
+        [worker.id]: {
+          url: signingUrl,
+          expiresAt,
+        },
+      }));
+
+      setSuccess(
+        `Signing link generated successfully for ${worker.full_name}.`
+      );
+    } catch (err) {
+      console.error("Generating signing link:", err);
+      setError(getErrorMessage(err));
+    } finally {
+      setGeneratingLinkFor("");
+    }
+  }
+
+  /* =====================================================
+     COPY SIGNING LINK
+  ===================================================== */
+
+  async function copyEmployeeSigningLink(workerId) {
+    const url = employeeSigningLinks[workerId]?.url;
+
+    if (!url) return;
+
+    try {
+      await navigator.clipboard.writeText(url);
+      setSuccess("Signing link copied successfully.");
+    } catch (err) {
+      console.error("Copy link:", err);
+      setError("Unable to copy the link. Select and copy it manually.");
+    }
+  }
+
+  /* =====================================================
+     SIGNATURE CANVAS
+  ===================================================== */
+
+  function startSignature(worker) {
+    const record = getWorkerSignature(worker.id);
+
+    if (!record || record.status !== "authorized") {
+      setError("Authorize this employee before signing.");
+      return;
+    }
+
+    setError("");
+    setSuccess("");
+    signatureHasInkRef.current = false;
+    setSigningWorker(worker);
+  }
+
+  useEffect(() => {
+    if (!signingWorker || !signatureCanvasRef.current) return;
+
+    const canvas = signatureCanvasRef.current;
+    const context = canvas.getContext("2d");
+
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.lineWidth = 3;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.strokeStyle = "#174f3b";
+
+    signatureHasInkRef.current = false;
+  }, [signingWorker]);
+
+  function getSignaturePoint(event) {
+    const canvas = signatureCanvasRef.current;
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+      x: (event.clientX - rect.left) *
+        (canvas.width / rect.width),
+      y: (event.clientY - rect.top) *
+        (canvas.height / rect.height),
+    };
+  }
+
+  function handleSignaturePointerDown(event) {
+    const canvas = signatureCanvasRef.current;
+    if (!canvas) return;
+
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+
+    const point = getSignaturePoint(event);
+    const context = canvas.getContext("2d");
+
+    context.beginPath();
+    context.moveTo(point.x, point.y);
+
+    signatureDrawingRef.current = true;
+    signatureHasInkRef.current = true;
+  }
+
+  function handleSignaturePointerMove(event) {
+    if (
+      !signatureDrawingRef.current ||
+      !signatureCanvasRef.current
+    ) return;
+
+    event.preventDefault();
+
+    const point = getSignaturePoint(event);
+    const context = signatureCanvasRef.current.getContext("2d");
+
+    context.lineTo(point.x, point.y);
+    context.stroke();
+  }
+
+  function handleSignaturePointerUp() {
+    signatureDrawingRef.current = false;
+  }
+
+  function clearSignatureCanvas() {
+    const canvas = signatureCanvasRef.current;
+    if (!canvas) return;
+
+    canvas.getContext("2d").clearRect(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    signatureHasInkRef.current = false;
+  }
+
+  /* =====================================================
+     SAVE SIGNATURE
+  ===================================================== */
+
+  async function saveMonthlySignature() {
+    if (!signingWorker || !signatureCanvasRef.current) return;
+
+    if (!signatureHasInkRef.current) {
+      setError("Please draw the employee's signature first.");
+      return;
+    }
+
+    const record = getWorkerSignature(signingWorker.id);
+
+    if (!record || record.status !== "authorized") {
+      setError("This employee is not authorized to sign.");
+      setSigningWorker(null);
+      return;
+    }
+
+    setSavingSignature(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const signatureData =
+        signatureCanvasRef.current.toDataURL("image/png");
+
+      const signedAt = new Date().toISOString();
+
+      const { data, error: saveError } = await supabase
+        .from("monthly_attendance_signatures")
+        .update({
+          status: "signed",
+          signature_data: signatureData,
+          signed_at: signedAt,
+        })
+        .eq("id", record.id)
+        .eq("status", "authorized")
+        .select()
+        .single();
+
+      if (saveError) throw saveError;
+
+      setMonthlySignatures((current) =>
+        current.map((r) =>
+          r.id === data.id ? data : r
+        )
+      );
+
+      setSigningWorker(null);
+
+      setSuccess(
+        `${signingWorker.full_name} signed successfully. ${buildMonthlySnapshot(signingWorker).totals.worked_days} worked days confirmed.`
+      );
+    } catch (err) {
+      console.error("Saving employee signature:", err);
+      setError(getErrorMessage(err));
+    } finally {
+      setSavingSignature(false);
+    }
+  }
+
+  /* =====================================================
+     PRINT
   ===================================================== */
 
   function handlePrintAttendance() {
-    if (!selectedGroup || workers.length === 0) {
-      setError("Select a group with workers before printing attendance.");
+    if (!workers.length) {
+      setError("There are no workers to print.");
       return;
     }
 
     window.print();
   }
 
+  /* =====================================================
+     DOWNLOAD CSV
+  ===================================================== */
+
   function handleDownloadAttendance() {
-    if (!selectedGroup || workers.length === 0) {
-      setError("Select a group with workers before downloading attendance.");
+    if (!workers.length) {
+      setError("There are no workers to download.");
       return;
     }
 
-    const exportDates = monthDates.filter((date) => date <= today);
+    const dates = monthDates.filter((date) => date <= today);
 
     const headers = [
       "Worker Name",
-      ...exportDates,
-      "Total Present",
-      "Total Absent",
+      ...dates,
+      "Total Worked Days",
+      "Total Absent Days",
+      "Signature Status",
     ];
 
     const rows = workers.map((worker) => {
-      const workerRecords = validAttendance.filter(
-        (record) => record.worker_id === worker.id
-      );
-
-      const values = exportDates.map((date) => {
-        const record = workerRecords.find((item) => item.work_date === date);
-
-        if (record?.status === "present") return "Present";
-        if (record?.status === "absent") return "Absent";
-
-        return "Unmarked";
-      });
+      const totals = getWorkerTotals(worker.id);
+      const signature = getWorkerSignature(worker.id);
 
       return [
         worker.full_name,
-        ...values,
-        workerRecords.filter((item) => item.status === "present").length,
-        workerRecords.filter((item) => item.status === "absent").length,
+        ...dates.map((date) => {
+          const status = getStatus(worker.id, date);
+
+          return status === "present"
+            ? "Present"
+            : status === "absent"
+              ? "Absent"
+              : "Unmarked";
+        }),
+        totals.present,
+        totals.absent,
+        signature?.status || "Not authorized",
       ];
     });
 
@@ -761,11 +1005,12 @@ function Attendance() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
-    const safeGroupName =
-      selectedGroupName.trim().replace(/[^a-z0-9-_]+/gi, "-") || "group";
+    const safeName =
+      selectedGroupName.replace(/[^a-z0-9-_]+/gi, "-") || "group";
 
     link.href = url;
-    link.download = `${safeGroupName}-attendance-${selectedMonth}.csv`;
+    link.download =
+      `${safeName}-attendance-${selectedMonth}.csv`;
 
     document.body.appendChild(link);
     link.click();
@@ -779,7 +1024,9 @@ function Attendance() {
   ===================================================== */
 
   function showPreviousWeek() {
-    setSelectedWeekIndex((current) => Math.max(0, current - 1));
+    setSelectedWeekIndex((current) =>
+      Math.max(0, current - 1)
+    );
   }
 
   function showNextWeek() {
@@ -798,47 +1045,47 @@ function Attendance() {
   }
 
   /* =====================================================
-     MONTHLY SUMMARY COUNTS
+     SUMMARY
   ===================================================== */
 
-  const validAttendance = attendance.filter(
-    (item) => item.work_date <= today
-  );
-
-  const presentCount = validAttendance.filter(
-    (item) => item.status === "present"
+  const presentCount = attendance.filter(
+    (r) => r.status === "present" && r.work_date <= today
   ).length;
 
-  const absentCount = validAttendance.filter(
-    (item) => item.status === "absent"
+  const absentCount = attendance.filter(
+    (r) => r.status === "absent" && r.work_date <= today
   ).length;
 
   const markedCount = presentCount + absentCount;
 
-  const totalPossible = workers.length * Number(today.slice(-2));
-
-  const selectedGroupName =
-    groups.find((group) => group.id === selectedGroup)?.name || "";
+  const totalPossible =
+    workers.length * Number(today.slice(-2));
 
   /* =====================================================
-     ATTENDANCE TABLE RENDERER
-  ===================================================== */
+     ATTENDANCE TABLE
+===================================================== */
 
   function renderAttendanceTable(dates, compact = false) {
     return (
       <table
         className={`attendance-table ${
-          compact ? "attendance-week-table" : "attendance-month-table"
+          compact
+            ? "attendance-week-table"
+            : "attendance-month-table"
         }`}
       >
         <thead>
           <tr>
-            <th className="attendance-worker-column">Worker Name</th>
+            <th className="attendance-worker-column">
+              Worker Name
+            </th>
 
             {dates.map((date) => (
               <th
                 key={date}
-                className={date === today ? "attendance-today-column" : ""}
+                className={
+                  date === today ? "attendance-today-column" : ""
+                }
               >
                 {compact ? (
                   <>
@@ -852,65 +1099,45 @@ function Attendance() {
                 )}
 
                 {date === today && (
-                  <span className="attendance-today-label">Today</span>
+                  <span className="attendance-today-label">
+                    Today
+                  </span>
                 )}
               </th>
             ))}
 
-            <th className="attendance-total-column">Present</th>
-            <th className="attendance-actions-column">Actions</th>
+            {/* SIGN COLUMN BEFORE TOTAL/ACTION */}
+            <th className="attendance-sign-column">
+              Sign
+            </th>
+
+            <th className="attendance-total-column">
+              Present
+            </th>
           </tr>
         </thead>
 
         <tbody>
           {workers.map((worker) => {
-            const workerPresentCount = validAttendance.filter(
-              (item) =>
-                item.worker_id === worker.id &&
-                item.status === "present"
-            ).length;
+            const totals = getWorkerTotals(worker.id);
+            const signature = getWorkerSignature(worker.id);
 
-            const isEditing = editingWorkerId === worker.id;
-            const isDeleting = deletingWorkerId === worker.id;
+            const signed = signature?.status === "signed";
+            const authorized = signature?.status === "authorized";
 
             return (
               <tr key={worker.id}>
                 <td className="attendance-worker-name">
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      className="attendance-edit-name-input"
-                      value={editingWorkerName}
-                      onChange={(event) =>
-                        setEditingWorkerName(event.target.value)
-                      }
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") {
-                          event.preventDefault();
-                          handleUpdateWorker(worker);
-                        }
-
-                        if (event.key === "Escape") {
-                          cancelEditingWorker();
-                        }
-                      }}
-                      autoFocus
-                      maxLength={120}
-                      aria-label={`Edit ${worker.full_name}`}
-                    />
-                  ) : (
-                    worker.full_name
-                  )}
+                  {worker.full_name}
                 </td>
 
                 {dates.map((date) => {
                   const isFuture = date > today;
-                  const isToday = date === today;
-                  const isLocked = isFuture;
+                  const signedLocked =
+                    isAttendanceLocked(worker.id, date);
 
-                  const status = isFuture
-                    ? ""
-                    : getStatus(worker.id, date);
+                  const locked = isFuture || signedLocked;
+                  const status = getStatus(worker.id, date);
 
                   const cellKey = `${worker.id}-${date}`;
                   const saving = savingCell === cellKey;
@@ -919,7 +1146,9 @@ function Attendance() {
                     <td
                       key={date}
                       className={
-                        isToday ? "attendance-today-column" : ""
+                        date === today
+                          ? "attendance-today-column"
+                          : ""
                       }
                     >
                       <button
@@ -930,42 +1159,30 @@ function Attendance() {
                             : status === "absent"
                               ? "is-absent"
                               : ""
-                        } ${isLocked ? "is-locked" : ""}`}
-                        onClick={() => markAttendance(worker.id, date)}
-                        disabled={
-                          saving ||
-                          isLocked ||
-                          isEditing ||
-                          isDeleting
+                        } ${locked ? "is-locked" : ""}`}
+                        onClick={() =>
+                          markAttendance(worker.id, date)
                         }
+                        disabled={saving || locked}
                         title={
-                          isFuture
-                            ? "Future date — attendance is not available yet"
-                            : isToday
-                              ? status === "present"
-                                ? "Present — click to mark absent"
-                                : status === "absent"
-                                  ? "Absent — click to clear"
-                                  : "Click to mark present"
-                              : "Previous date — click to update attendance"
+                          signedLocked
+                            ? "Locked after employee signature"
+                            : isFuture
+                              ? "Future date"
+                              : "Click to update attendance"
                         }
-                        aria-label={`${worker.full_name}, ${date}, ${
-                          status || "unmarked"
-                        }`}
                       >
                         {saving ? (
-                          <span className="attendance-cell-saving">
-                            ...
-                          </span>
+                          <span>...</span>
                         ) : status === "present" ? (
                           <span className="attendance-status-sticker present-sticker">
-                            <Check size={17} strokeWidth={3} />
+                            <Check size={17} />
                           </span>
                         ) : status === "absent" ? (
                           <span className="attendance-status-sticker absent-sticker">
-                            <X size={17} strokeWidth={3} />
+                            <X size={17} />
                           </span>
-                        ) : isLocked ? (
+                        ) : locked ? (
                           <span className="attendance-locked-icon">
                             <Lock size={11} />
                           </span>
@@ -975,68 +1192,39 @@ function Attendance() {
                   );
                 })}
 
-                <td className="attendance-total-cell">
-                  {workerPresentCount}
+                {/* SIGN COLUMN */}
+                <td className="attendance-sign-column">
+                  {signed ? (
+                    <span className="attendance-signature-badge is-signed">
+                      <Check size={13} />
+                      Signed
+                    </span>
+                  ) : authorized ? (
+                    <button
+                      type="button"
+                      className="attendance-signature-action"
+                      onClick={() => startSignature(worker)}
+                    >
+                      <PenLine size={14} />
+                      Sign
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="attendance-signature-action"
+                      onClick={() =>
+                        authorizeMonthlySignature(worker)
+                      }
+                      disabled={savingSignature || loading}
+                    >
+                      <FileSignature size={14} />
+                      Authorize
+                    </button>
+                  )}
                 </td>
 
-                <td className="attendance-worker-actions">
-                  {isEditing ? (
-                    <div className="attendance-worker-action-buttons">
-                      <button
-                        type="button"
-                        className="attendance-worker-save-button"
-                        onClick={() => handleUpdateWorker(worker)}
-                        disabled={savingWorker || !editingWorkerName.trim()}
-                        title="Save worker name"
-                        aria-label="Save worker name"
-                      >
-                        {savingWorker ? (
-                          <RefreshCw size={15} className="attendance-loading-icon" />
-                        ) : (
-                          <Save size={15} />
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        className="attendance-worker-cancel-button"
-                        onClick={cancelEditingWorker}
-                        disabled={savingWorker}
-                        title="Cancel editing"
-                        aria-label="Cancel editing"
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="attendance-worker-action-buttons">
-                      <button
-                        type="button"
-                        className="attendance-worker-edit-button"
-                        onClick={() => startEditingWorker(worker)}
-                        disabled={isDeleting || Boolean(deletingWorkerId)}
-                        title={`Edit ${worker.full_name}`}
-                        aria-label={`Edit ${worker.full_name}`}
-                      >
-                        <Pencil size={15} />
-                      </button>
-
-                      <button
-                        type="button"
-                        className="attendance-worker-delete-button"
-                        onClick={() => handleDeleteWorker(worker)}
-                        disabled={isDeleting || Boolean(deletingWorkerId)}
-                        title={`Delete ${worker.full_name}`}
-                        aria-label={`Delete ${worker.full_name}`}
-                      >
-                        {isDeleting ? (
-                          <RefreshCw size={15} className="attendance-loading-icon" />
-                        ) : (
-                          <Trash2 size={15} />
-                        )}
-                      </button>
-                    </div>
-                  )}
+                <td className="attendance-total-cell">
+                  {totals.present}
                 </td>
               </tr>
             );
@@ -1053,7 +1241,9 @@ function Attendance() {
   return (
     <div className="supervisor-app">
       <SupervisorHeader
-        onMenuToggle={() => setSidebarOpen((open) => !open)}
+        onMenuToggle={() =>
+          setSidebarOpen((open) => !open)
+        }
         onSignOut={handleLogout}
       />
 
@@ -1063,6 +1253,9 @@ function Attendance() {
       />
 
       <main className="supervisor-main-content attendance-page">
+
+        {/* PAGE HEADER */}
+
         <div className="attendance-page-header">
           <div>
             <span className="attendance-eyebrow">
@@ -1072,7 +1265,7 @@ function Attendance() {
             <h1>Attendance Management</h1>
 
             <p>
-              Record and manage your workers' daily attendance.
+              Record, manage and verify your workers' attendance.
             </p>
           </div>
 
@@ -1087,10 +1280,19 @@ function Attendance() {
           </button>
         </div>
 
+        {/* MESSAGES */}
+
         {error && (
           <div className="attendance-message attendance-error">
             <AlertCircle size={18} />
             <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => setError("")}
+              aria-label="Dismiss error"
+            >
+              <X size={16} />
+            </button>
           </div>
         )}
 
@@ -1098,17 +1300,28 @@ function Attendance() {
           <div className="attendance-message attendance-success">
             <Check size={18} />
             <span>{success}</span>
+            <button
+              type="button"
+              onClick={() => setSuccess("")}
+              aria-label="Dismiss success"
+            >
+              <X size={16} />
+            </button>
           </div>
         )}
 
+        {/* GROUP */}
+
         <section className="attendance-toolbar">
           <div className="attendance-filter">
-            <label htmlFor="attendance-group">Select Group</label>
+            <label htmlFor="attendance-group">
+              Select Group
+            </label>
 
             <select
               id="attendance-group"
               value={selectedGroup}
-              onChange={(event) => setSelectedGroup(event.target.value)}
+              onChange={(e) => setSelectedGroup(e.target.value)}
               disabled={loading || groups.length === 0}
             >
               {groups.length === 0 ? (
@@ -1124,7 +1337,7 @@ function Attendance() {
           </div>
 
           <div className="attendance-filter">
-            <label>Current Attendance Month</label>
+            <label>Attendance Month</label>
 
             <div className="attendance-month-input">
               <CalendarDays size={18} />
@@ -1132,6 +1345,8 @@ function Attendance() {
             </div>
           </div>
         </section>
+
+        {/* SUMMARY */}
 
         <section className="attendance-summary">
           <div className="attendance-summary-card">
@@ -1170,18 +1385,18 @@ function Attendance() {
             </div>
             <div>
               <span>Marked Days</span>
-              <strong>
-                {markedCount} / {totalPossible}
-              </strong>
+              <strong>{markedCount} / {totalPossible}</strong>
             </div>
           </div>
         </section>
+
+        {/* ADD WORKER */}
 
         <section className="attendance-worker-section">
           <div className="attendance-section-heading">
             <div>
               <h2>Add Worker</h2>
-              <p>Add a worker directly to your assigned group.</p>
+              <p>Add a worker to your assigned group.</p>
             </div>
           </div>
 
@@ -1196,7 +1411,7 @@ function Attendance() {
                 type="text"
                 placeholder="Enter worker's full name"
                 value={workerName}
-                onChange={(event) => setWorkerName(event.target.value)}
+                onChange={(e) => setWorkerName(e.target.value)}
                 required
                 disabled={!selectedGroup}
               />
@@ -1212,6 +1427,8 @@ function Attendance() {
           </form>
         </section>
 
+        {/* ATTENDANCE SHEET */}
+
         <section className="attendance-sheet-section">
           <div className="attendance-sheet-heading">
             <div>
@@ -1220,7 +1437,7 @@ function Attendance() {
               <p>
                 {selectedGroupName || "No group selected"}
                 {" · "}
-                Today: {formatToday(today)}
+                Today: {formatDate(today)}
               </p>
             </div>
 
@@ -1247,51 +1464,29 @@ function Attendance() {
             </div>
 
             <div className="attendance-sheet-legend">
-              <span>
-                <b className="legend-present">✓</b>
-                Present
-              </span>
-
-              <span>
-                <b className="legend-absent">✕</b>
-                Absent
-              </span>
-
-              <span>
-                <b className="legend-empty">—</b>
-                Unmarked
-              </span>
-
-              <span>
-                <Lock size={13} />
-                Locked dates
-              </span>
+              <span><b className="legend-present">✓</b> Present</span>
+              <span><b className="legend-absent">✕</b> Absent</span>
+              <span><b className="legend-empty">—</b> Unmarked</span>
+              <span><Lock size={13} /> Locked dates</span>
             </div>
           </div>
 
           {loading ? (
             <div className="attendance-empty-state">
-              <RefreshCw
-                size={25}
-                className="attendance-loading-icon"
-              />
+              <RefreshCw className="attendance-loading-icon" size={25} />
               <p>Loading attendance...</p>
             </div>
           ) : groups.length === 0 ? (
             <div className="attendance-empty-state">
               <Users size={32} />
               <h3>No Group Assigned</h3>
-              <p>
-                Contact your administrator to assign you to a group.
-              </p>
+              <p>Contact your administrator to assign you to a group.</p>
             </div>
           ) : workers.length === 0 ? (
             <div className="attendance-empty-state">
               <Users size={32} />
               <h3>No Workers Yet</h3>
-              <p>
-                Add workers to this group to start recording attendance.
-              </p>
+              <p>Add workers to begin recording attendance.</p>
             </div>
           ) : (
             <>
@@ -1307,17 +1502,20 @@ function Attendance() {
                     type="button"
                     onClick={showPreviousWeek}
                     disabled={selectedWeekIndex === 0}
-                    aria-label="Previous week"
                   >
                     <ChevronLeft size={18} />
-                    <span>Previous</span>
+                    Previous
                   </button>
 
                   <div className="attendance-week-title">
                     <strong>
                       Week {selectedWeekIndex + 1} of {monthWeeks.length}
                     </strong>
-                    <span>{formatWeekRange(currentWeek)}</span>
+                    <span>
+                      {currentWeek.length
+                        ? `${currentWeek[0]} – ${currentWeek[currentWeek.length - 1]}`
+                        : ""}
+                    </span>
                   </div>
 
                   <button
@@ -1326,9 +1524,8 @@ function Attendance() {
                     disabled={
                       selectedWeekIndex >= monthWeeks.length - 1
                     }
-                    aria-label="Next week"
                   >
-                    <span>Next</span>
+                    Next
                     <ChevronRight size={18} />
                   </button>
                 </div>
@@ -1345,7 +1542,6 @@ function Attendance() {
                       }
                       onClick={() => setSelectedWeekIndex(index)}
                       aria-label={`Show week ${index + 1}`}
-                      title={`Week ${index + 1}`}
                     />
                   ))}
                 </div>
@@ -1354,11 +1550,351 @@ function Attendance() {
           )}
 
           <p className="attendance-instruction">
-            You can record or update attendance for today and previous dates.
-            Future dates are locked until they arrive.
+            Future dates are locked. Once an employee signs, dates up
+            to their signing date are locked. Later dates remain
+            available for attendance recording.
+          </p>
+        </section>
+
+        {/* EMPLOYEE SIGNATURE MANAGEMENT */}
+
+        <section className="attendance-signature-section">
+          <div className="attendance-signature-heading">
+            <div>
+              <span>EMPLOYEE VERIFICATION</span>
+              <h2>Employee Attendance Signatures</h2>
+              <p>
+                Authorize employees and collect their signatures.
+                Employees can sign on your phone or through a secure
+                link on their own phone.
+              </p>
+            </div>
+
+            <div className="attendance-signature-month">
+              {formatMonth(selectedMonth)}
+            </div>
+          </div>
+
+          <p className="attendance-signature-note">
+            Only days marked Present count as worked days. Absent and
+            unmarked days are not included in the worked-day total.
+          </p>
+
+          {workers.length === 0 ? (
+            <p className="attendance-signature-empty">
+              Add workers to begin verification.
+            </p>
+          ) : (
+            <div className="attendance-signature-list">
+              {workers.map((worker) => {
+                const record = getWorkerSignature(worker.id);
+
+                const signed = record?.status === "signed";
+                const authorized = record?.status === "authorized";
+                const totals = getWorkerTotals(worker.id);
+
+                return (
+                  <article
+                    className="attendance-signature-worker"
+                    key={worker.id}
+                  >
+                    <div className="attendance-signature-person">
+                      <strong>{worker.full_name}</strong>
+
+                      <span>
+                        {worker.worker_code || "Employee"}
+                        {" · "}
+                        {selectedGroupName}
+                      </span>
+
+                      <small>
+                        Worked days: <strong>{totals.present}</strong>
+                        {" · "}
+                        Absent days: {totals.absent}
+                      </small>
+
+                      {record?.signed_at && (
+                        <small>
+                          Signed: {new Date(
+                            record.signed_at
+                          ).toLocaleString()}
+                        </small>
+                      )}
+
+                      {record?.authorized_at && !signed && (
+                        <small>
+                          Authorized: {new Date(
+                            record.authorized_at
+                          ).toLocaleString()}
+                        </small>
+                      )}
+                    </div>
+
+                    <div className="attendance-signature-status">
+                      <span
+                        className={`attendance-signature-badge ${
+                          signed
+                            ? "is-signed"
+                            : authorized
+                              ? "is-authorized"
+                              : ""
+                        }`}
+                      >
+                        {signed
+                          ? "Signed"
+                          : authorized
+                            ? "Awaiting signature"
+                            : "Not authorized"}
+                      </span>
+
+                      {signed ? (
+                        <button
+                          type="button"
+                          className="attendance-signature-done"
+                          disabled
+                        >
+                          <Check size={16} />
+                          Completed
+                        </button>
+                      ) : authorized ? (
+                        <>
+                          <button
+                            type="button"
+                            className="attendance-signature-action"
+                            onClick={() => startSignature(worker)}
+                          >
+                            <PenLine size={16} />
+                            Sign on this phone
+                          </button>
+
+                          <button
+                            type="button"
+                            className="attendance-signature-action"
+                            onClick={() =>
+                              generateEmployeeSigningLink(worker)
+                            }
+                            disabled={generatingLinkFor === worker.id}
+                          >
+                            <Link2 size={16} />
+                            {generatingLinkFor === worker.id
+                              ? "Generating..."
+                              : "Generate sign link"}
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          className="attendance-signature-action"
+                          onClick={() =>
+                            authorizeMonthlySignature(worker)
+                          }
+                          disabled={savingSignature || loading}
+                        >
+                          <Check size={16} />
+                          Authorize signing
+                        </button>
+                      )}
+                    </div>
+
+                    {/* EMPLOYEE LINK */}
+
+                    {employeeSigningLinks[worker.id]?.url && !signed && (
+                      <div className="attendance-employee-link-panel">
+                        <label>Employee signing link</label>
+
+                        <input
+                          type="text"
+                          readOnly
+                          value={employeeSigningLinks[worker.id].url}
+                          onFocus={(e) => e.target.select()}
+                        />
+
+                        <div className="attendance-employee-link-actions">
+                          <button
+                            type="button"
+                            className="attendance-signature-action"
+                            onClick={() =>
+                              copyEmployeeSigningLink(worker.id)
+                            }
+                          >
+                            <Copy size={15} />
+                            Copy link
+                          </button>
+
+                          <a
+                            className="attendance-signature-action"
+                            href={`https://wa.me/?text=${encodeURIComponent(
+                              `Hello ${worker.full_name}, please review and sign your ${formatMonth(selectedMonth)} attendance. Your link is: ${employeeSigningLinks[worker.id].url}`
+                            )}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <MessageCircle size={15} />
+                            WhatsApp
+                          </a>
+                        </div>
+
+                        <small>
+                          Expires: {new Date(
+                            employeeSigningLinks[worker.id].expiresAt
+                          ).toLocaleString()}
+                        </small>
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          <p className="attendance-signature-note">
+            Each employee can sign once per month. After signing,
+            the attendance snapshot up to the signing date is locked.
           </p>
         </section>
       </main>
+
+      {/* =================================================
+          SIGNATURE BOARD MODAL
+      ================================================= */}
+
+      {signingWorker && (
+        <div
+          className="attendance-signature-overlay"
+          role="presentation"
+          onClick={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              !savingSignature
+            ) {
+              setSigningWorker(null);
+            }
+          }}
+        >
+          <section
+            className="attendance-signature-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="attendance-signature-title"
+          >
+            <div className="attendance-signature-modal-heading">
+              <div>
+                <span>EMPLOYEE SIGN-OFF</span>
+
+                <h2 id="attendance-signature-title">
+                  {signingWorker.full_name}
+                </h2>
+
+                <p>
+                  {selectedGroupName}
+                  {" · "}
+                  {formatMonth(selectedMonth)}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSigningWorker(null)}
+                disabled={savingSignature}
+                aria-label="Close signature board"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* ATTENDANCE SUMMARY FOR EMPLOYEE */}
+
+            <div className="attendance-signature-review">
+              <h3>Attendance review</h3>
+
+              <div className="attendance-signature-review-grid">
+                <div>
+                  <span>Days worked</span>
+                  <strong>
+                    {getWorkerTotals(signingWorker.id).present}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Days absent</span>
+                  <strong>
+                    {getWorkerTotals(signingWorker.id).absent}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Unmarked</span>
+                  <strong>
+                    {Math.max(
+                      0,
+                      Number(today.slice(-2)) -
+                        getWorkerTotals(signingWorker.id).present -
+                        getWorkerTotals(signingWorker.id).absent
+                    )}
+                  </strong>
+                </div>
+              </div>
+
+              <p>
+                The employee confirms the attendance recorded up to{" "}
+                {formatDate(today)}.
+              </p>
+            </div>
+
+            <p className="attendance-signature-prompt">
+              Ask the employee to review the attendance figures
+              before signing below using their finger, mouse or stylus.
+            </p>
+
+            <div className="attendance-signature-canvas-wrap">
+              <canvas
+                ref={signatureCanvasRef}
+                className="attendance-signature-canvas"
+                width={900}
+                height={260}
+                onPointerDown={handleSignaturePointerDown}
+                onPointerMove={handleSignaturePointerMove}
+                onPointerUp={handleSignaturePointerUp}
+                onPointerCancel={handleSignaturePointerUp}
+                onPointerLeave={handleSignaturePointerUp}
+              />
+
+              <span>Employee signature</span>
+            </div>
+
+            <div className="attendance-signature-modal-actions">
+              <button
+                type="button"
+                className="attendance-signature-clear"
+                onClick={clearSignatureCanvas}
+                disabled={savingSignature}
+              >
+                <Trash2 size={16} />
+                Clear
+              </button>
+
+              <button
+                type="button"
+                className="attendance-signature-cancel"
+                onClick={() => setSigningWorker(null)}
+                disabled={savingSignature}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="attendance-signature-save"
+                onClick={saveMonthlySignature}
+                disabled={savingSignature}
+              >
+                <Check size={17} />
+                {savingSignature ? "Saving..." : "Confirm and sign"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       <SupervisorFooter />
     </div>
