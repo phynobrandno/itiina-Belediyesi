@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -19,9 +18,7 @@ import {
   Copy,
   Link2,
   MessageCircle,
-  FileSignature,
   Search,
-  Edit2,
   UserRoundCog,
   Save,
 } from "lucide-react";
@@ -179,6 +176,7 @@ function Attendance() {
   const [savingCell, setSavingCell] = useState("");
   const [savingSignature, setSavingSignature] = useState(false);
   const [generatingLinkFor, setGeneratingLinkFor] = useState("");
+  const [unauthorizingWorker, setUnauthorizingWorker] = useState("");
 
   const [signingWorker, setSigningWorker] = useState(null);
 
@@ -476,8 +474,6 @@ function Attendance() {
     const deletedName = selectedManageWorker.full_name;
 
     try {
-      /* Remove monthly signatures first. */
-
       const { error: signatureDeleteError } = await supabase
         .from("monthly_attendance_signatures")
         .delete()
@@ -485,16 +481,12 @@ function Attendance() {
 
       if (signatureDeleteError) throw signatureDeleteError;
 
-      /* Remove attendance records. */
-
       const { error: attendanceDeleteError } = await supabase
         .from("attendance")
         .delete()
         .eq("worker_id", workerId);
 
       if (attendanceDeleteError) throw attendanceDeleteError;
-
-      /* Remove the employee from the workers table. */
 
       const { error: workerDeleteError } = await supabase
         .from("workers")
@@ -875,6 +867,79 @@ function Attendance() {
       setError(getErrorMessage(err));
     } finally {
       setSavingSignature(false);
+    }
+  }
+
+  /* =====================================================
+     UNAUTHORIZE EMPLOYEE
+  ===================================================== */
+
+  async function unauthorizeMonthlySignature(worker) {
+    const existing = getWorkerSignature(worker.id);
+
+    if (!existing) {
+      setError("No signing authorization was found for this employee.");
+      return;
+    }
+
+    if (existing.status === "signed") {
+      setError(
+        `${worker.full_name} has already signed. A completed signature cannot be unauthorized.`
+      );
+      return;
+    }
+
+    if (existing.status !== "authorized") {
+      setError(`${worker.full_name} is not currently authorized.`);
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to unauthorize ${worker.full_name}?\n\nTheir attendance records will remain unchanged, but their signing authorization will be removed. Any existing signing link will no longer be available from this page.`
+    );
+
+    if (!confirmed) return;
+
+    setUnauthorizingWorker(worker.id);
+    setError("");
+    setSuccess("");
+
+    try {
+      const { data, error: deleteError } = await supabase
+        .from("monthly_attendance_signatures")
+        .delete()
+        .eq("id", existing.id)
+        .eq("worker_id", worker.id)
+        .eq("month_key", selectedMonth)
+        .eq("status", "authorized")
+        .select("id");
+
+      if (deleteError) throw deleteError;
+
+      if (!data || data.length === 0) {
+        throw new Error(
+          "The authorization was not removed. It may have already changed. Refresh and try again."
+        );
+      }
+
+      setMonthlySignatures((current) =>
+        current.filter((record) => record.id !== existing.id)
+      );
+
+      setEmployeeSigningLinks((current) => {
+        const updated = { ...current };
+        delete updated[worker.id];
+        return updated;
+      });
+
+      setSuccess(
+        `${worker.full_name} has been unauthorized successfully. Their attendance records have not been changed.`
+      );
+    } catch (err) {
+      console.error("Unauthorizing employee signature:", err);
+      setError(getErrorMessage(err));
+    } finally {
+      setUnauthorizingWorker("");
     }
   }
 
@@ -1685,9 +1750,7 @@ function Attendance() {
             </button>
           </form>
 
-          {/* =================================================
-              MANAGE WORKERS BUTTON
-          ================================================= */}
+          {/* MANAGE WORKERS */}
 
           <div className="attendance-manage-workers">
             <button
@@ -1717,8 +1780,6 @@ function Attendance() {
                   </div>
                 </div>
 
-                {/* SEARCH */}
-
                 <div className="attendance-manage-search">
                   <Search size={19} />
 
@@ -1744,8 +1805,6 @@ function Attendance() {
                     </button>
                   )}
                 </div>
-
-                {/* SEARCH RESULTS */}
 
                 {workerSearch.trim() && !selectedManageWorker && (
                   <div className="attendance-manage-results">
@@ -1779,8 +1838,6 @@ function Attendance() {
                     )}
                   </div>
                 )}
-
-                {/* SELECTED WORKER */}
 
                 {selectedManageWorker && (
                   <form
@@ -2040,6 +2097,9 @@ function Attendance() {
                 const authorized = record?.status === "authorized";
                 const totals = getWorkerTotals(worker.id);
 
+                const isUnauthorizing =
+                  unauthorizingWorker === worker.id;
+
                 return (
                   <article
                     className="attendance-signature-worker"
@@ -2109,6 +2169,7 @@ function Attendance() {
                             type="button"
                             className="attendance-signature-action"
                             onClick={() => startSignature(worker)}
+                            disabled={isUnauthorizing || savingSignature}
                           >
                             <PenLine size={16} />
                             Sign on this phone
@@ -2120,12 +2181,45 @@ function Attendance() {
                             onClick={() =>
                               generateEmployeeSigningLink(worker)
                             }
-                            disabled={generatingLinkFor === worker.id}
+                            disabled={
+                              generatingLinkFor === worker.id ||
+                              isUnauthorizing
+                            }
                           >
                             <Link2 size={16} />
                             {generatingLinkFor === worker.id
                               ? "Generating..."
                               : "Generate sign link"}
+                          </button>
+
+                          {/* NEW: UNAUTHORIZE SIGNING BUTTON */}
+
+                          <button
+                            type="button"
+                            className="attendance-signature-action"
+                            onClick={() =>
+                              unauthorizeMonthlySignature(worker)
+                            }
+                            disabled={
+                              savingSignature ||
+                              loading ||
+                              isUnauthorizing ||
+                              generatingLinkFor === worker.id
+                            }
+                            style={{
+                              border: "1px solid #efb3b3",
+                              background: "#fff5f5",
+                              color: "#a83232",
+                            }}
+                          >
+                            {isUnauthorizing ? (
+                              <RefreshCw size={16} />
+                            ) : (
+                              <X size={16} />
+                            )}
+                            {isUnauthorizing
+                              ? "Unauthorizing..."
+                              : "Unauthorize signing"}
                           </button>
                         </>
                       ) : (
@@ -2143,49 +2237,51 @@ function Attendance() {
                       )}
                     </div>
 
-                    {employeeSigningLinks[worker.id]?.url && !signed && (
-                      <div className="attendance-employee-link-panel">
-                        <label>Employee signing link</label>
+                    {employeeSigningLinks[worker.id]?.url &&
+                      !signed &&
+                      authorized && (
+                        <div className="attendance-employee-link-panel">
+                          <label>Employee signing link</label>
 
-                        <input
-                          type="text"
-                          readOnly
-                          value={employeeSigningLinks[worker.id].url}
-                          onFocus={(e) => e.target.select()}
-                        />
+                          <input
+                            type="text"
+                            readOnly
+                            value={employeeSigningLinks[worker.id].url}
+                            onFocus={(e) => e.target.select()}
+                          />
 
-                        <div className="attendance-employee-link-actions">
-                          <button
-                            type="button"
-                            className="attendance-signature-action"
-                            onClick={() =>
-                              copyEmployeeSigningLink(worker.id)
-                            }
-                          >
-                            <Copy size={15} />
-                            Copy link
-                          </button>
+                          <div className="attendance-employee-link-actions">
+                            <button
+                              type="button"
+                              className="attendance-signature-action"
+                              onClick={() =>
+                                copyEmployeeSigningLink(worker.id)
+                              }
+                            >
+                              <Copy size={15} />
+                              Copy link
+                            </button>
 
-                          <a
-                            className="attendance-signature-action"
-                            href={`https://wa.me/?text=${encodeURIComponent(
-                              `Hello ${worker.full_name}, please review and sign your ${formatMonth(selectedMonth)} attendance. Your link is: ${employeeSigningLinks[worker.id].url}`
-                            )}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            <MessageCircle size={15} />
-                            WhatsApp
-                          </a>
+                            <a
+                              className="attendance-signature-action"
+                              href={`https://wa.me/?text=${encodeURIComponent(
+                                `Hello ${worker.full_name}, please review and sign your ${formatMonth(selectedMonth)} attendance. Your link is: ${employeeSigningLinks[worker.id].url}`
+                              )}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <MessageCircle size={15} />
+                              WhatsApp
+                            </a>
+                          </div>
+
+                          <small>
+                            Expires: {new Date(
+                              employeeSigningLinks[worker.id].expiresAt
+                            ).toLocaleString()}
+                          </small>
                         </div>
-
-                        <small>
-                          Expires: {new Date(
-                            employeeSigningLinks[worker.id].expiresAt
-                          ).toLocaleString()}
-                        </small>
-                      </div>
-                    )}
+                      )}
                   </article>
                 );
               })}
