@@ -305,7 +305,6 @@ function Attendance() {
       }
 
       const workerIds = loadedWorkers.map((w) => w.id);
-
       const firstDate = `${selectedMonth}-01`;
 
       const [year, month] = selectedMonth.split("-").map(Number);
@@ -593,6 +592,7 @@ function Attendance() {
 
   /* =====================================================
      AUTHORIZE EMPLOYEE
+     AUTHORIZATION REMAINS IN THE BOTTOM SECTION
   ===================================================== */
 
   async function authorizeMonthlySignature(worker) {
@@ -659,9 +659,7 @@ function Attendance() {
       }
 
       setMonthlySignatures((current) => [
-        ...current.filter(
-          (r) => r.worker_id !== worker.id
-        ),
+        ...current.filter((r) => r.worker_id !== worker.id),
         savedRecord,
       ]);
 
@@ -707,16 +705,6 @@ function Attendance() {
       const expiresAt = new Date(
         Date.now() + 7 * 24 * 60 * 60 * 1000
       ).toISOString();
-
-      /*
-        This RPC must match the SQL function:
-
-        create_monthly_employee_signing_link(
-          uuid, text, text, timestamptz
-        )
-
-        The SQL function should return UUID.
-      */
 
       const { data, error: rpcError } = await supabase.rpc(
         "create_monthly_employee_signing_link",
@@ -1063,7 +1051,8 @@ function Attendance() {
 
   /* =====================================================
      ATTENDANCE TABLE
-===================================================== */
+     SIGNATURE IMAGE IS SHOWN IN THE SIGNATURE CELL
+  ===================================================== */
 
   function renderAttendanceTable(dates, compact = false) {
     return (
@@ -1106,9 +1095,11 @@ function Attendance() {
               </th>
             ))}
 
-            {/* SIGN COLUMN BEFORE TOTAL/ACTION */}
-            <th className="attendance-sign-column">
-              Sign
+            <th
+              className="attendance-sign-column"
+              style={{ width: "68px", minWidth: "68px" }}
+            >
+              Signature
             </th>
 
             <th className="attendance-total-column">
@@ -1192,34 +1183,76 @@ function Attendance() {
                   );
                 })}
 
-                {/* SIGN COLUMN */}
-                <td className="attendance-sign-column">
-                  {signed ? (
-                    <span className="attendance-signature-badge is-signed">
-                      <Check size={13} />
-                      Signed
+                {/* SIGNATURE CELL */}
+                <td
+                  className="attendance-sign-column"
+                  style={{
+                    width: "68px",
+                    minWidth: "68px",
+                    maxWidth: "68px",
+                    padding: "2px",
+                    textAlign: "center",
+                    verticalAlign: "middle",
+                  }}
+                >
+                  {signed && signature?.signature_data ? (
+                    <img
+                      src={signature.signature_data}
+                      alt={`${worker.full_name}'s signature`}
+                      title={`${worker.full_name} signed their attendance`}
+                      style={{
+                        display: "block",
+                        width: "58px",
+                        height: "28px",
+                        maxWidth: "100%",
+                        objectFit: "contain",
+                        objectPosition: "center",
+                        margin: "0 auto",
+                      }}
+                    />
+                  ) : signed ? (
+                    <span
+                      className="attendance-signature-badge is-signed"
+                      title="Employee signed"
+                      style={{
+                        display: "inline-flex",
+                        justifyContent: "center",
+                        padding: "3px 5px",
+                        fontSize: "10px",
+                      }}
+                    >
+                      <Check size={12} />
                     </span>
                   ) : authorized ? (
                     <button
                       type="button"
                       className="attendance-signature-action"
                       onClick={() => startSignature(worker)}
+                      title={`Collect ${worker.full_name}'s signature`}
+                      style={{
+                        width: "58px",
+                        minWidth: "0",
+                        minHeight: "27px",
+                        padding: "3px",
+                        justifyContent: "center",
+                        fontSize: "10px",
+                        gap: "3px",
+                        margin: "0 auto",
+                      }}
                     >
-                      <PenLine size={14} />
+                      <PenLine size={12} />
                       Sign
                     </button>
                   ) : (
-                    <button
-                      type="button"
-                      className="attendance-signature-action"
-                      onClick={() =>
-                        authorizeMonthlySignature(worker)
-                      }
-                      disabled={savingSignature || loading}
+                    <span
+                      title="Authorization is available in the Employee Attendance Signatures section below"
+                      style={{
+                        color: "#a5b2ac",
+                        fontSize: "13px",
+                      }}
                     >
-                      <FileSignature size={14} />
-                      Authorize
-                    </button>
+                      —
+                    </span>
                   )}
                 </td>
 
@@ -1900,5 +1933,6 @@ function Attendance() {
     </div>
   );
 }
+
 
 export default Attendance;

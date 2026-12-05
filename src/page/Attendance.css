@@ -2253,3 +2253,74 @@ body {
     display: none !important;
   }
 }
+
+/* =====================================================
+   GRASSCUT PRO — BOLD EMPLOYEE SIGNATURE
+   Add this at the VERY BOTTOM of Attendance.css
+===================================================== */
+
+/* Signature drawing board */
+.attendance-signature-canvas {
+  display: block;
+  width: 100%;
+  height: 190px;
+  background: #ffffff;
+  border: 2px solid #174f3b;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* Make the signature area clear */
+.attendance-signature-canvas-wrap {
+  background: #ffffff;
+  border: 2px solid #d5e4da;
+  border-radius: 14px;
+  padding: 10px;
+  overflow: hidden;
+}
+
+.attendance-signature-canvas-wrap span {
+  display: block;
+  margin-top: 8px;
+  color: #174f3b;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Signature displayed inside attendance table */
+.attendance-sign-column img {
+  width: 62px !important;
+  height: 32px !important;
+  object-fit: contain !important;
+  filter: contrast(180%) brightness(65%);
+  image-rendering: auto;
+}
+
+/* Give signed status a clearer appearance */
+.attendance-signature-badge.is-signed {
+  background: #d9f5e5;
+  color: #075c35;
+  border: 1px solid #70c99a;
+  font-weight: 900;
+}
+
+/* Make the signature modal more spacious */
+.attendance-signature-modal {
+  max-width: 720px;
+  width: calc(100% - 30px);
+}
+
+/* Mobile signature board */
+@media (max-width: 600px) {
+  .attendance-signature-canvas {
+    height: 160px;
+  }
+
+  .attendance-signature-canvas-wrap {
+    padding: 7px;
+  }
+}
