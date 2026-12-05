@@ -978,3 +978,465 @@ button {
     transition: none !important;
   }
 }
+
+/* =====================================================
+   FINAL FIX — SUPERVISOR HEADER & SIDEBAR ALIGNMENT
+   Add this at the VERY BOTTOM of SupervisorLayout.css
+===================================================== */
+
+:root {
+  --supervisor-header-height: 76px;
+  --supervisor-sidebar-width: 255px;
+}
+
+/* Header must keep a consistent height */
+.supervisor-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1200 !important;
+
+  display: flex !important;
+  flex: 0 0 var(--supervisor-header-height) !important;
+
+  width: 100% !important;
+  height: var(--supervisor-header-height) !important;
+  min-height: var(--supervisor-header-height) !important;
+  max-height: var(--supervisor-header-height) !important;
+
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Desktop sidebar starts exactly below the header */
+.supervisor-sidebar {
+  position: fixed !important;
+  top: var(--supervisor-header-height) !important;
+  bottom: 0 !important;
+  left: 0 !important;
+
+  z-index: 1100 !important;
+
+  width: var(--supervisor-sidebar-width) !important;
+  min-width: var(--supervisor-sidebar-width) !important;
+  height: calc(100dvh - var(--supervisor-header-height)) !important;
+
+  margin: 0 !important;
+  border-top: 0 !important;
+}
+
+/* Main content aligns beside the sidebar */
+.supervisor-main-content {
+  width: calc(100% - var(--supervisor-sidebar-width)) !important;
+  min-width: 0 !important;
+  margin-left: var(--supervisor-sidebar-width) !important;
+}
+
+/* Footer follows the main content */
+.supervisor-footer {
+  width: calc(100% - var(--supervisor-sidebar-width)) !important;
+  margin-left: var(--supervisor-sidebar-width) !important;
+}
+
+/* Laptop screens */
+@media (max-width: 1200px) and (min-width: 901px) {
+  :root {
+    --supervisor-sidebar-width: 235px;
+    --supervisor-header-height: 76px;
+  }
+
+  .supervisor-header {
+    height: 76px !important;
+    min-height: 76px !important;
+  }
+
+  .supervisor-sidebar {
+    top: 76px !important;
+    height: calc(100dvh - 76px) !important;
+  }
+
+  .supervisor-main-content {
+    width: calc(100% - 235px) !important;
+    margin-left: 235px !important;
+  }
+
+  .supervisor-footer {
+    width: calc(100% - 235px) !important;
+    margin-left: 235px !important;
+  }
+}
+
+/* Tablet and smaller: sidebar becomes a drawer */
+@media (max-width: 900px) {
+  :root {
+    --supervisor-header-height: 70px;
+  }
+
+  .supervisor-header {
+    height: 70px !important;
+    min-height: 70px !important;
+    flex-basis: 70px !important;
+  }
+
+  .supervisor-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    z-index: 2000 !important;
+
+    width: min(290px, 85vw) !important;
+    min-width: 0 !important;
+    height: 100dvh !important;
+
+    transform: translateX(-105%);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .supervisor-sidebar.sidebar-open {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  .supervisor-main-content {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .supervisor-footer {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .supervisor-sidebar-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1999 !important;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 600px) {
+  :root {
+    --supervisor-header-height: 66px;
+  }
+
+  .supervisor-header {
+    height: 66px !important;
+    min-height: 66px !important;
+    flex-basis: 66px !important;
+  }
+}
+/* =====================================================
+   GRASSCUT PRO — FINAL RESPONSIVE ALIGNMENT FIX
+   Laptop, tablet and mobile
+===================================================== */
+
+/* Prevent horizontal overflow */
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.supervisor-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+/* Keep header at a consistent height */
+.supervisor-header {
+  position: sticky;
+  top: 0;
+  z-index: 150;
+
+  display: flex;
+  flex: 0 0 var(--supervisor-header-height);
+
+  width: 100%;
+  height: var(--supervisor-header-height);
+  min-height: var(--supervisor-header-height);
+  max-width: 100%;
+
+  overflow: visible;
+}
+
+/* Keep desktop sidebar directly below the header */
+.supervisor-sidebar {
+  position: fixed !important;
+  top: var(--supervisor-header-height) !important;
+  bottom: 0 !important;
+  left: 0 !important;
+
+  width: var(--supervisor-sidebar-width) !important;
+  min-width: var(--supervisor-sidebar-width) !important;
+
+  height: calc(100dvh - var(--supervisor-header-height)) !important;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Main content must line up with the sidebar */
+.supervisor-main-content {
+  width: calc(100% - var(--supervisor-sidebar-width));
+  min-width: 0;
+  max-width: 100%;
+
+  margin-left: var(--supervisor-sidebar-width);
+
+  overflow-x: clip;
+}
+
+/* Footer must line up with the sidebar too */
+.supervisor-footer {
+  width: calc(100% - var(--supervisor-sidebar-width));
+  min-width: 0;
+  margin-left: var(--supervisor-sidebar-width);
+}
+
+/* Prevent header contents from pushing outside */
+.supervisor-header-left,
+.supervisor-header-right,
+.supervisor-header-brand {
+  min-width: 0;
+}
+
+.supervisor-header-brand h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =====================================================
+   SMALL LAPTOPS AND TABLETS
+===================================================== */
+
+@media (max-width: 900px) {
+  :root {
+    --supervisor-header-height: 70px;
+  }
+
+  .supervisor-menu-button {
+    display: flex !important;
+  }
+
+  .supervisor-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    z-index: 1000 !important;
+
+    width: min(290px, 85vw) !important;
+    min-width: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+
+    transform: translateX(-105%);
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+      transform 0.28s ease,
+      visibility 0.28s ease;
+  }
+
+  .supervisor-sidebar.sidebar-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .supervisor-sidebar-overlay {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+
+    z-index: 999 !important;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(4, 30, 18, 0.55);
+    border: none;
+  }
+
+  .supervisor-sidebar-close {
+    display: flex !important;
+  }
+
+  .supervisor-main-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+
+    margin-left: 0 !important;
+  }
+
+  .supervisor-footer {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+}
+
+/* =====================================================
+   MOBILE PHONES
+===================================================== */
+
+@media (max-width: 600px) {
+  :root {
+    --supervisor-header-height: 64px;
+  }
+
+  .supervisor-header {
+    gap: 7px;
+    padding: 0 10px;
+  }
+
+  .supervisor-header-left {
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .supervisor-header-right {
+    flex: 0 0 auto;
+    max-width: 45%;
+  }
+
+  .supervisor-menu-button {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .supervisor-header-brand {
+    flex: 1;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .supervisor-brand-icon {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .supervisor-header-brand h2 {
+    max-width: 100%;
+    font-size: 11px;
+  }
+
+  .supervisor-header-brand p {
+    font-size: 9px;
+  }
+
+  .supervisor-profile-button {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .supervisor-profile-details {
+    display: none;
+  }
+
+  .supervisor-profile-avatar {
+    flex: 0 0 33px;
+    width: 33px;
+    height: 33px;
+  }
+
+  .supervisor-main-content {
+    width: 100%;
+    padding: 15px 11px;
+  }
+
+  .supervisor-footer {
+    width: 100%;
+    padding: 15px 10px;
+  }
+
+  /* Avoid unwanted zoom when tapping form fields */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+}
+
+/* =====================================================
+   VERY SMALL PHONES
+===================================================== */
+
+@media (max-width: 360px) {
+  .supervisor-header {
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  .supervisor-header-left {
+    gap: 5px;
+  }
+
+  .supervisor-header-brand h2 {
+    font-size: 10px;
+  }
+
+  .supervisor-brand-icon {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .supervisor-menu-button {
+    flex-basis: 33px;
+    width: 33px;
+    height: 33px;
+  }
+
+  .supervisor-profile-avatar {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .supervisor-main-content {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .supervisor-sidebar,
+  .supervisor-header,
+  .supervisor-main-content {
+    transition: none !important;
+  }
+}

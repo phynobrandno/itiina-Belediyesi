@@ -1,9 +1,10 @@
-/* =====================================================
-   GRASSCUT PRO — RESPONSIVE ATTENDANCE
-   Desktop: Monthly view
-   Tablet: Weekly view
-   Mobile: Weekly view
-===================================================== */
+
+/* =========================================================
+   GRASSCUT PRO — ATTENDANCE PAGE
+   Clean responsive stylesheet
+   Desktop: Monthly attendance table
+   Mobile: Weekly attendance table with horizontal scrolling
+========================================================= */
 
 *,
 *::before,
@@ -16,18 +17,18 @@ body,
 #root {
   width: 100%;
   min-height: 100%;
-  margin: 0;
   max-width: 100%;
+  margin: 0;
 }
 
 html,
 body {
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 
-/* =====================================================
+/* =========================================================
    MAIN PAGE
-===================================================== */
+========================================================= */
 
 .attendance-page {
   --att-green: #36b5a3;
@@ -53,7 +54,7 @@ body {
   color: var(--att-text);
   background: #f3f8f6;
 
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 
 .attendance-page > * {
@@ -62,9 +63,9 @@ body {
   min-width: 0;
 }
 
-/* =====================================================
+/* =========================================================
    PAGE HEADER
-===================================================== */
+========================================================= */
 
 .attendance-page-header {
   display: flex;
@@ -108,19 +109,15 @@ body {
   justify-content: center;
   gap: 9px;
   flex-shrink: 0;
-
   min-height: 42px;
   padding: 0 16px;
-
   color: var(--att-deep);
   background: #fff;
-  border: 1px solid #dceae5;
+  border: 1px solid var(--att-border);
   border-radius: 10px;
-
   font-size: 12px;
   font-weight: 750;
   cursor: pointer;
-
   box-shadow: 0 4px 10px rgba(24, 89, 79, 0.06);
   transition: 0.2s ease;
 }
@@ -135,24 +132,21 @@ body {
   cursor: not-allowed;
 }
 
-/* =====================================================
+/* =========================================================
    MESSAGES
-===================================================== */
+========================================================= */
 
 .attendance-message {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-
   width: 100%;
   min-width: 0;
   padding: 13px 15px;
-
   border-radius: 9px;
   font-size: 12px;
   font-weight: 650;
   line-height: 1.5;
-
   overflow-wrap: anywhere;
 }
 
@@ -172,22 +166,19 @@ body {
   border: 1px solid #d7eddd;
 }
 
-/* =====================================================
+/* =========================================================
    TOOLBAR
-===================================================== */
+========================================================= */
 
 .attendance-toolbar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   gap: 16px;
-
   padding: 19px;
-
   background: #fff;
   border: 1px solid var(--att-border);
   border-radius: 13px;
-
   box-shadow: 0 5px 15px rgba(24, 89, 79, 0.045);
 }
 
@@ -209,13 +200,11 @@ body {
   min-width: 0;
   height: 44px;
   padding: 0 12px;
-
   color: #245e53;
   background: #f7fbf9;
   border: 1px solid #d7e7e0;
   border-radius: 9px;
   outline: none;
-
   font-size: 13px;
   cursor: pointer;
 }
@@ -229,12 +218,10 @@ body {
   display: flex;
   align-items: center;
   gap: 9px;
-
   width: 100%;
   min-width: 0;
   min-height: 44px;
   padding: 0 12px;
-
   background: #f7fbf9;
   border: 1px solid #d7e7e0;
   border-radius: 9px;
@@ -253,9 +240,9 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* =====================================================
+/* =========================================================
    SUMMARY CARDS
-===================================================== */
+========================================================= */
 
 .attendance-summary {
   display: grid;
@@ -267,14 +254,11 @@ body {
   display: flex;
   align-items: center;
   gap: 13px;
-
   min-width: 0;
   padding: 17px;
-
   background: #fff;
   border: 1px solid var(--att-border);
   border-radius: 12px;
-
   box-shadow: 0 5px 13px rgba(24, 89, 79, 0.035);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -289,7 +273,6 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-
   width: 43px;
   height: 43px;
   border-radius: 12px;
@@ -336,18 +319,16 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* =====================================================
+/* =========================================================
    ADD WORKER
-===================================================== */
+========================================================= */
 
 .attendance-worker-section {
   min-width: 0;
   padding: 18px 20px;
-
   background: #fff;
   border: 1px solid var(--att-border);
   border-radius: 12px;
-
   box-shadow: 0 5px 13px rgba(24, 89, 79, 0.035);
 }
 
@@ -381,11 +362,9 @@ body {
   align-items: center;
   gap: 9px;
   flex: 1;
-
   min-width: 0;
   height: 43px;
   padding: 0 12px;
-
   background: #f8fbf9;
   border: 1px solid #d7e7e0;
   border-radius: 8px;
@@ -400,12 +379,10 @@ body {
   width: 100%;
   min-width: 0;
   height: 100%;
-
   color: #245e53;
   background: transparent;
   border: none;
   outline: none;
-
   font-size: 12px;
 }
 
@@ -419,26 +396,21 @@ body {
   justify-content: center;
   gap: 8px;
   flex-shrink: 0;
-
   min-height: 43px;
   padding: 0 17px;
-
   color: #fff;
   background: linear-gradient(120deg, #36b5a3, #238675);
   border: none;
   border-radius: 8px;
-
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
-
   box-shadow: 0 4px 10px rgba(35, 134, 117, 0.17);
   transition: 0.2s ease;
 }
 
 .attendance-add-worker-form button:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 7px 15px rgba(35, 134, 117, 0.22);
 }
 
 .attendance-add-worker-form button:disabled {
@@ -446,25 +418,21 @@ body {
   cursor: not-allowed;
 }
 
-/* =====================================================
+/* =========================================================
    ATTENDANCE SHEET
-===================================================== */
+========================================================= */
 
 .attendance-sheet-section {
   display: block;
+  position: relative;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-
   overflow: hidden;
-
   background: #fff;
   border: 2px solid #4b9b8c;
   border-radius: 7px;
-
-  box-shadow:
-    0 9px 24px rgba(24, 89, 79, 0.08),
-    0 2px 5px rgba(24, 89, 79, 0.04);
+  box-shadow: 0 9px 24px rgba(24, 89, 79, 0.08);
 }
 
 .attendance-sheet-heading {
@@ -473,10 +441,8 @@ body {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 15px;
-
   min-width: 0;
   padding: 22px 24px;
-
   background: #fff;
 }
 
@@ -502,11 +468,52 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* =====================================================
-   VIEW SWITCHING
-===================================================== */
+.attendance-sheet-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
-/* Desktop monthly table is the default */
+.attendance-export-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 37px;
+  padding: 0 12px;
+  border: 1px solid #cfe3d9;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.attendance-print-button {
+  color: #176b54;
+  background: #f3faf6;
+}
+
+.attendance-download-button {
+  color: #fff;
+  background: #176b54;
+  border-color: #176b54;
+}
+
+.attendance-export-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(24, 89, 79, 0.12);
+}
+
+.attendance-export-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   MONTHLY / WEEKLY VIEW SWITCH
+========================================================= */
 
 .attendance-month-view {
   display: block;
@@ -520,42 +527,43 @@ body {
   min-width: 0;
 }
 
-/* =====================================================
-   DESKTOP MONTHLY TABLE
-===================================================== */
+/* =========================================================
+   TABLE SCROLL CONTAINER
+========================================================= */
 
 .attendance-table-wrapper {
   display: block;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-
   overflow-x: auto;
   overflow-y: auto;
-
-  padding: 0 15px 10px;
-
+  padding: 0 8px 12px;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
-
-  scrollbar-color: #9dc9bd #edf5f1;
   scrollbar-width: thin;
+  scrollbar-color: #75b9a3 #eaf3ee;
 }
 
 .attendance-table-wrapper::-webkit-scrollbar {
   width: 7px;
-  height: 8px;
+  height: 10px;
 }
 
 .attendance-table-wrapper::-webkit-scrollbar-track {
-  background: #edf5f1;
-  border-radius: 10px;
+  background: #eaf3ee;
+  border-radius: 20px;
 }
 
 .attendance-table-wrapper::-webkit-scrollbar-thumb {
-  background: #9dc9bd;
-  border-radius: 10px;
+  background: #75b9a3;
+  border: 2px solid #eaf3ee;
+  border-radius: 20px;
 }
+
+/* =========================================================
+   GENERAL TABLE
+========================================================= */
 
 .attendance-table {
   border-collapse: separate;
@@ -563,20 +571,12 @@ body {
   color: #39786c;
 }
 
-.attendance-month-table {
-  width: max(100%, 1100px);
-  min-width: 1100px;
-  table-layout: fixed;
-}
-
 .attendance-table th,
 .attendance-table td {
-  height: 38px;
-  padding: 4px 2px;
-
+  height: 42px;
+  padding: 4px 3px;
   border-right: 1px solid #b7d5ce;
   border-bottom: 1px solid #b7d5ce;
-
   text-align: center;
   vertical-align: middle;
 }
@@ -585,136 +585,199 @@ body {
   position: sticky;
   top: 0;
   z-index: 3;
-
-  height: 42px;
-
+  height: 43px;
   color: #34776b;
   background: #e1efea;
-
   font-size: 10px;
   font-weight: 850;
+  white-space: nowrap;
 }
 
-.attendance-table thead tr th:first-child,
-.attendance-table tbody tr td:first-child {
+/* =========================================================
+   MONTHLY TABLE
+========================================================= */
+
+.attendance-month-table {
+  width: max(100%, 1350px);
+  min-width: 1350px;
+  max-width: none;
+  table-layout: fixed;
+}
+
+/* Employee column */
+
+.attendance-month-table th:first-child,
+.attendance-month-table td:first-child {
   position: sticky;
   left: 0;
-  z-index: 4;
-
+  z-index: 5;
   width: 190px;
   min-width: 190px;
   max-width: 190px;
-
   text-align: left;
 }
 
-.attendance-table thead tr th:first-child {
-  z-index: 6;
+.attendance-month-table thead th:first-child {
+  z-index: 8;
   padding-left: 12px;
   background: #e1efea;
 }
 
-.attendance-table tbody tr td:first-child {
+.attendance-month-table tbody td:first-child {
+  padding-left: 12px;
   background: #fff;
-  border-left: 1px solid #b7d5ce;
 }
 
-.attendance-table .attendance-worker-column {
+.attendance-month-table .attendance-worker-column {
   width: 190px;
   min-width: 190px;
-  padding-left: 12px;
+  max-width: 190px;
   text-align: left;
 }
 
-.attendance-table .attendance-total-column {
-  width: 75px;
-  min-width: 75px;
-}
-
-.attendance-table tbody tr {
-  background: #fff;
-}
-
-.attendance-table tbody tr:hover {
-  background: #f4faf7;
-}
-
-.attendance-table tbody tr:hover .attendance-worker-name {
-  background: #f4faf7;
-}
-
-.attendance-worker-name {
+.attendance-month-table .attendance-worker-name {
   padding: 7px 12px !important;
-
   color: #326e64;
   font-size: 11px;
   font-weight: 750;
-  text-align: left !important;
-
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-.attendance-total-cell {
-  color: #087346;
-  background: #f0f8f3;
+/* Individual date columns */
 
-  font-size: 12px;
+.attendance-month-table th:not(:first-child):not(:nth-last-child(1)):not(:nth-last-child(2)),
+.attendance-month-table td:not(:first-child):not(:nth-last-child(1)):not(:nth-last-child(2)) {
+  width: 38px;
+  min-width: 38px;
+  max-width: 38px;
+}
+
+/* Sign column */
+
+.attendance-month-table th:nth-last-child(2),
+.attendance-month-table td:nth-last-child(2) {
+  width: 125px;
+  min-width: 125px;
+  max-width: 125px;
+  padding: 5px !important;
+  text-align: center;
+}
+
+/* Present total column */
+
+.attendance-month-table th:last-child,
+.attendance-month-table td:last-child {
+  width: 75px;
+  min-width: 75px;
+  max-width: 75px;
+  padding: 5px !important;
+  text-align: center;
+}
+
+/* =========================================================
+   AUTHORIZE / SIGN BUTTONS
+========================================================= */
+
+.attendance-month-table td:nth-last-child(2) button,
+.attendance-week-table td:nth-last-child(2) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+
+  padding: 6px 5px;
+  box-sizing: border-box;
+
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+
+  text-align: center;
+  border-radius: 8px;
+}
+
+.attendance-month-table td:nth-last-child(2) button svg,
+.attendance-week-table td:nth-last-child(2) button svg {
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  flex-shrink: 0;
+}
+
+/* Keep the actual signature button styles */
+
+.attendance-signature-action,
+.attendance-signature-done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 9px;
+  color: #fff;
+  background: linear-gradient(120deg, #36a895, #238675);
+  border: 0;
+  border-radius: 8px;
+  font-size: 10px;
   font-weight: 850;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: 0.2s ease;
 }
 
-/* =====================================================
-   TODAY COLUMN
-===================================================== */
-
-.attendance-today-column {
-  background: #e8f7ed !important;
-  border-left: 2px solid #45a96a !important;
-  border-right: 2px solid #45a96a !important;
+.attendance-signature-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(35, 134, 117, 0.18);
 }
 
-.attendance-table thead .attendance-today-column {
-  color: #087346 !important;
-  background: #d7f2df !important;
+.attendance-signature-action:disabled,
+.attendance-signature-done:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
-.attendance-today-label {
-  display: block;
-  margin-top: 2px;
-
+.attendance-signature-done {
   color: #087346;
-  font-size: 8px;
-  font-weight: 900;
-  text-transform: uppercase;
+  background: #e2f6e8;
+  border: 1px solid #c5e9cf;
 }
 
-/* =====================================================
+/* =========================================================
    PRESENT / ABSENT BUTTONS
-===================================================== */
+========================================================= */
 
 .attendance-cell-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  width: 31px;
-  height: 31px;
+  width: 30px;
+  height: 30px;
+  max-width: 100%;
   padding: 0;
-
   color: #9aaca4;
   background: #fff;
-
   border: 1px solid transparent;
-  border-radius: 8px;
-
+  border-radius: 7px;
   font-size: 10px;
   font-weight: 900;
   cursor: pointer;
-
-  transition:
-    transform 0.18s ease,
-    background 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+  transition: 0.18s ease;
 }
 
 .attendance-cell-button:hover:not(:disabled) {
@@ -738,10 +801,8 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-
-  width: 24px;
-  height: 24px;
-
+  width: 23px;
+  height: 23px;
   border-radius: 50%;
   transition: transform 0.18s ease;
 }
@@ -775,9 +836,7 @@ body {
   animation: attendancePulse 0.7s ease-in-out infinite alternate;
 }
 
-/* =====================================================
-   LOCKED DATES
-===================================================== */
+/* Locked dates */
 
 .attendance-cell-button.is-locked {
   cursor: not-allowed !important;
@@ -807,19 +866,59 @@ body {
   opacity: 1;
 }
 
-/* =====================================================
+/* Totals */
+
+.attendance-total-cell {
+  color: #087346;
+  background: #f0f8f3;
+  font-size: 11px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+/* Today */
+
+.attendance-today-column {
+  background: #e8f7ed !important;
+  border-left: 1px solid #45a96a !important;
+  border-right: 1px solid #45a96a !important;
+}
+
+.attendance-table thead .attendance-today-column {
+  color: #087346 !important;
+  background: #d7f2df !important;
+}
+
+.attendance-today-label {
+  display: block;
+  margin-top: 2px;
+  color: #087346;
+  font-size: 7px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+/* Hover */
+
+.attendance-month-table tbody tr:hover td {
+  background-color: #f4faf7;
+}
+
+.attendance-month-table tbody tr:hover td:first-child {
+  background-color: #f4faf7;
+}
+
+/* =========================================================
    WEEKLY VIEW NAVIGATION
-===================================================== */
+========================================================= */
 
 .attendance-week-navigation {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-
   width: 100%;
   padding: 14px 16px;
-
   background: #f5faf7;
   border-top: 1px solid #e1ece6;
   border-bottom: 1px solid #e1ece6;
@@ -830,15 +929,12 @@ body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-
   min-height: 38px;
   padding: 0 12px;
-
   color: #176b54;
   background: #fff;
   border: 1px solid #cfe3d9;
   border-radius: 8px;
-
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
@@ -886,13 +982,24 @@ body {
   white-space: nowrap;
 }
 
-/* =====================================================
+/* =========================================================
    WEEKLY TABLE
-===================================================== */
+========================================================= */
+
+.attendance-week-view {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.attendance-week-view .attendance-table-wrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+}
 
 .attendance-week-table {
-  width: 100%;
-  min-width: 0;
+  width: max(100%, 850px);
+  min-width: 850px;
+  max-width: none;
   table-layout: fixed;
 }
 
@@ -903,42 +1010,56 @@ body {
 }
 
 .attendance-week-table thead th {
-  position: static;
+  position: sticky;
+  top: 0;
   height: 60px;
   background: #e1efea;
 }
 
 .attendance-week-table thead tr th:first-child,
 .attendance-week-table tbody tr td:first-child {
-  position: static;
-  width: 26%;
-  min-width: 0;
-  max-width: none;
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  width: 190px;
+  min-width: 190px;
+  max-width: 190px;
 }
 
 .attendance-week-table thead tr th:first-child {
+  z-index: 8;
   padding-left: 10px;
+  background: #e1efea;
+}
+
+.attendance-week-table tbody tr td:first-child {
+  background: #fff;
 }
 
 .attendance-week-table .attendance-worker-column {
-  width: 26%;
-  min-width: 0;
+  width: 190px;
+  min-width: 190px;
+  max-width: 190px;
   padding-left: 10px;
 }
 
-.attendance-week-table .attendance-total-column {
-  width: 65px;
-  min-width: 65px;
+.attendance-week-table th:nth-last-child(2),
+.attendance-week-table td:nth-last-child(2) {
+  width: 125px;
+  min-width: 125px;
+  max-width: 125px;
 }
 
-.attendance-week-table th:not(:first-child):not(:last-child) {
-  width: auto;
+.attendance-week-table th:last-child,
+.attendance-week-table td:last-child {
+  width: 75px;
+  min-width: 75px;
+  max-width: 75px;
 }
 
 .attendance-weekday {
   display: block;
   margin-bottom: 4px;
-
   color: #62867b;
   font-size: 10px;
   font-weight: 800;
@@ -975,6 +1096,8 @@ body {
   height: 23px;
 }
 
+/* Weekly navigation dots */
+
 .attendance-week-dots {
   display: flex;
   align-items: center;
@@ -987,7 +1110,6 @@ body {
   width: 7px;
   height: 7px;
   padding: 0;
-
   background: #c9ded4;
   border: none;
   border-radius: 50%;
@@ -1001,9 +1123,9 @@ body {
   border-radius: 10px;
 }
 
-/* =====================================================
+/* =========================================================
    LEGEND
-===================================================== */
+========================================================= */
 
 .attendance-sheet-legend {
   display: flex;
@@ -1011,9 +1133,7 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 18px;
-
   min-width: 0;
-
   color: #39786c;
   font-size: 11px;
   font-weight: 750;
@@ -1030,10 +1150,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   width: 22px;
   height: 22px;
-
   border-radius: 50%;
   font-size: 14px;
   font-weight: 950;
@@ -1054,26 +1172,24 @@ body {
   background: #f1f5f9;
 }
 
-/* =====================================================
+/* =========================================================
    INSTRUCTION
-===================================================== */
+========================================================= */
 
 .attendance-instruction {
   margin: 0;
   padding: 12px 18px;
-
   color: #82988e;
   background: #f7faf8;
   border-top: 1px solid #e1ece6;
-
   font-size: 10px;
   line-height: 1.6;
   text-align: center;
 }
 
-/* =====================================================
+/* =========================================================
    LOADING AND EMPTY STATES
-===================================================== */
+========================================================= */
 
 .attendance-empty-state {
   display: flex;
@@ -1081,11 +1197,9 @@ body {
   align-items: center;
   justify-content: center;
   gap: 12px;
-
   width: 100%;
   min-height: 190px;
   padding: 25px;
-
   color: #82988e;
   text-align: center;
 }
@@ -1111,9 +1225,395 @@ body {
   animation: attendanceRotate 1s linear infinite;
 }
 
-/* =====================================================
+/* =========================================================
+   SIGNATURE SECTION
+========================================================= */
+
+.attendance-signature-section {
+  width: 100%;
+  min-width: 0;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #dceae5;
+  border-radius: 14px;
+  box-shadow: 0 5px 15px rgba(24, 89, 79, 0.045);
+}
+
+.attendance-signature-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.attendance-signature-heading > div:first-child {
+  min-width: 0;
+}
+
+.attendance-signature-heading > div:first-child > span,
+.attendance-signature-modal-heading > div:first-child > span {
+  color: #a68b42;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+
+.attendance-signature-heading h2 {
+  margin: 5px 0;
+  color: #18594f;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.attendance-signature-heading p {
+  margin: 0;
+  color: #78968f;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.attendance-signature-month {
+  padding: 9px 13px;
+  color: #246f64;
+  background: #edf7f2;
+  border: 1px solid #d5e9df;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.attendance-signature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.attendance-signature-worker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px 15px;
+  background: #fbfdfc;
+  border: 1px solid #e1ece6;
+  border-radius: 10px;
+}
+
+.attendance-signature-person {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.attendance-signature-person strong {
+  color: #245e53;
+  font-size: 13px;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.attendance-signature-person span,
+.attendance-signature-person small {
+  color: #82988e;
+  font-size: 10px;
+}
+
+.attendance-signature-status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.attendance-signature-badge {
+  padding: 6px 9px;
+  color: #8a7136;
+  background: #f8f2e4;
+  border: 1px solid #eee2c3;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 850;
+}
+
+.attendance-signature-badge.is-authorized {
+  color: #226e59;
+  background: #eaf6ef;
+  border-color: #cfe8d8;
+}
+
+.attendance-signature-badge.is-signed {
+  color: #087346;
+  background: #e2f6e8;
+  border-color: #c5e9cf;
+}
+
+.attendance-signature-note,
+.attendance-signature-empty {
+  margin: 14px 0 0;
+  color: #82988e;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   SIGNATURE BOARD / MODAL
+========================================================= */
+
+.attendance-signature-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 30, 22, 0.72);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.attendance-signature-modal {
+  position: relative;
+  width: min(100%, 650px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #dceae5;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+  animation: signatureBoardOpen 0.25s ease;
+}
+
+.attendance-signature-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e8eee9;
+}
+
+.attendance-signature-modal-heading h2 {
+  margin: 8px 0 5px;
+  color: #174f3b;
+  font-size: 23px;
+}
+
+.attendance-signature-modal-heading p {
+  margin: 0;
+  color: #82958c;
+  font-size: 13px;
+}
+
+.attendance-signature-modal-heading > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  background: #f0f5f1;
+  color: #315f50;
+  cursor: pointer;
+}
+
+.attendance-signature-prompt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 15px;
+  border-radius: 12px;
+  background: #eff8f2;
+  color: #315f50;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.attendance-signature-prompt svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.attendance-signature-prompt p {
+  margin: 0;
+}
+
+.attendance-signature-canvas-wrap {
+  position: relative;
+  width: 100%;
+  margin-top: 15px;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    0deg,
+    #fff 0 35px,
+    #eaf1ed 36px 37px
+  );
+  border: 1px solid #b9d3c8;
+  border-radius: 10px;
+}
+
+.attendance-signature-canvas {
+  display: block;
+  width: 100%;
+  height: 190px;
+  touch-action: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+.attendance-signature-canvas-wrap > span {
+  display: block;
+  padding: 9px 12px;
+  color: #789084;
+  background: #f8fbf9;
+  border-top: 1px solid #e1ece6;
+  font-size: 11px;
+  font-weight: 750;
+  text-align: center;
+}
+
+.attendance-signature-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.attendance-signature-modal-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 10px 17px;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.attendance-signature-clear {
+  margin-right: auto;
+  color: #bc6541;
+  background: #fff3ed;
+}
+
+.attendance-signature-cancel {
+  color: #52685c;
+  background: #edf2ef;
+}
+
+.attendance-signature-save {
+  color: #fff;
+  background: linear-gradient(135deg, #36ae91, #18836d);
+}
+
+.attendance-signature-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.attendance-signature-modal-actions button:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+/* Employee signing links */
+
+.attendance-employee-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.attendance-employee-link-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px solid #dce8df;
+  border-radius: 9px;
+  background: #f1f7f2;
+  color: #174f3b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.attendance-employee-link-actions button:hover {
+  background: #e3efe5;
+}
+
+.attendance-employee-link-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Signature review */
+
+.attendance-signature-review-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.attendance-signature-review-grid > div {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  padding: 14px 12px !important;
+}
+
+.attendance-signature-review-grid > div span {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  font-size: 12px !important;
+}
+
+.attendance-signature-review-grid > div strong {
+  display: block !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  font-size: 24px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+.employee-signature-totals > div,
+.worker-summary-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* =========================================================
    ANIMATIONS
-===================================================== */
+========================================================= */
 
 @keyframes attendanceRotate {
   to {
@@ -1131,9 +1631,21 @@ body {
   }
 }
 
-/* =====================================================
+@keyframes signatureBoardOpen {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================================
    LARGE DESKTOP
-===================================================== */
+========================================================= */
 
 @media (min-width: 1500px) {
   .attendance-page {
@@ -1151,16 +1663,16 @@ body {
   }
 }
 
-/* =====================================================
+/* =========================================================
    LAPTOP
-===================================================== */
+========================================================= */
 
-@media (max-width: 1200px) and (min-width: 1025px) {
+@media (min-width: 1025px) and (max-width: 1200px) {
   .attendance-page {
     width: calc(100% - 255px);
     max-width: calc(100% - 255px);
     margin-left: 255px;
-    padding: 22px 18px 30px;
+    padding: 22px 12px 30px;
     gap: 18px;
   }
 
@@ -1171,31 +1683,32 @@ body {
   .attendance-summary-card {
     padding: 14px;
   }
+
+  .attendance-month-table {
+    min-width: 1250px;
+  }
 }
 
-/* =====================================================
+/* =========================================================
    TABLET
-   Tablet uses weekly attendance.
-===================================================== */
+========================================================= */
 
 @media (max-width: 1024px) {
   .attendance-page {
     width: 100%;
     max-width: 100%;
     min-height: calc(100vh - 76px);
-
     margin-left: 0;
     padding: 22px 18px 30px;
-
     gap: 18px;
   }
 
   .attendance-month-view {
-    display: none;
+    display: none !important;
   }
 
   .attendance-week-view {
-    display: block;
+    display: block !important;
   }
 
   .attendance-summary {
@@ -1214,15 +1727,14 @@ body {
     justify-content: flex-start;
   }
 
-  .attendance-week-table thead tr th:first-child,
-  .attendance-week-table tbody tr td:first-child {
-    width: 25%;
+  .attendance-week-table {
+    min-width: 850px;
   }
 }
 
-/* =====================================================
+/* =========================================================
    SMALL TABLET
-===================================================== */
+========================================================= */
 
 @media (max-width: 850px) {
   .attendance-page {
@@ -1231,7 +1743,7 @@ body {
   }
 
   .attendance-toolbar {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     padding: 15px;
   }
@@ -1265,16 +1777,11 @@ body {
   .attendance-sheet-legend {
     gap: 12px;
   }
-
-  .attendance-week-table thead tr th:first-child,
-  .attendance-week-table tbody tr td:first-child {
-    width: 24%;
-  }
 }
 
-/* =====================================================
+/* =========================================================
    MOBILE
-===================================================== */
+========================================================= */
 
 @media (max-width: 600px) {
   .attendance-page {
@@ -1371,6 +1878,106 @@ body {
     font-size: 10px;
   }
 
+  /* Mobile weekly table scroll */
+
+  .attendance-week-view {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .attendance-week-view .attendance-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: auto;
+    padding: 0 0 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .attendance-week-table {
+    width: 850px !important;
+    min-width: 850px !important;
+    table-layout: fixed;
+  }
+
+  .attendance-week-table th,
+  .attendance-week-table td {
+    height: 50px;
+    padding: 4px 3px;
+  }
+
+  .attendance-week-table thead th {
+    height: 55px;
+  }
+
+  .attendance-week-table thead tr th:first-child,
+  .attendance-week-table tbody tr td:first-child {
+    width: 190px;
+    min-width: 190px;
+    max-width: 190px;
+  }
+
+  .attendance-week-table .attendance-worker-column {
+    width: 190px;
+    min-width: 190px;
+    max-width: 190px;
+    padding-left: 8px;
+  }
+
+  .attendance-week-table th:nth-last-child(2),
+  .attendance-week-table td:nth-last-child(2) {
+    width: 125px;
+    min-width: 125px;
+    max-width: 125px;
+  }
+
+  .attendance-week-table th:last-child,
+  .attendance-week-table td:last-child {
+    width: 75px;
+    min-width: 75px;
+    max-width: 75px;
+  }
+
+  .attendance-week-table .attendance-worker-name {
+    padding: 6px 8px !important;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .attendance-week-table .attendance-cell-button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .attendance-week-table .attendance-status-sticker {
+    width: 21px;
+    height: 21px;
+  }
+
+  .attendance-weekday {
+    font-size: 9px;
+  }
+
+  .attendance-week-table thead th strong {
+    font-size: 12px;
+  }
+
+  /* Authorize button stays inside its own column */
+
+  .attendance-week-table td:nth-last-child(2) button {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 38px;
+    padding: 5px 4px;
+    gap: 4px;
+    font-size: 10px;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .attendance-week-navigation {
     gap: 5px;
     padding: 11px 7px;
@@ -1391,76 +1998,111 @@ body {
     font-size: 9px;
   }
 
-  .attendance-week-table th,
-  .attendance-week-table td {
-    height: 48px;
-    padding: 3px 1px;
-  }
-
-  .attendance-week-table thead th {
-    height: 55px;
-  }
-
-  .attendance-week-table thead tr th:first-child,
-  .attendance-week-table tbody tr td:first-child {
-    width: 25%;
-  }
-
-  .attendance-week-table .attendance-worker-column {
-    width: 25%;
-    padding-left: 6px;
-    font-size: 9px;
-  }
-
-  .attendance-week-table .attendance-worker-name {
-    padding: 6px !important;
-    font-size: 9px;
-    line-height: 1.3;
-  }
-
-  .attendance-week-table .attendance-total-column {
-    width: 48px;
-    min-width: 48px;
-    font-size: 9px;
-  }
-
-  .attendance-week-table .attendance-cell-button {
-    width: 27px;
-    height: 27px;
-    border-radius: 6px;
-  }
-
-  .attendance-week-table .attendance-status-sticker {
-    width: 21px;
-    height: 21px;
-  }
-
-  .attendance-week-table .attendance-status-sticker svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .attendance-weekday {
-    font-size: 8px;
-  }
-
-  .attendance-week-table thead th strong {
-    font-size: 12px;
-  }
-
-  .attendance-today-label {
-    font-size: 7px;
-  }
-
   .attendance-instruction {
     padding: 11px;
     font-size: 10px;
   }
+
+  .attendance-signature-section {
+    padding: 16px 13px;
+  }
+
+  .attendance-signature-worker {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .attendance-signature-status {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .attendance-signature-overlay {
+    padding: 10px;
+    align-items: center;
+  }
+
+  .attendance-signature-modal {
+    width: 100%;
+    max-height: 92vh;
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .attendance-signature-modal-heading h2 {
+    font-size: 19px;
+  }
+
+  .attendance-signature-canvas {
+    height: 165px;
+  }
+
+  .attendance-signature-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .attendance-signature-modal-actions .attendance-signature-save {
+    grid-column: 1 / -1;
+  }
+
+  .attendance-signature-modal-actions button {
+    width: 100%;
+  }
+
+  .attendance-employee-link-actions {
+    width: 100%;
+  }
+
+  .attendance-employee-link-actions button {
+    flex: 1;
+  }
 }
 
-/* =====================================================
+/* =========================================================
    SMALL MOBILE
-===================================================== */
+========================================================= */
+
+@media (max-width: 480px) {
+  .attendance-signature-review-grid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .attendance-signature-review-grid > div {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    padding: 12px 14px !important;
+  }
+
+  .attendance-signature-review-grid > div span {
+    font-size: 12px !important;
+  }
+
+  .attendance-signature-review-grid > div strong {
+    font-size: 21px !important;
+  }
+
+  .employee-signature-totals > div,
+  .worker-summary-item {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 10px 7px !important;
+  }
+
+  .employee-signature-totals > div span,
+  .worker-summary-item span {
+    font-size: 9px !important;
+  }
+
+  .employee-signature-totals > div strong,
+  .worker-summary-item strong {
+    font-size: 19px !important;
+  }
+}
 
 @media (max-width: 420px) {
   .attendance-page {
@@ -1492,23 +2134,12 @@ body {
     font-size: 20px;
   }
 
-  .attendance-week-table thead tr th:first-child,
-  .attendance-week-table tbody tr td:first-child {
-    width: 24%;
+  .attendance-week-navigation {
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  .attendance-week-table .attendance-worker-column {
-    width: 24%;
-  }
-
-  .attendance-week-table .attendance-total-column {
-    width: 43px;
-    min-width: 43px;
-  }
-
-  .attendance-week-table .attendance-cell-button {
-    width: 25px;
-    height: 25px;
+  .attendance-week-navigation button {
+    padding: 0 5px;
   }
 
   .attendance-week-navigation button span {
@@ -1519,10 +2150,6 @@ body {
     justify-content: flex-start;
   }
 }
-
-/* =====================================================
-   VERY SMALL MOBILE
-===================================================== */
 
 @media (max-width: 360px) {
   .attendance-page {
@@ -1549,33 +2176,15 @@ body {
     padding: 11px;
   }
 
-  .attendance-week-table .attendance-worker-name {
-    font-size: 8px;
-  }
-
-  .attendance-week-table .attendance-total-column {
-    width: 38px;
-    min-width: 38px;
-    font-size: 8px;
-  }
-
-  .attendance-week-table .attendance-cell-button {
-    width: 23px;
-    height: 23px;
-  }
-
-  .attendance-week-navigation {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
-  .attendance-week-navigation button {
-    padding: 0 5px;
+  .attendance-week-table {
+    width: 820px !important;
+    min-width: 820px !important;
   }
 }
 
-/* =====================================================
+/* =========================================================
    REDUCED MOTION
-===================================================== */
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .attendance-page *,
@@ -1587,52 +2196,9 @@ body {
   }
 }
 
-/* =====================================================
-   ATTENDANCE PRINT / DOWNLOAD ACTIONS
-===================================================== */
-
-.attendance-sheet-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.attendance-export-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 37px;
-  padding: 0 12px;
-  border: 1px solid #cfe3d9;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.attendance-print-button {
-  color: #176b54;
-  background: #f3faf6;
-}
-
-.attendance-download-button {
-  color: #fff;
-  background: #176b54;
-  border-color: #176b54;
-}
-
-.attendance-export-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(24, 89, 79, 0.12);
-}
-
-.attendance-export-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+/* =========================================================
+   PRINT
+========================================================= */
 
 @media print {
   @page {
@@ -1704,9 +2270,18 @@ body {
     border: 1px solid #aaa !important;
   }
 
-  .attendance-table thead tr th:first-child,
-  .attendance-table tbody tr td:first-child {
+  .attendance-month-table th:first-child,
+  .attendance-month-table td:first-child {
     position: static !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  .attendance-month-table th:nth-last-child(2),
+  .attendance-month-table td:nth-last-child(2),
+  .attendance-month-table th:last-child,
+  .attendance-month-table td:last-child {
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -1731,401 +2306,9 @@ body {
     height: 11px !important;
   }
 
-  .attendance-instruction {
-    display: none !important;
-  }
-}
-
-
-/* MONTHLY EMPLOYEE SIGNATURES */
-.attendance-signature-section{width:100%;min-width:0;padding:22px;background:#fff;border:1px solid #dceae5;border-radius:14px;box-shadow:0 5px 15px rgba(24,89,79,.045)}
-.attendance-signature-heading{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px}
-.attendance-signature-heading>div:first-child{min-width:0}
-.attendance-signature-heading>div:first-child>span,.attendance-signature-modal-heading>div:first-child>span{color:#a68b42;font-size:9px;font-weight:900;letter-spacing:1.4px}
-.attendance-signature-heading h2{margin:5px 0;color:#18594f;font-size:19px;font-weight:900}
-.attendance-signature-heading p{margin:0;color:#78968f;font-size:12px;line-height:1.6}
-.attendance-signature-month{padding:9px 13px;color:#246f64;background:#edf7f2;border:1px solid #d5e9df;border-radius:9px;font-size:12px;font-weight:850}
-.attendance-signature-list{display:flex;flex-direction:column;gap:9px}
-.attendance-signature-worker{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;padding:14px 15px;background:#fbfdfc;border:1px solid #e1ece6;border-radius:10px}
-.attendance-signature-person{display:flex;flex-direction:column;gap:4px;min-width:0}
-.attendance-signature-person strong{color:#245e53;font-size:13px;font-weight:850;overflow-wrap:anywhere}
-.attendance-signature-person span,.attendance-signature-person small{color:#82988e;font-size:10px}
-.attendance-signature-status{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;flex-shrink:0}
-.attendance-signature-badge{padding:6px 9px;color:#8a7136;background:#f8f2e4;border:1px solid #eee2c3;border-radius:20px;font-size:9px;font-weight:850}
-.attendance-signature-badge.is-authorized{color:#226e59;background:#eaf6ef;border-color:#cfe8d8}
-.attendance-signature-badge.is-signed{color:#087346;background:#e2f6e8;border-color:#c5e9cf}
-.attendance-signature-action,.attendance-signature-done{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 12px;color:#fff;background:linear-gradient(120deg,#36a895,#238675);border:0;border-radius:8px;font-size:10px;font-weight:850;cursor:pointer;transition:.2s ease}
-.attendance-signature-action:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 12px rgba(35,134,117,.18)}
-.attendance-signature-action:disabled,.attendance-signature-done:disabled{opacity:.6;cursor:not-allowed}
-.attendance-signature-done{color:#087346;background:#e2f6e8;border:1px solid #c5e9cf}
-.attendance-signature-note,.attendance-signature-empty{margin:14px 0 0;color:#82988e;font-size:10px;line-height:1.6}
-.attendance-signature-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,35,26,.62);backdrop-filter:blur(4px)}
-.attendance-signature-modal{width:min(680px,100%);max-height:min(92vh,760px);overflow-y:auto;padding:23px;background:#fff;border:1px solid #dceae5;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.22)}
-.attendance-signature-modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.attendance-signature-modal-heading h2{margin:5px 0 3px;color:#18594f;font-size:20px;font-weight:900}
-.attendance-signature-modal-heading p{margin:0;color:#78968f;font-size:11px}
-.attendance-signature-modal-heading>button{display:grid;place-items:center;width:36px;height:36px;color:#58766c;background:#f1f7f3;border:1px solid #dceae5;border-radius:9px;cursor:pointer}
-.attendance-signature-prompt{margin:18px 0 12px;color:#65877d;font-size:11px;line-height:1.65}
-.attendance-signature-canvas-wrap{position:relative;width:100%;overflow:hidden;background:repeating-linear-gradient(0deg,#fff 0 35px,#eaf1ed 36px 37px);border:1px solid #b9d3c8;border-radius:10px}
-.attendance-signature-canvas{display:block;width:100%;height:190px;touch-action:none;cursor:crosshair}
-.attendance-signature-canvas-wrap>span{display:block;padding:8px 12px;color:#82988e;background:#f8fbf9;border-top:1px solid #e1ece6;font-size:9px;font-weight:750}
-.attendance-signature-modal-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:16px}
-.attendance-signature-clear,.attendance-signature-cancel,.attendance-signature-save{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 13px;border-radius:8px;font-size:11px;font-weight:850;cursor:pointer}
-.attendance-signature-clear{margin-right:auto;color:#a43b35;background:#fff4f2;border:1px solid #f1d8d4}
-.attendance-signature-cancel{color:#55736a;background:#fff;border:1px solid #dceae5}
-.attendance-signature-save{color:#fff;background:#176b54;border:1px solid #176b54}
-.attendance-signature-clear:disabled,.attendance-signature-cancel:disabled,.attendance-signature-save:disabled{opacity:.55;cursor:not-allowed}
-@media(max-width:700px){.attendance-signature-section{padding:16px 13px}.attendance-signature-worker{align-items:flex-start;flex-direction:column;gap:11px}.attendance-signature-status{width:100%;justify-content:space-between}.attendance-signature-modal{padding:17px}.attendance-signature-canvas{height:165px}}
-@media print{.attendance-signature-section,.attendance-signature-overlay{display:none!important}}
-
-.attendance-employee-link-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.attendance-employee-link-actions button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 9px 12px;
-  border: 1px solid #dce8df;
-  border-radius: 9px;
-  background: #f1f7f2;
-  color: #174f3b;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.attendance-employee-link-actions button:hover {
-  background: #e3efe5;
-}
-
-.attendance-employee-link-actions button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-@media (max-width: 600px) {
-  .attendance-employee-link-actions {
-    width: 100%;
-  }
-
-  .attendance-employee-link-actions button {
-    flex: 1;
-  }
-}
-
-/* =====================================================
-   SIGNATURE BOARD - RESPONSIVE FIX
-===================================================== */
-
-.attendance-signature-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(10, 30, 22, 0.72);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
-}
-
-.attendance-signature-modal {
-  position: relative;
-  width: min(100%, 650px);
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 25px;
-  border-radius: 20px;
-  background: #ffffff;
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
-  animation: signatureBoardOpen 0.25s ease;
-}
-
-@keyframes signatureBoardOpen {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.attendance-signature-modal-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 15px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #e8eee9;
-}
-
-.attendance-signature-modal-heading > div > span {
-  color: #299879;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
-
-.attendance-signature-modal-heading h2 {
-  margin: 8px 0 5px;
-  color: #174f3b;
-  font-size: 23px;
-}
-
-.attendance-signature-modal-heading p {
-  margin: 0;
-  color: #82958c;
-  font-size: 13px;
-}
-
-.attendance-signature-modal-heading > button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border: none;
-  border-radius: 10px;
-  background: #f0f5f1;
-  color: #315f50;
-  cursor: pointer;
-}
-
-.attendance-signature-prompt {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 20px 0;
-  padding: 15px;
-  border-radius: 12px;
-  background: #eff8f2;
-  color: #315f50;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.attendance-signature-prompt svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.attendance-signature-prompt p {
-  margin: 0;
-}
-
-.attendance-signature-canvas-wrap {
-  width: 100%;
-  margin-top: 15px;
-}
-
-.attendance-signature-canvas-wrap > span {
-  display: block;
-  margin-top: 9px;
-  color: #789084;
-  font-size: 12px;
-  text-align: center;
-}
-
-.attendance-signature-canvas {
-  touch-action: none !important;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.attendance-signature-modal-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 25px;
-}
-
-.attendance-signature-modal-actions button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 43px;
-  padding: 10px 17px;
-  border: none;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.attendance-signature-clear {
-  background: #fff3ed;
-  color: #bc6541;
-}
-
-.attendance-signature-cancel {
-  background: #edf2ef;
-  color: #52685c;
-}
-
-.attendance-signature-save {
-  background: linear-gradient(135deg, #36ae91, #18836d);
-  color: white;
-}
-
-.attendance-signature-modal-actions button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.attendance-signature-modal-actions button:not(:disabled):hover {
-  transform: translateY(-2px);
-}
-
-.attendance-signature-worker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-}
-
-.attendance-signature-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-@media (max-width: 600px) {
+  .attendance-instruction,
+  .attendance-signature-section,
   .attendance-signature-overlay {
-    padding: 10px;
-    align-items: center;
-  }
-
-  .attendance-signature-modal {
-    width: 100%;
-    max-height: 92vh;
-    padding: 18px;
-    border-radius: 16px;
-  }
-
-  .attendance-signature-modal-heading h2 {
-    font-size: 19px;
-  }
-
-  .attendance-signature-modal-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .attendance-signature-modal-actions .attendance-signature-save {
-    grid-column: 1 / -1;
-  }
-
-  .attendance-signature-modal-actions button {
-    width: 100%;
-  }
-
-  .attendance-signature-worker {
-    align-items: flex-start;
-  }
-
-  .attendance-signature-status {
-    width: 100%;
-    justify-content: flex-start;
-  }
-}
-/* =====================================================
-   FINAL FIX — LABEL AND NUMBER ON THE SAME LINE
-===================================================== */
-
-/* =====================================================
-   SIGNATURE REVIEW — LABEL AND NUMBER ON ONE LINE
-===================================================== */
-
-.attendance-signature-review-grid {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 12px !important;
-  width: 100% !important;
-}
-
-.attendance-signature-review-grid > div {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  min-width: 0 !important;
-  padding: 14px 12px !important;
-}
-
-.attendance-signature-review-grid > div span {
-  display: block !important;
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  white-space: nowrap !important;
-  font-size: 12px !important;
-}
-
-.attendance-signature-review-grid > div strong {
-  display: block !important;
-  flex: 0 0 auto !important;
-  margin: 0 !important;
-  font-size: 24px !important;
-  line-height: 1 !important;
-  white-space: nowrap !important;
-}
-
-@media (max-width: 480px) {
-  .attendance-signature-review-grid {
-    grid-template-columns: 1fr !important;
-    gap: 8px !important;
-  }
-
-  .attendance-signature-review-grid > div {
-    flex-direction: row !important;
-    justify-content: space-between !important;
-    padding: 12px 14px !important;
-  }
-
-  .attendance-signature-review-grid > div span {
-    font-size: 12px !important;
-  }
-
-  .attendance-signature-review-grid > div strong {
-    font-size: 21px !important;
-  }
-}
-@media (max-width: 480px) {
-  .employee-signature-totals > div,
-  .worker-summary-item {
-    flex-direction: row !important;
-    justify-content: space-between !important;
-    gap: 6px !important;
-    padding: 10px 7px !important;
-  }
-
-  .employee-signature-totals > div span,
-  .worker-summary-item span {
-    font-size: 9px !important;
-  }
-
-  .employee-signature-totals > div strong,
-  .worker-summary-item strong {
-    font-size: 19px !important;
+    display: none !important;
   }
 }
