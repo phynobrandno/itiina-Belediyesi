@@ -21,6 +21,21 @@ import "./AdminReports.css";
 const PAGE_SIZE = 1000;
 const WORKER_BATCH_SIZE = 200;
 
+/* =========================================================
+   PROTECT NAMES, EMAILS AND OTHER PERSONAL DATA FROM TRANSLATION
+========================================================= */
+
+function ProtectedText({ children, className = "" }) {
+  return (
+    <span
+      translate="no"
+      className={`notranslate ${className}`.trim()}
+    >
+      {children}
+    </span>
+  );
+}
+
 function getCurrentMonth() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -65,6 +80,20 @@ function normaliseStatus(status) {
 
 function escapeCSV(value) {
   return `"${String(value ?? "").replace(/"/g, '""')}"`;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+
+    return entities[character];
+  });
 }
 
 function downloadCSV(filename, rows) {
@@ -142,28 +171,54 @@ function printContent(title, content) {
     <!DOCTYPE html>
     <html>
       <head>
-        <title>${title}</title>
+        <meta charset="UTF-8" />
+        <title>${escapeHTML(title)}</title>
         <style>
           body {
             font-family: Arial, sans-serif;
             padding: 30px;
             color: #183629;
           }
-          h1, h2, h3 { color: #14583e; }
+
+          h1, h2, h3 {
+            color: #14583e;
+          }
+
           table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 15px;
           }
+
           th, td {
             border: 1px solid #dce5df;
             padding: 10px;
             text-align: left;
           }
-          th { background: #edf4ef; }
-          .present { color: #16834a; font-weight: bold; }
-          .absent { color: #c0392b; font-weight: bold; }
-          @media print { body { padding: 0; } }
+
+          th {
+            background: #edf4ef;
+          }
+
+          .present {
+            color: #16834a;
+            font-weight: bold;
+          }
+
+          .absent {
+            color: #c0392b;
+            font-weight: bold;
+          }
+
+          .notranslate {
+            translate: no;
+          }
+
+          @media print {
+            body {
+              padding: 0;
+            }
+          }
         </style>
       </head>
       <body>${content}</body>
@@ -182,8 +237,8 @@ function buildGroupPrintHTML(group) {
       (worker, index) => `
         <tr>
           <td>${index + 1}</td>
-          <td>${worker.worker_code || "—"}</td>
-          <td>${worker.full_name || "Unnamed employee"}</td>
+          <td><span translate="no" class="notranslate">${escapeHTML(worker.worker_code || "—")}</span></td>
+          <td><span translate="no" class="notranslate">${escapeHTML(worker.full_name || "Unnamed employee")}</span></td>
           <td>${worker.summary.present}</td>
           <td>${worker.summary.absent}</td>
           <td>${worker.summary.recorded}</td>
@@ -194,8 +249,8 @@ function buildGroupPrintHTML(group) {
 
   return `
     <h1>Grasscut Pro - Attendance Report</h1>
-    <h2>${group.name}</h2>
-    <p>Location: ${group.locationName}</p>
+    <h2><span translate="no" class="notranslate">${escapeHTML(group.name)}</span></h2>
+    <p>Location: <span translate="no" class="notranslate">${escapeHTML(group.locationName)}</span></p>
     <p>Month: ${formatMonth(group.month)}</p>
     <p>Total employees: ${group.workers.length}</p>
     <table>
@@ -533,7 +588,7 @@ function AdminReports() {
           <tr>
             <td>${formatDate(record.work_date)}</td>
             <td class="${normaliseStatus(record.status)}">
-              ${normaliseStatus(record.status).toUpperCase()}
+              ${escapeHTML(normaliseStatus(record.status).toUpperCase())}
             </td>
           </tr>
         `
@@ -544,10 +599,10 @@ function AdminReports() {
       `${worker.full_name} Attendance`,
       `
         <h1>Employee Attendance Record</h1>
-        <h2>${worker.full_name}</h2>
-        <p>Employee code: ${worker.worker_code || "—"}</p>
-        <p>Group: ${worker.groupName}</p>
-        <p>Location: ${worker.locationName}</p>
+        <h2><span translate="no" class="notranslate">${escapeHTML(worker.full_name)}</span></h2>
+        <p>Employee code: <span translate="no" class="notranslate">${escapeHTML(worker.worker_code || "—")}</span></p>
+        <p>Group: <span translate="no" class="notranslate">${escapeHTML(worker.groupName)}</span></p>
+        <p>Location: <span translate="no" class="notranslate">${escapeHTML(worker.locationName)}</span></p>
         <p>Month: ${formatMonth(month)}</p>
         <p>Days worked: ${worker.summary.present}</p>
         <p>Days absent: ${worker.summary.absent}</p>
@@ -566,7 +621,9 @@ function AdminReports() {
           <span className="admin-reports-eyebrow">
             GRASSCUT PRO / ADMINISTRATION
           </span>
+
           <h1>Attendance Reports</h1>
+
           <p>
             Select a location to view its groups and employee attendance.
           </p>
@@ -586,9 +643,12 @@ function AdminReports() {
       <section className="report-location-selector">
         <div className="report-location-title">
           <MapPin size={20} />
+
           <div>
             <h2>Select a location</h2>
-            <p>Choose a location to open its groups and attendance report.</p>
+            <p>
+              Choose a location to open its groups and attendance report.
+            </p>
           </div>
         </div>
 
@@ -602,8 +662,14 @@ function AdminReports() {
           aria-label="Select group location"
         >
           <option value="">Choose a location...</option>
+
           {availableLocations.map((location) => (
-            <option key={location.id} value={location.id}>
+            <option
+              key={location.id}
+              value={location.id}
+              translate="no"
+              className="notranslate"
+            >
               {location.name}
             </option>
           ))}
@@ -614,6 +680,7 @@ function AdminReports() {
         <div className="report-error">
           <XCircle size={18} />
           <span>{error}</span>
+
           <button type="button" onClick={loadReport}>
             Try again
           </button>
@@ -650,11 +717,15 @@ function AdminReports() {
         <>
           <section className="report-selected-location">
             <div>
-              <span className="report-section-eyebrow">SELECTED LOCATION</span>
+              <span className="report-section-eyebrow">
+                SELECTED LOCATION
+              </span>
+
               <h2>
                 <MapPin size={22} />
-                {selectedLocationName}
+                <ProtectedText>{selectedLocationName}</ProtectedText>
               </h2>
+
               <p>{formatMonth(month)} attendance report</p>
             </div>
 
@@ -663,6 +734,7 @@ function AdminReports() {
                 <CalendarDays size={16} />
                 Report month
               </label>
+
               <input
                 id="report-month"
                 type="month"
@@ -676,6 +748,7 @@ function AdminReports() {
             <form className="report-search-form" onSubmit={handleSearch}>
               <div className="report-search-input-wrap">
                 <Search size={19} />
+
                 <input
                   type="search"
                   value={searchInput}
@@ -683,6 +756,7 @@ function AdminReports() {
                   placeholder="Search group or employee name..."
                   aria-label="Search groups or employees"
                 />
+
                 {searchInput && (
                   <button
                     type="button"
@@ -711,6 +785,7 @@ function AdminReports() {
               <div className="report-summary-icon">
                 <Users size={21} />
               </div>
+
               <div>
                 <span>Employees</span>
                 <strong>{locationEmployeeCount}</strong>
@@ -721,6 +796,7 @@ function AdminReports() {
               <div className="report-summary-icon">
                 <MapPin size={21} />
               </div>
+
               <div>
                 <span>Groups</span>
                 <strong>{locationGroupCount}</strong>
@@ -731,6 +807,7 @@ function AdminReports() {
               <div className="report-summary-icon">
                 <CheckCircle2 size={21} />
               </div>
+
               <div>
                 <span>Days Worked</span>
                 <strong>{totalDaysWorked}</strong>
@@ -740,7 +817,10 @@ function AdminReports() {
 
           <div className="report-main-actions">
             <div>
-              <h2>Groups at {selectedLocationName}</h2>
+              <h2>
+                Groups at <ProtectedText>{selectedLocationName}</ProtectedText>
+              </h2>
+
               <p>
                 {visibleGroups.length} matching group
                 {visibleGroups.length === 1 ? "" : "s"}
@@ -756,6 +836,7 @@ function AdminReports() {
                 <Printer size={16} />
                 Print All
               </button>
+
               <button
                 type="button"
                 onClick={downloadAllGroups}
@@ -775,6 +856,7 @@ function AdminReports() {
                 Try another name or clear the search to see all groups at this
                 location.
               </p>
+
               {searchTerm && (
                 <button type="button" onClick={clearSearch}>
                   Clear search
@@ -790,12 +872,17 @@ function AdminReports() {
                       <div className="report-group-icon">
                         <Users size={20} />
                       </div>
+
                       <div>
                         <span>GROUP</span>
-                        <h3>{group.name}</h3>
+
+                        <h3>
+                          <ProtectedText>{group.name}</ProtectedText>
+                        </h3>
+
                         <p>
                           <MapPin size={14} />
-                          {group.locationName}
+                          <ProtectedText>{group.locationName}</ProtectedText>
                         </p>
                       </div>
                     </div>
@@ -813,6 +900,7 @@ function AdminReports() {
                         <Printer size={16} />
                         Print Group
                       </button>
+
                       <button
                         type="button"
                         onClick={() => downloadGroup(group)}
@@ -850,16 +938,26 @@ function AdminReports() {
                           {group.workers.map((worker, index) => (
                             <tr key={worker.id}>
                               <td>{index + 1}</td>
-                              <td>{worker.worker_code || "—"}</td>
-                              <td className="report-employee-name">
-                                {worker.full_name || "Unnamed employee"}
+
+                              <td>
+                                <ProtectedText>
+                                  {worker.worker_code || "—"}
+                                </ProtectedText>
                               </td>
+
+                              <td className="report-employee-name">
+                                <ProtectedText>
+                                  {worker.full_name || "Unnamed employee"}
+                                </ProtectedText>
+                              </td>
+
                               <td>
                                 <span className="report-days-worked">
                                   <CheckCircle2 size={15} />
                                   {worker.summary.present}
                                 </span>
                               </td>
+
                               <td>
                                 <button
                                   type="button"
@@ -904,14 +1002,22 @@ function AdminReports() {
             <div className="report-worker-modal-heading">
               <div>
                 <span>FULL ATTENDANCE RECORD</span>
+
                 <h2 id="report-worker-modal-title">
-                  {selectedWorker.full_name}
+                  <ProtectedText>{selectedWorker.full_name}</ProtectedText>
                 </h2>
+
                 <p>
-                  {selectedWorker.worker_code || "No employee code"} ·{" "}
-                  {selectedWorker.groupName}
+                  <ProtectedText>
+                    {selectedWorker.worker_code || "No employee code"}
+                  </ProtectedText>
+                  {" · "}
+                  <ProtectedText>{selectedWorker.groupName}</ProtectedText>
                 </p>
-                <p>{selectedWorker.locationName}</p>
+
+                <p>
+                  <ProtectedText>{selectedWorker.locationName}</ProtectedText>
+                </p>
               </div>
 
               <button
@@ -1028,10 +1134,12 @@ function AdminReports() {
                 <CheckCircle2 size={17} />
                 <span>Present / Worked</span>
               </div>
+
               <div>
                 <XCircle size={17} />
                 <span>Absent / Not worked</span>
               </div>
+
               <div>
                 <span className="legend-no-record">—</span>
                 <span>No attendance record</span>

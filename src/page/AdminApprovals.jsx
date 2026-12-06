@@ -8,16 +8,37 @@ import {
   ClipboardCheck,
   CheckCircle2,
   XCircle,
-  Clock,
   AlertCircle,
   UserRound,
-  FileCheck,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  ArrowLeft,
+  X,
+  PenLine,
+  ShieldCheck,
+  Clock,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
 import "./AdminApprovals.css";
 
-const PAGE_SIZE = 10;
+/* =====================================================
+   PROTECT NAMES, EMAILS AND IDENTIFIERS FROM TRANSLATION
+===================================================== */
+
+const ProtectedText = ({ children, className = "" }) => (
+  <span
+    className={`notranslate ${className}`.trim()}
+    translate="no"
+  >
+    {children}
+  </span>
+);
+
+/* =====================================================
+   DATE HELPERS
+===================================================== */
 
 const formatMonth = (value) => {
   if (!value) return "Month not specified";
@@ -46,9 +67,57 @@ const formatDate = (value) => {
   });
 };
 
-const getAttendanceStatus = (status) => {
-  return String(status || "").toLowerCase().trim();
+const formatTimestamp = (value) => {
+  if (!value) return "Not available";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Not available";
+
+  return date.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
+
+const getStatus = (value) =>
+  String(value || "").toLowerCase().trim();
+
+const getMonthKey = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+
+  return `${year}-${month}`;
+};
+
+const changeMonth = (month, amount) => {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const date = new Date(year, monthNumber - 1 + amount, 1);
+
+  return getMonthKey(date);
+};
+
+const getDaysInMonth = (month) => {
+  const [year, monthNumber] = month.split("-").map(Number);
+
+  return new Date(year, monthNumber, 0).getDate();
+};
+
+const getFirstDayOffset = (month) => {
+  const [year, monthNumber] = month.split("-").map(Number);
+
+  return new Date(year, monthNumber - 1, 1).getDay();
+};
+
+const makeDateKey = (month, day) =>
+  `${month}-${String(day).padStart(2, "0")}`;
+
+/* =====================================================
+   ADMIN APPROVALS
+===================================================== */
 
 export default function AdminApprovals() {
   const [records, setRecords] = useState([]);
@@ -56,8 +125,16 @@ export default function AdminApprovals() {
   const [refreshing, setRefreshing] = useState(false);
 
   const [search, setSearch] = useState("");
-  const [monthFilter, setMonthFilter] = useState("all");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [selectedGroup, setSelectedGroup] = useState(null);
+
+  const [selectedMonth, setSelectedMonth] = useState(() =>
+    getMonthKey(new Date())
+  );
+
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
+  const [employeeSignature, setEmployeeSignature] = useState(null);
+  const [signatureLoading, setSignatureLoading] = useState(false);
+  const [signatureError, setSignatureError] = useState("");
 
   const [feedback, setFeedback] = useState({
     type: "",
@@ -72,6 +149,10 @@ export default function AdminApprovals() {
     }, 4500);
   };
 
+  /* =====================================================
+     FETCH ATTENDANCE, EMPLOYEES, GROUPS AND SUPERVISORS
+  ===================================================== */
+
   const fetchAttendance = useCallback(async (isRefresh = false) => {
     if (isRefresh) {
       setRefreshing(true);
@@ -80,71 +161,33 @@ export default function AdminApprovals() {
     }
 
     try {
-      // 1. Get attendance recorded by supervisors.
-      const { data: attendanceRows, error: attendanceError } =
-        await supabase
+      const [
+        attendanceResult,
+        workersResult,
+        groupsResult,
+      ] = await Promise.all([
+        supabase
           .from("attendance")
           .select("id, worker_id, work_date, status")
-          .order("work_date", { ascending: false });
+          .order("work_date", { ascending: false }),
 
-      if (attendanceError) throw attendanceError;
+        supabase
+          .from("workers")
+          .select("id, worker_code, full_name, group_id"),
 
-      const attendance = attendanceRows || [];
-
-      if (attendance.length === 0) {
-        setRecords([]);
-        return;
-      }
-
-      // 2. Get the workers connected to the attendance records.
-      const workerIds = [
-        ...new Set(
-          attendance
-            .map((item) => item.worker_id)
-            .filter(Boolean)
-        ),
-      ];
-
-      const { data: workers, error: workersError } = await supabase
-        .from("workers")
-        .select("id, full_name, group_id")
-        .in("id", workerIds);
-
-      if (workersError) throw workersError;
-
-      const workerRows = workers || [];
-
-      const workerMap = new Map(
-        workerRows.map((worker) => [worker.id, worker])
-      );
-
-      // 3. Get the groups connected to those workers.
-      const groupIds = [
-        ...new Set(
-          workerRows
-            .map((worker) => worker.group_id)
-            .filter(Boolean)
-        ),
-      ];
-
-      let groups = [];
-
-      if (groupIds.length > 0) {
-        const { data, error } = await supabase
+        supabase
           .from("groups")
-          .select("id, name, supervisor_id")
-          .in("id", groupIds);
+          .select("id, name, supervisor_id"),
+      ]);
 
-        if (error) throw error;
+      if (attendanceResult.error) throw attendanceResult.error;
+      if (workersResult.error) throw workersResult.error;
+      if (groupsResult.error) throw groupsResult.error;
 
-        groups = data || [];
-      }
+      const attendance = attendanceResult.data || [];
+      const workers = workersResult.data || [];
+      const groups = groupsResult.data || [];
 
-      const groupMap = new Map(
-        groups.map((group) => [group.id, group])
-      );
-
-      // 4. Get supervisor names.
       const supervisorIds = [
         ...new Set(
           groups
@@ -158,7 +201,7 @@ export default function AdminApprovals() {
       if (supervisorIds.length > 0) {
         const { data, error } = await supabase
           .from("profiles")
-          .select("id, full_name, role")
+          .select("id, full_name")
           .in("id", supervisorIds);
 
         if (error) throw error;
@@ -167,76 +210,49 @@ export default function AdminApprovals() {
       }
 
       const supervisorMap = new Map(
-        supervisors.map((person) => [person.id, person])
+        supervisors.map((person) => [
+          person.id,
+          person.full_name,
+        ])
       );
 
-      // 5. Group attendance by group and month.
-      const groupedRecords = new Map();
+      const attendanceByWorker = new Map();
 
       attendance.forEach((item) => {
-        const worker = workerMap.get(item.worker_id);
+        if (!item.worker_id || !item.work_date) return;
 
-        if (!worker || !worker.group_id || !item.work_date) {
-          return;
+        if (!attendanceByWorker.has(item.worker_id)) {
+          attendanceByWorker.set(item.worker_id, []);
         }
 
-        const group = groupMap.get(worker.group_id);
-
-        if (!group) return;
-
-        const month = String(item.work_date).slice(0, 7);
-        const key = `${group.id}_${month}`;
-
-        if (!groupedRecords.has(key)) {
-          const supervisor = group.supervisor_id
-            ? supervisorMap.get(group.supervisor_id)
-            : null;
-
-          groupedRecords.set(key, {
-            id: key,
-            groupId: group.id,
-            groupName: group.name || "Unknown group",
-            supervisorName: supervisor?.full_name || "Not assigned",
-            month,
-            totalRecords: 0,
-            present: 0,
-            absent: 0,
-            other: 0,
-            workerIds: new Set(),
-            dates: [],
-          });
-        }
-
-        const record = groupedRecords.get(key);
-        const status = getAttendanceStatus(item.status);
-
-        record.totalRecords += 1;
-        record.workerIds.add(item.worker_id);
-        record.dates.push(item.work_date);
-
-        if (status === "present") {
-          record.present += 1;
-        } else if (status === "absent") {
-          record.absent += 1;
-        } else {
-          record.other += 1;
-        }
+        attendanceByWorker.get(item.worker_id).push(item);
       });
 
-      const formattedRecords = Array.from(
-        groupedRecords.values()
-      )
-        .map((record) => ({
-          ...record,
-          totalWorkers: record.workerIds.size,
-          firstDate: record.dates.sort()[0],
-          lastDate: record.dates.sort().at(-1),
-          workerIds: undefined,
-          dates: undefined,
-        }))
-        .sort((a, b) => b.month.localeCompare(a.month));
+      const formattedGroups = groups.map((group) => {
+        const groupWorkers = workers.filter(
+          (worker) => worker.group_id === group.id
+        );
 
-      setRecords(formattedRecords);
+        const workerIds = new Set(
+          groupWorkers.map((worker) => worker.id)
+        );
+
+        const groupAttendance = attendance.filter(
+          (item) => workerIds.has(item.worker_id)
+        );
+
+        return {
+          id: group.id,
+          name: group.name || "Unnamed group",
+          supervisorName:
+            supervisorMap.get(group.supervisor_id) || "Not assigned",
+          workers: groupWorkers,
+          attendance: groupAttendance,
+          attendanceByWorker,
+        };
+      });
+
+      setRecords(formattedGroups);
     } catch (error) {
       console.error("Error loading attendance records:", error);
 
@@ -254,66 +270,220 @@ export default function AdminApprovals() {
     fetchAttendance();
   }, [fetchAttendance]);
 
-  // Available months for the filter.
+  /* =====================================================
+     AVAILABLE MONTHS
+  ===================================================== */
+
   const availableMonths = useMemo(() => {
-    return [...new Set(records.map((item) => item.month))]
-      .filter(Boolean)
-      .sort((a, b) => b.localeCompare(a));
-  }, [records]);
+    const months = new Set();
 
-  // Summary statistics.
-  const counts = useMemo(() => {
-    return {
-      totalGroups: records.length,
-      totalWorkers: new Set(
-        records.flatMap((item) => item.totalWorkers)
-      ).size,
-      totalRecords: records.reduce(
-        (sum, item) => sum + item.totalRecords,
-        0
-      ),
-      present: records.reduce(
-        (sum, item) => sum + item.present,
-        0
-      ),
-      absent: records.reduce(
-        (sum, item) => sum + item.absent,
-        0
-      ),
-    };
-  }, [records]);
-
-  // Search and filter.
-  const filteredRecords = useMemo(() => {
-    const searchValue = search.trim().toLowerCase();
-
-    return records.filter((item) => {
-      const matchesSearch =
-        !searchValue ||
-        item.groupName.toLowerCase().includes(searchValue) ||
-        item.supervisorName.toLowerCase().includes(searchValue) ||
-        formatMonth(item.month).toLowerCase().includes(searchValue);
-
-      const matchesMonth =
-        monthFilter === "all" || item.month === monthFilter;
-
-      return matchesSearch && matchesMonth;
+    records.forEach((group) => {
+      group.attendance.forEach((item) => {
+        if (item.work_date) {
+          months.add(String(item.work_date).slice(0, 7));
+        }
+      });
     });
-  }, [records, search, monthFilter]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredRecords.length / PAGE_SIZE)
+    return [...months].sort((a, b) => b.localeCompare(a));
+  }, [records]);
+
+  /* =====================================================
+     FILTER GROUPS
+  ===================================================== */
+
+  const filteredGroups = useMemo(() => {
+    const value = search.trim().toLowerCase();
+
+    if (!value) return records;
+
+    return records.filter((group) => {
+      return (
+        group.name.toLowerCase().includes(value) ||
+        group.supervisorName.toLowerCase().includes(value)
+      );
+    });
+  }, [records, search]);
+
+  /* =====================================================
+     SELECTED GROUP ATTENDANCE FOR MONTH
+  ===================================================== */
+
+  const selectedGroupAttendance = useMemo(() => {
+    if (!selectedGroup) return [];
+
+    return selectedGroup.attendance.filter(
+      (item) =>
+        String(item.work_date || "").slice(0, 7) === selectedMonth
+    );
+  }, [selectedGroup, selectedMonth]);
+
+  const selectedGroupWorkers = selectedGroup?.workers || [];
+
+  const groupMonthlyStats = useMemo(() => {
+    const present = selectedGroupAttendance.filter(
+      (item) => getStatus(item.status) === "present"
+    ).length;
+
+    const absent = selectedGroupAttendance.filter(
+      (item) => getStatus(item.status) === "absent"
+    ).length;
+
+    return {
+      workers: selectedGroupWorkers.length,
+      present,
+      absent,
+      records: selectedGroupAttendance.length,
+    };
+  }, [selectedGroupAttendance, selectedGroupWorkers]);
+
+  /* =====================================================
+     DAILY CALENDAR TOTALS
+  ===================================================== */
+
+  const dailyTotals = useMemo(() => {
+    const totals = {};
+
+    selectedGroupAttendance.forEach((item) => {
+      const day = Number(String(item.work_date).slice(8, 10));
+
+      if (!totals[day]) {
+        totals[day] = {
+          present: 0,
+          absent: 0,
+          total: 0,
+        };
+      }
+
+      totals[day].total += 1;
+
+      if (getStatus(item.status) === "present") {
+        totals[day].present += 1;
+      } else if (getStatus(item.status) === "absent") {
+        totals[day].absent += 1;
+      }
+    });
+
+    return totals;
+  }, [selectedGroupAttendance]);
+
+  /* =====================================================
+     EMPLOYEE MONTHLY TOTALS
+  ===================================================== */
+
+  const getEmployeeMonthRecords = useCallback(
+    (workerId) => {
+      if (!selectedGroup) return [];
+
+      return selectedGroup.attendance.filter(
+        (item) =>
+          item.worker_id === workerId &&
+          String(item.work_date || "").slice(0, 7) === selectedMonth
+      );
+    },
+    [selectedGroup, selectedMonth]
   );
 
-  const visibleRecords = filteredRecords.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
+  const getEmployeeTotals = useCallback(
+    (workerId) => {
+      const employeeRecords = getEmployeeMonthRecords(workerId);
+
+      return {
+        present: employeeRecords.filter(
+          (item) => getStatus(item.status) === "present"
+        ).length,
+
+        absent: employeeRecords.filter(
+          (item) => getStatus(item.status) === "absent"
+        ).length,
+
+        records: employeeRecords.length,
+      };
+    },
+    [getEmployeeMonthRecords]
   );
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, monthFilter]);
+  /* =====================================================
+     LOAD EMPLOYEE SIGNATURE
+  ===================================================== */
+
+  const openEmployeeDetails = async (worker) => {
+    setSelectedEmployee(worker);
+    setEmployeeSignature(null);
+    setSignatureError("");
+    setSignatureLoading(true);
+
+    try {
+      const { data, error } = await supabase
+        .from("monthly_attendance_signatures")
+        .select(
+          "id, worker_id, group_id, month_key, status, signature_data, authorized_by, authorized_at, signed_at, created_at"
+        )
+        .eq("worker_id", worker.id)
+        .eq("group_id", selectedGroup.id)
+        .eq("month_key", selectedMonth)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      setEmployeeSignature(data || null);
+    } catch (error) {
+      console.error("Error loading employee signature:", error);
+
+      setSignatureError(
+        error.message || "Could not load the employee signature."
+      );
+    } finally {
+      setSignatureLoading(false);
+    }
+  };
+
+  const closeEmployeeDetails = () => {
+    setSelectedEmployee(null);
+    setEmployeeSignature(null);
+    setSignatureError("");
+  };
+
+  /* =====================================================
+     SUMMARY COUNTS
+  ===================================================== */
+
+  const counts = useMemo(() => {
+    let totalWorkers = 0;
+    let totalPresent = 0;
+    let totalAbsent = 0;
+    let totalRecords = 0;
+
+    records.forEach((group) => {
+      totalWorkers += group.workers.length;
+
+      group.attendance.forEach((item) => {
+        if (String(item.work_date || "").slice(0, 7) !== selectedMonth) {
+          return;
+        }
+
+        totalRecords += 1;
+
+        if (getStatus(item.status) === "present") {
+          totalPresent += 1;
+        } else if (getStatus(item.status) === "absent") {
+          totalAbsent += 1;
+        }
+      });
+    });
+
+    return {
+      groups: records.length,
+      workers: totalWorkers,
+      present: totalPresent,
+      absent: totalAbsent,
+      records: totalRecords,
+    };
+  }, [records, selectedMonth]);
+
+  /* =====================================================
+     LOADING
+  ===================================================== */
 
   if (loading) {
     return (
@@ -326,9 +496,26 @@ export default function AdminApprovals() {
     );
   }
 
+  /* =====================================================
+     CALENDAR VALUES
+  ===================================================== */
+
+  const daysInMonth = getDaysInMonth(selectedMonth);
+  const firstDayOffset = getFirstDayOffset(selectedMonth);
+
+  const calendarCells = [
+    ...Array(firstDayOffset).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
+  ];
+
+  /* =====================================================
+     PAGE
+  ===================================================== */
+
   return (
     <div className="admin-approvals-page">
-      {/* PAGE HEADER */}
+
+      {/* HEADER */}
 
       <div className="approvals-header">
         <div>
@@ -339,8 +526,8 @@ export default function AdminApprovals() {
           <h1>Attendance Records</h1>
 
           <p>
-            View attendance recorded by supervisors across all groups.
-            Records appear automatically without monthly submission.
+            Select a group to view its monthly attendance calendar and
+            individual employee records and signatures.
           </p>
         </div>
 
@@ -366,38 +553,31 @@ export default function AdminApprovals() {
             feedback.type === "success" ? "success" : "error"
           }`}
         >
-          {feedback.type === "success" ? (
-            <CheckCircle2 size={18} />
-          ) : (
-            <AlertCircle size={18} />
-          )}
-
+          <AlertCircle size={18} />
           <span>{feedback.text}</span>
         </div>
       )}
 
-      {/* SUMMARY CARDS */}
+      {/* SUMMARY */}
 
       <div className="approvals-summary-grid">
         <div className="approvals-summary-card">
           <div className="approvals-summary-icon total">
-            <ClipboardCheck size={21} />
+            <Users size={21} />
           </div>
-
           <div>
-            <span>Group Records</span>
-            <strong>{counts.totalGroups}</strong>
+            <span>Groups</span>
+            <strong>{counts.groups}</strong>
           </div>
         </div>
 
         <div className="approvals-summary-card">
           <div className="approvals-summary-icon pending">
-            <FileCheck size={21} />
+            <UserRound size={21} />
           </div>
-
           <div>
-            <span>Attendance Entries</span>
-            <strong>{counts.totalRecords}</strong>
+            <span>Employees</span>
+            <strong>{counts.workers}</strong>
           </div>
         </div>
 
@@ -405,9 +585,8 @@ export default function AdminApprovals() {
           <div className="approvals-summary-icon approved">
             <CheckCircle2 size={21} />
           </div>
-
           <div>
-            <span>Present</span>
+            <span>Present this month</span>
             <strong>{counts.present}</strong>
           </div>
         </div>
@@ -416,209 +595,626 @@ export default function AdminApprovals() {
           <div className="approvals-summary-icon rejected">
             <XCircle size={21} />
           </div>
-
           <div>
-            <span>Absent</span>
+            <span>Absent this month</span>
             <strong>{counts.absent}</strong>
           </div>
         </div>
       </div>
 
-      {/* ATTENDANCE CONTENT */}
-
       <section className="approvals-panel">
-        <div className="approvals-panel-header">
-          <div>
-            <h2>Recorded Group Attendance</h2>
-            <p>
-              Attendance is collected directly from the daily attendance
-              records in your database.
-            </p>
-          </div>
 
-          <div className="approvals-record-count">
-            {filteredRecords.length} records
-          </div>
-        </div>
+        {/* =====================================================
+            GROUP LIST
+        ===================================================== */}
 
-        {/* FILTERS */}
+        {!selectedGroup && (
+          <>
+            <div className="approvals-panel-header">
+              <div>
+                <h2>Attendance by Group</h2>
+                <p>
+                  Click any group card to open its monthly attendance
+                  calendar and employee details.
+                </p>
+              </div>
 
-        <div className="approvals-toolbar">
-          <div className="approvals-search">
-            <Search size={18} />
+              <span className="approvals-record-count">
+                {filteredGroups.length} groups
+              </span>
+            </div>
 
-            <input
-              type="search"
-              placeholder="Search group or supervisor..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
+            <div className="approvals-toolbar">
+              <div className="approvals-search">
+                <Search size={18} />
+                <input
+                  type="search"
+                  placeholder="Search group or supervisor..."
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </div>
+            </div>
 
-          <div className="approvals-filter">
-            <label htmlFor="attendance-month-filter">
-              Attendance month
-            </label>
+            <div className="approvals-group-grid">
+              {filteredGroups.map((group) => {
+                const monthRecords = group.attendance.filter(
+                  (item) =>
+                    String(item.work_date || "").slice(0, 7) ===
+                    selectedMonth
+                );
 
-            <select
-              id="attendance-month-filter"
-              value={monthFilter}
-              onChange={(event) => setMonthFilter(event.target.value)}
-            >
-              <option value="all">All months</option>
+                const present = monthRecords.filter(
+                  (item) => getStatus(item.status) === "present"
+                ).length;
 
-              {availableMonths.map((month) => (
-                <option key={month} value={month}>
-                  {formatMonth(month)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+                const absent = monthRecords.filter(
+                  (item) => getStatus(item.status) === "absent"
+                ).length;
 
-        {/* TABLE */}
-
-        <div className="approvals-table-wrapper">
-          <table className="approvals-table">
-            <thead>
-              <tr>
-                <th>GROUP</th>
-                <th>SUPERVISOR</th>
-                <th>ATTENDANCE MONTH</th>
-                <th>WORKERS</th>
-                <th>PRESENT</th>
-                <th>ABSENT</th>
-                <th>RECORDS</th>
-                <th>STATUS</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {visibleRecords.map((record) => (
-                <tr key={record.id}>
-                  <td>
-                    <div className="approval-group-cell">
-                      <div className="approval-group-icon">
-                        <Users size={17} />
+                return (
+                  <button
+                    type="button"
+                    className="approvals-group-card"
+                    key={group.id}
+                    onClick={() => setSelectedGroup(group)}
+                  >
+                    <div className="approvals-group-card-top">
+                      <div className="approvals-group-card-icon">
+                        <Users size={22} />
                       </div>
 
-                      <strong>{record.groupName}</strong>
-                    </div>
-                  </td>
-
-                  <td>
-                    <div className="approval-supervisor-cell">
-                      <UserRound size={15} />
-                      <span className="approval-supervisor">
-                        {record.supervisorName}
+                      <span className="approvals-group-open">
+                        View attendance <ChevronRight size={15} />
                       </span>
                     </div>
-                  </td>
 
-                  <td>
-                    <div className="approval-month-cell">
-                      <CalendarDays size={15} />
-                      {formatMonth(record.month)}
+                    <h3>
+                      <ProtectedText>{group.name}</ProtectedText>
+                    </h3>
+
+                    <div className="approvals-group-supervisor">
+                      <UserRound size={14} />
+                      <span>
+                        <ProtectedText>
+                          {group.supervisorName}
+                        </ProtectedText>
+                      </span>
                     </div>
-                  </td>
 
-                  <td>
-                    <strong>{record.totalWorkers}</strong>
-                  </td>
-
-                  <td>
-                    <span className="attendance-number present">
-                      <CheckCircle2 size={15} />
-                      {record.present}
-                    </span>
-                  </td>
-
-                  <td>
-                    <span className="attendance-number absent">
-                      <XCircle size={15} />
-                      {record.absent}
-                    </span>
-                  </td>
-
-                  <td>
-                    <strong>{record.totalRecords}</strong>
-                  </td>
-
-                  <td>
-                    <span className="approval-status approved">
-                      <CheckCircle2 size={14} />
-                      Recorded
-                    </span>
-                  </td>
-                </tr>
-              ))}
-
-              {visibleRecords.length === 0 && (
-                <tr>
-                  <td colSpan="8">
-                    <div className="approvals-empty">
-                      <div className="approvals-empty-icon">
-                        <ClipboardCheck size={27} />
+                    <div className="approvals-group-card-stats">
+                      <div>
+                        <span>Employees</span>
+                        <strong>{group.workers.length}</strong>
                       </div>
 
-                      <h3>No attendance records found</h3>
+                      <div>
+                        <span>Present</span>
+                        <strong className="present-text">{present}</strong>
+                      </div>
 
-                      <p>
-                        {records.length === 0
-                          ? "No attendance has been recorded by supervisors yet. Once they record attendance, it will appear here automatically."
-                          : "Try changing your search or month filter."}
-                      </p>
+                      <div>
+                        <span>Absent</span>
+                        <strong className="absent-text">{absent}</strong>
+                      </div>
                     </div>
-                  </td>
-                </tr>
+
+                    <div className="approvals-group-card-footer">
+                      <span>
+                        <CalendarDays size={14} />
+                        {formatMonth(selectedMonth)}
+                      </span>
+
+                      <span className="approvals-group-view">
+                        Open group <ChevronRight size={14} />
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+
+              {filteredGroups.length === 0 && (
+                <div className="approvals-empty approvals-groups-empty">
+                  <div className="approvals-empty-icon">
+                    <ClipboardCheck size={27} />
+                  </div>
+                  <h3>No groups found</h3>
+                  <p>
+                    No groups match your search, or no groups have been
+                    created yet.
+                  </p>
+                </div>
               )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* PAGINATION */}
-
-        {filteredRecords.length > PAGE_SIZE && (
-          <div className="approvals-pagination">
-            <span>
-              Showing {(currentPage - 1) * PAGE_SIZE + 1}–
-              {Math.min(
-                currentPage * PAGE_SIZE,
-                filteredRecords.length
-              )}{" "}
-              of {filteredRecords.length}
-            </span>
-
-            <div>
-              <button
-                type="button"
-                onClick={() =>
-                  setCurrentPage((page) => Math.max(1, page - 1))
-                }
-                disabled={currentPage === 1}
-              >
-                Previous
-              </button>
-
-              <strong>
-                {currentPage} / {totalPages}
-              </strong>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setCurrentPage((page) =>
-                    Math.min(totalPages, page + 1)
-                  )
-                }
-                disabled={currentPage === totalPages}
-              >
-                Next
-              </button>
             </div>
-          </div>
+          </>
+        )}
+
+        {/* =====================================================
+            SELECTED GROUP
+        ===================================================== */}
+
+        {selectedGroup && (
+          <>
+            <div className="approvals-detail-heading">
+              <button
+                type="button"
+                className="approvals-back-button"
+                onClick={() => setSelectedGroup(null)}
+              >
+                <ArrowLeft size={16} />
+                Back to groups
+              </button>
+
+              <div className="approvals-selected-group-title">
+                <div className="approvals-group-card-icon">
+                  <Users size={23} />
+                </div>
+
+                <div>
+                  <h2>
+                    <ProtectedText>{selectedGroup.name}</ProtectedText>
+                  </h2>
+                  <p>
+                    <UserRound size={14} />
+                    Supervisor:{" "}
+                    <ProtectedText>
+                      {selectedGroup.supervisorName}
+                    </ProtectedText>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* MONTH SELECTOR */}
+
+            <div className="approvals-calendar-toolbar">
+              <div>
+                <h3>
+                  <CalendarDays size={19} />
+                  Monthly Attendance Calendar
+                </h3>
+                <p>
+                  Daily attendance totals for{" "}
+                  <ProtectedText>{selectedGroup.name}</ProtectedText>.
+                </p>
+              </div>
+
+              <div className="approvals-month-control">
+                <button
+                  type="button"
+                  aria-label="Previous month"
+                  onClick={() =>
+                    setSelectedMonth((month) => changeMonth(month, -1))
+                  }
+                >
+                  <ChevronLeft size={17} />
+                </button>
+
+                <strong>{formatMonth(selectedMonth)}</strong>
+
+                <button
+                  type="button"
+                  aria-label="Next month"
+                  onClick={() =>
+                    setSelectedMonth((month) => changeMonth(month, 1))
+                  }
+                >
+                  <ChevronRight size={17} />
+                </button>
+              </div>
+            </div>
+
+            {/* GROUP MONTHLY STATS */}
+
+            <div className="approvals-group-stat-strip">
+              <div>
+                <span>Total employees</span>
+                <strong>{groupMonthlyStats.workers}</strong>
+              </div>
+
+              <div>
+                <span>Present entries</span>
+                <strong className="present-text">
+                  {groupMonthlyStats.present}
+                </strong>
+              </div>
+
+              <div>
+                <span>Absent entries</span>
+                <strong className="absent-text">
+                  {groupMonthlyStats.absent}
+                </strong>
+              </div>
+
+              <div>
+                <span>Total records</span>
+                <strong>{groupMonthlyStats.records}</strong>
+              </div>
+            </div>
+
+            {/* CALENDAR */}
+
+            <div className="approvals-calendar-card">
+              <div className="attendance-calendar">
+                <div className="attendance-calendar-weekdays">
+                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
+                    (day) => (
+                      <div key={day}>{day}</div>
+                    )
+                  )}
+                </div>
+
+                <div className="attendance-calendar-grid">
+                  {calendarCells.map((day, index) => {
+                    if (!day) {
+                      return (
+                        <div
+                          key={`empty-${index}`}
+                          className="calendar-empty-day"
+                        />
+                      );
+                    }
+
+                    const totals = dailyTotals[day];
+
+                    let dayClass = "";
+
+                    if (totals?.total) {
+                      if (totals.present && totals.absent) {
+                        dayClass = "calendar-day-recorded";
+                      } else if (totals.present) {
+                        dayClass = "calendar-day-present";
+                      } else if (totals.absent) {
+                        dayClass = "calendar-day-absent";
+                      }
+                    }
+
+                    return (
+                      <div
+                        key={day}
+                        className={`attendance-calendar-day ${dayClass}`}
+                        title={`${formatDate(makeDateKey(selectedMonth, day))}: ${
+                          totals?.present || 0
+                        } present, ${totals?.absent || 0} absent`}
+                      >
+                        <strong>{day}</strong>
+
+                        {totals ? (
+                          <div className="calendar-day-counts">
+                            <span className="calendar-present-count">
+                              P: {totals.present}
+                            </span>
+                            <span className="calendar-absent-count">
+                              A: {totals.absent}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="calendar-no-record">—</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="approvals-calendar-legend">
+                <span>
+                  <i className="legend-present" />
+                  Present recorded
+                </span>
+                <span>
+                  <i className="legend-absent" />
+                  Absent recorded
+                </span>
+                <span>
+                  <i className="legend-no-record" />
+                  No record
+                </span>
+              </div>
+            </div>
+
+            {/* EMPLOYEE DETAILS BUTTONS */}
+
+            <div className="approvals-employees-section">
+              <div className="approvals-employees-heading">
+                <div>
+                  <h3>
+                    <Users size={18} />
+                    Employees in this group
+                  </h3>
+                  <p>
+                    Click View details to see an employee's daily attendance
+                    and saved signature.
+                  </p>
+                </div>
+
+                <span>{selectedGroupWorkers.length} employees</span>
+              </div>
+
+              <div className="approvals-employee-list">
+                {selectedGroupWorkers.map((worker) => {
+                  const totals = getEmployeeTotals(worker.id);
+
+                  return (
+                    <div
+                      className="approvals-employee-row"
+                      key={worker.id}
+                    >
+                      <div className="approvals-employee-avatar">
+                        <UserRound size={19} />
+                      </div>
+
+                      <div className="approvals-employee-name">
+                        <strong>
+                          <ProtectedText>{worker.full_name}</ProtectedText>
+                        </strong>
+
+                        <span>
+                          Employee code:{" "}
+                          <ProtectedText>
+                            {worker.worker_code || "Not assigned"}
+                          </ProtectedText>
+                        </span>
+                      </div>
+
+                      <div className="approvals-employee-counts">
+                        <span className="present-text">
+                          <CheckCircle2 size={14} />
+                          {totals.present} present
+                        </span>
+
+                        <span className="absent-text">
+                          <XCircle size={14} />
+                          {totals.absent} absent
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="approvals-employee-view"
+                        onClick={() => openEmployeeDetails(worker)}
+                      >
+                        <Eye size={15} />
+                        View details
+                      </button>
+                    </div>
+                  );
+                })}
+
+                {selectedGroupWorkers.length === 0 && (
+                  <div className="approvals-empty">
+                    <h3>No employees in this group</h3>
+                    <p>
+                      Employees assigned to this group will appear here.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
         )}
       </section>
+
+      {/* =====================================================
+          EMPLOYEE DETAILS MODAL
+      ===================================================== */}
+
+      {selectedEmployee && (
+        <div
+          className="approvals-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeEmployeeDetails();
+            }
+          }}
+        >
+          <div
+            className="approvals-employee-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="employee-details-title"
+          >
+            <div className="approvals-modal-header">
+              <div>
+                <h2 id="employee-details-title">
+                  Employee Attendance Details
+                </h2>
+
+                <p>
+                  <ProtectedText>
+                    {selectedEmployee.full_name}
+                  </ProtectedText>
+                  {" · "}
+                  <ProtectedText>
+                    {selectedGroup?.name}
+                  </ProtectedText>
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="approvals-modal-close"
+                onClick={closeEmployeeDetails}
+                aria-label="Close employee details"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            {/* EMPLOYEE INFORMATION */}
+
+            <div className="approvals-modal-month">
+              <div>
+                <CalendarDays size={17} />
+                <strong>{formatMonth(selectedMonth)}</strong>
+              </div>
+            </div>
+
+            <div className="approvals-employee-summary">
+              <div>
+                <span>Present days</span>
+                <strong className="present-text">
+                  {getEmployeeTotals(selectedEmployee.id).present}
+                </strong>
+              </div>
+
+              <div>
+                <span>Absent days</span>
+                <strong className="absent-text">
+                  {getEmployeeTotals(selectedEmployee.id).absent}
+                </strong>
+              </div>
+
+              <div>
+                <span>Total records</span>
+                <strong>
+                  {getEmployeeTotals(selectedEmployee.id).records}
+                </strong>
+              </div>
+            </div>
+
+            {/* INDIVIDUAL ATTENDANCE RECORDS */}
+
+            <div className="approvals-employee-record-list">
+              <h3>Daily attendance records</h3>
+
+              {getEmployeeMonthRecords(selectedEmployee.id).length > 0 ? (
+                getEmployeeMonthRecords(selectedEmployee.id)
+                  .slice()
+                  .sort((a, b) =>
+                    a.work_date.localeCompare(b.work_date)
+                  )
+                  .map((record) => {
+                    const status = getStatus(record.status);
+
+                    return (
+                      <div
+                        className="approvals-employee-record"
+                        key={record.id}
+                      >
+                        <span>{formatDate(record.work_date)}</span>
+
+                        <strong
+                          className={
+                            status === "present"
+                              ? "present-text"
+                              : status === "absent"
+                              ? "absent-text"
+                              : ""
+                          }
+                        >
+                          {status === "present" ? (
+                            <CheckCircle2 size={14} />
+                          ) : status === "absent" ? (
+                            <XCircle size={14} />
+                          ) : (
+                            <Clock size={14} />
+                          )}
+
+                          {status || "Not recorded"}
+                        </strong>
+                      </div>
+                    );
+                  })
+              ) : (
+                <div className="approvals-no-employee-records">
+                  No attendance records were found for this employee in
+                  {` ${formatMonth(selectedMonth)}.`}
+                </div>
+              )}
+            </div>
+
+            {/* SIGNATURE IMAGE AT THE BOTTOM */}
+
+            <div className="approvals-signature-section">
+              <div className="approvals-signature-heading">
+                <div>
+                  <h3>
+                    <PenLine size={18} />
+                    Employee Signature
+                  </h3>
+                  <p>
+                    Monthly attendance signature for this employee.
+                  </p>
+                </div>
+
+                {employeeSignature?.signature_data && (
+                  <span className="approvals-signature-status">
+                    <ShieldCheck size={14} />
+                    Signed
+                  </span>
+                )}
+              </div>
+
+              {signatureLoading ? (
+                <div className="approvals-signature-loading">
+                  <RefreshCw
+                    size={20}
+                    className="approvals-spin"
+                  />
+                  Loading employee signature...
+                </div>
+              ) : signatureError ? (
+                <div className="approvals-signature-empty">
+                  <AlertCircle size={21} />
+                  <p>{signatureError}</p>
+                </div>
+              ) : employeeSignature?.signature_data ? (
+                <>
+                  <div className="approvals-signature-image-box">
+                    <img
+                      src={employeeSignature.signature_data}
+                      alt="Employee monthly attendance signature"
+                    />
+                  </div>
+
+                  <div className="approvals-signature-meta">
+                    <div>
+                      <span>Signature status</span>
+                      <strong>
+                        {employeeSignature.status || "Signed"}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>Signed on</span>
+                      <strong>
+                        {formatTimestamp(employeeSignature.signed_at)}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>Authorized on</span>
+                      <strong>
+                        {formatTimestamp(employeeSignature.authorized_at)}
+                      </strong>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="approvals-signature-empty">
+                  <PenLine size={23} />
+                  <p>
+                    No signature submitted for this month.
+                  </p>
+                  <span>
+                    The employee's signature will appear here once it has
+                    been saved in the monthly attendance signatures.
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="approvals-modal-done"
+              onClick={closeEmployeeDetails}
+            >
+              Close details
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

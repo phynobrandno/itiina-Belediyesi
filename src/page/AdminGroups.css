@@ -1,414 +1,1432 @@
 
-/* =====================================================
-   LOCATION CONTAINERS
-===================================================== */
+/* =========================================================
+   ITINA BELEDIYESI — ADMIN GROUPS
+   Complete replacement stylesheet
+   ========================================================= */
 
-.gc-location-list {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  margin-top: 24px;
+:root {
+  --gc-green: #17613e;
+  --gc-green-dark: #124a30;
+  --gc-green-light: #e8f4eb;
+  --gc-green-pale: #f3f8f4;
+  --gc-gold: #c9a85b;
+  --gc-text: #183c29;
+  --gc-muted: #819087;
+  --gc-border: #e4ece5;
+  --gc-surface: #fff;
+  --gc-background: #f5f8f5;
+  --gc-danger: #c74747;
+  --gc-shadow: 0 5px 20px rgba(21, 75, 43, .06);
 }
 
-.gc-location-list > .gc-card {
-  width: 100%;
-  margin: 0;
+/* Base */
+.gc-page,
+.gc-page *,
+.gc-page *::before,
+.gc-page *::after,
+.gc-attendance-print-area,
+.gc-attendance-print-area *,
+.gc-attendance-print-area *::before,
+.gc-attendance-print-area *::after {
   box-sizing: border-box;
-  border-radius: 16px;
 }
 
-.gc-location-list > .gc-card + .gc-card {
-  margin-top: 0;
-}
-
-/* =====================================================
-   GROUP ACTIONS
-===================================================== */
-
-.gc-group-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* =====================================================
-   GROUP ATTENDANCE PANEL
-===================================================== */
-
-.gc-group-attendance {
-  margin-top: 24px;
+.gc-page {
+  width: 100%;
+  min-width: 0;
   padding: 24px;
+  color: var(--gc-text);
+  background: var(--gc-background);
+}
+
+.gc-page-content {
+  width: 100%;
   min-width: 0;
 }
 
-/* =====================================================
-   CENTRED REPORT HEADING
-===================================================== */
+.gc-location-list {
+  width: 100%;
+  min-width: 0;
+}
 
-.gc-attendance-report-heading {
-  text-align: center;
-  padding: 20px 10px 24px;
-  border-bottom: 2px solid #e5ece5;
+/* Page headers */
+.gc-page-header,
+.gc-attendance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
   margin-bottom: 22px;
 }
 
-.gc-attendance-report-heading > span {
-  display: block;
-  color: #43835b;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 3px;
-  margin-bottom: 10px;
-}
-
-.gc-attendance-report-heading h1 {
+.gc-page-header h1,
+.gc-attendance-header h1 {
   margin: 0;
-  color: #183629;
-  font-size: 32px;
+  color: var(--gc-text);
+  font-size: 25px;
   font-weight: 800;
   line-height: 1.2;
 }
 
-.gc-attendance-report-heading h2 {
-  margin: 8px 0 5px;
-  color: #607367;
-  font-size: 16px;
-  font-weight: 600;
+.gc-page-header p,
+.gc-attendance-header p {
+  margin: 5px 0 0;
+  color: var(--gc-muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-.gc-attendance-report-heading p {
-  margin: 0;
-  color: #43835b;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-/* =====================================================
-   PRINT AND SHARE BUTTONS
-===================================================== */
-
+.gc-page-header-actions,
+.gc-actions,
 .gc-attendance-actions {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 25px;
+  gap: 9px;
 }
 
-.gc-attendance-actions .gc-btn {
+/* Buttons */
+.gc-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid var(--gc-border);
+  border-radius: 10px;
+  background: #fff;
+  color: #435b4a;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.gc-btn:hover {
+  border-color: #b7d3bd;
+  background: #f4f9f5;
+}
+
+.gc-btn:active {
+  transform: scale(.98);
+}
+
+.gc-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.gc-btn--primary {
+  border-color: var(--gc-green);
+  background: var(--gc-green);
+  color: #fff;
+}
+
+.gc-btn--primary:hover {
+  border-color: var(--gc-green-dark);
+  background: var(--gc-green-dark);
+  color: #fff;
+}
+
+.gc-btn--secondary {
+  border-color: #cfe2d3;
+  background: #edf6ef;
+  color: var(--gc-green);
+}
+
+.gc-btn--secondary:hover {
+  background: #e1f0e5;
+}
+
+.gc-btn--danger {
+  border-color: #f0d7d7;
+  background: #fff5f5;
+  color: var(--gc-danger);
+}
+
+.gc-btn--danger:hover {
+  border-color: #e8baba;
+  background: #ffebeb;
+}
+
+.gc-btn--ghost {
+  background: #fff;
+  color: #435b4a;
+}
+
+.gc-btn--sm {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.gc-btn--icon {
+  width: 40px;
+  min-width: 40px;
+  padding: 8px;
+}
+
+.gc-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Inputs */
+.gc-input,
+.gc-select,
+.gc-textarea {
+  width: 100%;
+  min-width: 0;
   min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #dfe8e0;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: var(--gc-text);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
 
-/* =====================================================
-   ATTENDANCE TOOLBAR
-===================================================== */
+.gc-input:focus,
+.gc-select:focus,
+.gc-textarea:focus {
+  border-color: #78ad87;
+  box-shadow: 0 0 0 3px rgba(23, 97, 62, .08);
+}
 
-.gc-attendance-toolbar {
+.gc-input::placeholder,
+.gc-textarea::placeholder {
+  color: #a0aca3;
+}
+
+.gc-textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* Cards */
+.gc-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--gc-border);
+  border-radius: 16px;
+  background: var(--gc-surface);
+  box-shadow: var(--gc-shadow);
+}
+
+.gc-card-head {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  gap: 20px;
   flex-wrap: wrap;
-  margin-bottom: 22px;
+  gap: 13px;
+  margin-bottom: 18px;
 }
 
-.gc-attendance-toolbar .gc-card-title {
+.gc-card-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  margin: 0;
+  color: var(--gc-text);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.gc-card-description {
+  margin: 5px 0 0;
+  color: var(--gc-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Statistics — matching the JSX gc-stat classes */
+.gc-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 20px;
+}
+
+.gc-stat {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 15px;
+  border: 1px solid #dcebe0;
+  border-radius: 14px;
+  background: #eaf5ec;
+}
+
+.gc-stat--green {
+  background: #e7f3e9;
+}
+
+.gc-stat--mint {
+  background: #e4f4e9;
+}
+
+.gc-stat--sage {
+  background: #edf3ed;
+}
+
+.gc-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: rgba(255,255,255,.85);
+  color: var(--gc-green);
+}
+
+.gc-stat-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.gc-stat-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.gc-stat-value {
+  margin: 0;
+  color: #174b30;
+  font-size: 23px;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.gc-stat-label {
+  margin: 0;
+  color: #617468;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+/* Locations */
+.gc-location-card {
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.gc-location-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.gc-location-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #e8f4eb;
+  color: var(--gc-green);
+}
+
+.gc-location-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.gc-location-heading .gc-card-title {
   margin: 0;
 }
 
-.gc-attendance-subtitle {
-  margin: 8px 0 0;
-  color: #748278;
+.gc-location-meta {
+  margin: 5px 0 0;
+  color: #7a897e;
   font-size: 13px;
+}
+
+/* Group cards */
+.gc-group-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.gc-group-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--gc-border);
+  border-radius: 17px;
+  background: #fff;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.gc-group-card:hover {
+  transform: translateY(-3px);
+  border-color: #b6d5bd;
+  box-shadow: 0 12px 28px rgba(21,75,43,.09);
+}
+
+.gc-group-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 18px 12px;
+}
+
+.gc-group-card-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg,#e6f4e9,#f1f8f2);
+  color: var(--gc-green);
+}
+
+.gc-group-card-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.gc-group-card-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 30px;
+  background: #edf6ef;
+  color: var(--gc-green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gc-group-card-content {
+  flex: 1;
+  padding: 5px 18px 18px;
+}
+
+.gc-group-card-content h3 {
+  margin: 0 0 8px;
+  color: var(--gc-text);
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.gc-group-card-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 18px;
+  color: #819087;
+  font-size: 13px;
+}
+
+.gc-group-card-location svg {
+  width: 14px;
+  height: 14px;
+}
+
+.gc-group-card-supervisor {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 11px;
+  background: #f6f9f6;
+}
+
+.gc-group-card-supervisor span,
+.gc-group-card-controls label {
+  color: #819087;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.gc-group-card-supervisor strong {
+  color: #294d37;
+  font-size: 13px;
+}
+
+.gc-group-card-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gc-group-card-controls label:not(:first-child) {
+  margin-top: 7px;
+}
+
+.gc-group-card-controls .gc-select {
+  width: 100%;
+  min-width: 0;
+  background-color: #fff;
+}
+
+.gc-group-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 18px;
+  border-top: 1px solid #edf1ed;
+  background: #fbfdfb;
+}
+
+.gc-group-card-actions .gc-btn--primary {
+  flex: 1;
+  justify-content: center;
+}
+
+.gc-empty-groups {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 130px;
+  gap: 8px;
+  color: #91a096;
+  text-align: center;
+}
+
+.gc-empty-groups svg {
+  width: 30px;
+  height: 30px;
+}
+
+.gc-empty-groups p {
+  margin: 0;
+  color: #435b4a;
+  font-weight: 700;
+}
+
+.gc-empty-groups span {
+  font-size: 13px;
+}
+
+/* Attendance page */
+.gc-attendance-print-area {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  color: var(--gc-text);
+  background: transparent;
+}
+
+.gc-group-attendance {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gc-attendance-report-heading {
+  margin: 0 0 20px;
+  padding: 0 0 17px;
+  border-bottom: 1px solid #e8eee9;
+  background: transparent;
+}
+
+.gc-report-brand {
+  display: block;
+  margin-bottom: 7px;
+  color: #64736a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.gc-attendance-report-heading h1 {
+  margin: 0;
+  color: #1d3b2b;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.18;
+}
+
+.gc-attendance-report-heading h2 {
+  margin: 5px 0 2px;
+  color: #2b4133;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.gc-attendance-report-heading p {
+  margin: 2px 0;
+  color: #829087;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.gc-attendance-actions {
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.gc-attendance-actions .gc-btn {
+  min-height: 42px;
+  padding: 10px 16px;
+}
+
+/* Attendance toolbar */
+.gc-attendance-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 20px 0 16px;
+}
+
+.gc-attendance-toolbar .gc-card-title {
+  font-size: 16px;
+}
+
+.gc-attendance-subtitle {
+  margin: 5px 0 0;
+  color: var(--gc-muted);
+  font-size: 12px;
 }
 
 .gc-attendance-month {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 8px 12px;
-  border: 1px solid #e2eae3;
-  border-radius: 12px;
-  background: #f8faf8;
-}
-
-.gc-attendance-month strong {
-  min-width: 145px;
-  text-align: center;
-  color: #183629;
-  font-size: 14px;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--gc-border);
+  border-radius: 11px;
+  background: #fff;
 }
 
 .gc-attendance-month button {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 35px;
+  height: 35px;
   border: 0;
   border-radius: 8px;
-  background: #eaf1eb;
-  color: #23613e;
+  background: #edf5ef;
+  color: #245c3b;
   cursor: pointer;
+  transition: .2s ease;
 }
 
 .gc-attendance-month button:hover {
-  background: #dceade;
+  background: #dceee1;
 }
 
-/* =====================================================
-   SUMMARY FOR PRINT
-===================================================== */
-
-.gc-print-summary {
-  display: none;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin: 15px 0 22px;
-}
-
-.gc-print-summary div {
-  padding: 12px;
+.gc-attendance-month strong {
+  min-width: 125px;
+  color: #203d2d;
+  font-size: 13px;
+  font-weight: 800;
   text-align: center;
-  border: 1px solid #e2eae3;
-  border-radius: 10px;
 }
 
-.gc-print-summary strong,
-.gc-print-summary span {
-  display: block;
+/* Signature overview */
+.gc-signature-overview {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 13px;
+  margin: 20px 0;
+}
+
+.gc-signature-overview > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 78px;
+  padding: 15px;
+  border: 1px solid #e9eee9;
+  border-radius: 14px;
+  background: linear-gradient(145deg,#fff,#f7faf7);
+}
+
+.gc-signature-overview-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+
+.gc-signature-overview-icon.pending {
+  background: #fff4dc;
+  color: #a36b16;
+}
+
+.gc-signature-overview-icon.authorized {
+  background: #e9f2ff;
+  color: #2764a1;
+}
+
+.gc-signature-overview-icon.signed {
+  background: #e5f6eb;
+  color: #16804b;
+}
+
+.gc-signature-overview > div > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.gc-signature-overview strong {
+  color: var(--gc-text);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.gc-signature-overview > div > div > span {
+  color: #7c8b80;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* Print summary */
+.gc-print-summary {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.gc-print-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--gc-border);
+  border-radius: 11px;
+  background: #f8fbf8;
 }
 
 .gc-print-summary strong {
-  color: #183629;
-  font-size: 20px;
+  color: var(--gc-green);
+  font-size: 21px;
+  font-weight: 850;
 }
 
 .gc-print-summary span {
-  margin-top: 4px;
-  color: #647568;
+  color: var(--gc-muted);
   font-size: 11px;
 }
 
-/* =====================================================
-   LEGEND
-===================================================== */
-
+/* Attendance legend */
 .gc-attendance-legend {
   display: flex;
   align-items: center;
-  gap: 22px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
-  padding: 13px 15px;
-  border-radius: 10px;
+  gap: 18px;
+  min-height: 44px;
+  margin: 0 0 18px;
+  padding: 9px 14px;
+  border: 1px solid #edf1ed;
+  border-radius: 11px;
   background: #f6f9f6;
+  color: #65736a;
+  font-size: 11px;
 }
 
-.gc-attendance-legend span {
+.gc-attendance-legend > span {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #526357;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.gc-attendance-present {
-  color: #21864b;
-}
-
-.gc-attendance-absent {
-  color: #d94b4b;
-}
-
-.gc-attendance-unrecorded {
-  color: #a4afa7;
-}
-
-/* =====================================================
-   ATTENDANCE TABLE
-===================================================== */
-
-.gc-attendance-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid #e4ebe5;
-  border-radius: 12px;
-  scrollbar-width: thin;
-}
-
-.gc-attendance-table {
-  width: max-content;
-  min-width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 12px;
-}
-
-.gc-attendance-table th,
-.gc-attendance-table td {
-  padding: 12px 9px;
-  border-bottom: 1px solid #edf1ed;
-  border-right: 1px solid #edf1ed;
-  text-align: center;
   white-space: nowrap;
 }
 
+.gc-attendance-present {
+  color: #218353;
+}
+
+.gc-attendance-absent {
+  color: #d65b5b;
+}
+
+.gc-attendance-unrecorded {
+  color: #a7b0aa;
+}
+
+/* Attendance table */
+.gc-attendance-table-wrap {
+  width: 100%;
+  overflow: auto;
+  border: 1px solid #e3eae4;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(27, 65, 40, .025);
+  scrollbar-width: thin;
+  scrollbar-color: #cbd9ce #f5f8f5;
+}
+
+.gc-attendance-table {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+  font-size: 12px;
+}
+
 .gc-attendance-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: #f1f6f1;
-  color: #496052;
-  font-weight: 700;
+  height: 58px;
+  padding: 8px 7px;
+  border-right: 1px solid #e8eee9;
+  border-bottom: 1px solid #e5ece6;
+  background: #f0f6f1;
+  color: #52665a;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.gc-attendance-table thead th:first-child,
+.gc-attendance-table tbody td:first-child {
+  min-width: 180px;
+  padding-left: 14px;
+  text-align: left;
+}
+
+.gc-attendance-table thead th:nth-child(2),
+.gc-attendance-table tbody td:nth-child(2) {
+  min-width: 65px;
+  text-align: center;
+}
+
+.gc-attendance-table .gc-attendance-day-heading span,
+.gc-attendance-table .gc-attendance-day-heading small {
+  display: block;
+}
+
+.gc-attendance-table .gc-attendance-day-heading span {
+  color: #263f30;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.gc-attendance-table .gc-attendance-day-heading small {
+  margin-top: 4px;
+  color: #89968d;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.gc-attendance-table tbody td {
+  height: 48px;
+  padding: 7px 6px;
+  border-right: 1px solid #edf1ed;
+  border-bottom: 1px solid #e9eeea;
+  background: #fff;
+  color: #40584a;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.gc-attendance-table tbody td:last-child,
+.gc-attendance-table thead th:last-child {
+  border-right: 0;
 }
 
 .gc-attendance-table tbody tr:last-child td {
   border-bottom: 0;
 }
 
-.gc-attendance-table tbody tr:hover {
+.gc-attendance-table tbody tr:hover td {
   background: #f8fbf8;
 }
 
-.gc-attendance-table th:last-child,
-.gc-attendance-table td:last-child {
-  border-right: 0;
+.gc-attendance-table .gc-attendance-employee {
+  min-width: 180px;
+  color: #244b34;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
 }
 
-.gc-attendance-employee-heading,
-.gc-attendance-employee {
-  position: sticky;
-  left: 0;
-  z-index: 3;
-  min-width: 190px;
-  max-width: 230px;
-  text-align: left !important;
-  background: #fff;
-}
-
-.gc-attendance-employee-heading {
-  z-index: 4 !important;
-  background: #f1f6f1 !important;
-}
-
-.gc-attendance-employee strong {
-  display: block;
-  overflow: hidden;
-  color: #183629;
-  font-size: 13px;
-  text-overflow: ellipsis;
-}
-
-.gc-attendance-day-heading {
-  min-width: 43px;
-}
-
-.gc-attendance-day-heading span,
-.gc-attendance-day-heading small {
-  display: block;
-}
-
-.gc-attendance-day-heading span {
-  color: #183629;
-  font-size: 13px;
-}
-
-.gc-attendance-day-heading small {
-  margin-top: 3px;
-  color: #89968c;
-  font-size: 10px;
-  font-weight: 500;
+.gc-attendance-table .gc-attendance-employee strong {
+  color: #244b34;
+  font-weight: 750;
 }
 
 .gc-attendance-cell {
-  min-width: 43px;
-}
-
-.gc-attendance-cell svg {
-  display: block;
-  margin: 0 auto;
+  min-width: 34px;
 }
 
 .gc-print-status {
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
+  min-width: 24px;
+}
+
+.gc-print-status svg {
+  width: 17px;
+  height: 17px;
 }
 
 .gc-print-status small {
   display: none;
-  font-size: 8px;
+  font-size: 9px;
 }
 
-.gc-attendance-footnote {
+.gc-print-status.present {
+  color: #218353;
+}
+
+.gc-print-status.absent {
+  color: #d65b5b;
+}
+
+.gc-print-status.unrecorded {
+  color: #a7b0aa;
+}
+
+/* Signature column */
+.gc-signature-heading,
+.gc-signature-cell {
+  min-width: 145px;
+}
+
+.gc-signature-status-cell {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 16px;
-  color: #7a887e;
-  font-size: 12px;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 125px;
 }
 
+.gc-signature-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.gc-signature-badge svg {
+  width: 13px;
+  height: 13px;
+}
+
+.gc-signature-badge.pending {
+  background: #fff1d2;
+  color: #96600d;
+}
+
+.gc-signature-badge.authorized {
+  background: #e6f0ff;
+  color: #245c98;
+}
+
+.gc-signature-badge.signed {
+  background: #e4f5e9;
+  color: #147746;
+}
+
+.gc-signature-badge.missing {
+  background: #edf0ed;
+  color: #737d75;
+}
+
+.gc-signature-hint {
+  color: #89958c;
+  font-size: 10px;
+  text-align: center;
+}
+
+.gc-signature-image {
+  display: block;
+  width: 105px;
+  height: 42px;
+  padding: 4px;
+  border: 1px solid #e8ece8;
+  border-radius: 7px;
+  background: #fff;
+  object-fit: contain;
+}
+
+/* Attendance error */
 .gc-attendance-error {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 14px 0;
-  padding: 13px 15px;
-  border: 1px solid #f0caca;
-  border-radius: 10px;
-  background: #fff5f5;
-  color: #a52e2e;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 15px 0;
+  padding: 15px;
+  border: 1px solid #f0d2d2;
+  border-radius: 11px;
+  background: #fff4f4;
+  color: #a93636;
+}
+
+.gc-attendance-error strong {
   font-size: 13px;
 }
 
 .gc-attendance-error p {
   margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Attendance footer */
+.gc-attendance-footnote {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #edf1ed;
+  color: #849087;
+  font-size: 10px;
+}
+
+/* Signature details */
+.gc-signature-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.gc-signature-detail-person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  border-radius: 12px;
+  background: #f3f8f4;
+}
+
+.gc-signature-detail-person > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+}
+
+.gc-signature-detail-person strong {
+  color: #19432c;
+  font-size: 16px;
+}
+
+.gc-signature-detail-person > div span {
+  color: #819087;
+  font-size: 12px;
+}
+
+.gc-signature-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+
+.gc-signature-detail-grid > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid #e9eee9;
+  border-radius: 11px;
+}
+
+.gc-signature-detail-grid span {
+  color: #819087;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gc-signature-detail-grid strong {
+  color: #294d37;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.gc-signature-detail-image {
+  padding: 16px;
+  border: 1px solid var(--gc-border);
+  border-radius: 13px;
+  text-align: center;
+}
+
+.gc-signature-detail-image p {
+  margin: 0 0 12px;
+  color: #52665a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gc-signature-detail-image img {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: 120px;
+  margin: 0 auto;
+  background: #fff;
+  object-fit: contain;
+}
+
+.gc-signature-detail-image span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: #16804b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gc-signature-not-signed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 25px 15px;
+  border-radius: 13px;
+  background: #f8faf8;
+  color: #8a9a8f;
+  text-align: center;
+}
+
+.gc-signature-not-signed svg {
+  width: 30px;
+  height: 30px;
+}
+
+.gc-signature-not-signed strong {
+  color: #385b43;
+}
+
+.gc-signature-not-signed p {
+  margin: 0;
+  color: #839087;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Modals */
+.gc-modal-overlay {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(12,35,21,.52);
+  backdrop-filter: blur(4px);
+}
+
+.gc-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid #e3ece4;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0,0,0,.18);
+}
+
+.gc-modal--large {
+  max-width: 760px;
+}
+
+.gc-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 19px 21px;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.gc-modal-header h2 {
+  margin: 0;
+  color: var(--gc-text);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.gc-modal-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: #f2f6f2;
+  color: #627568;
+  cursor: pointer;
+}
+
+.gc-modal-close:hover {
+  background: #e5efe7;
+  color: var(--gc-green);
+}
+
+.gc-modal-body {
+  padding: 21px;
+}
+
+.gc-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 15px 21px;
+  border-top: 1px solid #edf1ed;
+  background: #fbfdfb;
+}
+
+.gc-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 15px;
+}
+
+.gc-form-field label {
+  color: #52685a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gc-form-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fff1f1;
+  color: #b53c3c;
+  font-size: 12px;
+}
+
+.gc-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+/* Feedback */
+.gc-feedback {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 15px;
+  padding: 12px 14px;
+  border: 1px solid #d9e9dc;
+  border-radius: 10px;
+  background: #eef8f0;
+  color: #28623b;
+  font-size: 12px;
+}
+
+.gc-feedback.error {
+  border-color: #f0d2d2;
+  background: #fff1f1;
+  color: #b53c3c;
+}
+
+.gc-feedback.warning {
+  border-color: #f0e2bd;
+  background: #fff9e9;
+  color: #946c19;
+}
+
+/* Loading and empty states — matching JSX gc-state */
+.gc-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 180px;
+  padding: 25px;
+  color: #91a096;
+  text-align: center;
+}
+
+.gc-state p {
+  margin: 0;
+  color: #718078;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gc-state svg {
+  color: #7f9a86;
 }
 
 .gc-attendance-spin {
-  animation: gc-attendance-rotation 1s linear infinite;
+  animation: gc-spin .8s linear infinite;
 }
 
-@keyframes gc-attendance-rotation {
-  to {
-    transform: rotate(360deg);
+@keyframes gc-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* General tables */
+.gc-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--gc-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.gc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.gc-table th {
+  padding: 13px;
+  background: #f2f7f3;
+  color: #52685a;
+  font-size: 11px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.gc-table td {
+  padding: 13px;
+  border-top: 1px solid #edf1ed;
+  color: #435b4a;
+}
+
+.gc-table tbody tr:hover {
+  background: #f8fbf8;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .gc-page {
+    padding: 19px;
+  }
+
+  .gc-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .gc-group-cards {
+    grid-template-columns: repeat(auto-fill,minmax(240px,1fr));
+  }
+
+  .gc-print-summary {
+    grid-template-columns: repeat(3,minmax(0,1fr));
   }
 }
 
-/* =====================================================
-   TABLET
-===================================================== */
-
+/* Mobile */
 @media (max-width: 768px) {
-  .gc-location-list {
-    gap: 18px;
-    margin-top: 18px;
+  .gc-page {
+    padding: 14px;
   }
 
-  .gc-group-attendance {
-    padding: 16px;
+  .gc-page-header,
+  .gc-attendance-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
-  .gc-attendance-report-heading h1 {
-    font-size: 26px;
+  .gc-page-header h1 {
+    font-size: 21px;
+  }
+
+  .gc-page-header-actions,
+  .gc-actions {
+    width: 100%;
+  }
+
+  .gc-page-header-actions .gc-btn,
+  .gc-actions .gc-btn {
+    flex: 1;
+  }
+
+  .gc-card {
+    padding: 15px;
+    border-radius: 13px;
+  }
+
+  .gc-group-cards {
+    grid-template-columns: repeat(auto-fill,minmax(230px,1fr));
+    gap: 12px;
+  }
+
+  .gc-signature-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .gc-location-card > .gc-card-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .gc-location-card > .gc-card-head .gc-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .gc-signature-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gc-attendance-actions {
+    width: 100%;
+  }
+
+  .gc-attendance-actions .gc-btn {
+    flex: 1;
   }
 
   .gc-attendance-toolbar {
@@ -421,201 +1439,201 @@
     justify-content: space-between;
   }
 
+  .gc-attendance-month strong {
+    flex: 1;
+  }
+
   .gc-attendance-legend {
     gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
   }
 
   .gc-attendance-table {
-    font-size: 11px;
-  }
-
-  .gc-attendance-employee-heading,
-  .gc-attendance-employee {
-    min-width: 150px;
-  }
-
-  .gc-attendance-table th,
-  .gc-attendance-table td {
-    padding: 10px 7px;
-  }
-
-  .gc-group-actions {
-    justify-content: flex-start;
-  }
-
-  .gc-attendance-footnote {
-    flex-direction: column;
-  }
-
-  .gc-attendance-actions {
-    justify-content: stretch;
-  }
-
-  .gc-attendance-actions .gc-btn {
-    flex: 1;
-  }
-}
-
-/* =====================================================
-   MOBILE
-===================================================== */
-
-@media (max-width: 480px) {
-  .gc-location-list {
-    gap: 14px;
-    margin-top: 14px;
-  }
-
-  .gc-group-actions {
-    width: 100%;
-  }
-
-  .gc-group-actions .gc-btn {
-    flex: 1;
-    justify-content: center;
-  }
-
-  .gc-attendance-month strong {
-    min-width: 120px;
-    font-size: 13px;
+    min-width: 1000px;
   }
 
   .gc-print-summary {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .gc-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .gc-modal {
+    max-height: 92vh;
+    border-radius: 18px 18px 0 0;
   }
 }
 
-/* =====================================================
-   PRINT REPORT
-===================================================== */
+/* Small phones */
+@media (max-width: 480px) {
+  .gc-page {
+    padding: 11px;
+  }
 
+  .gc-page-header h1 {
+    font-size: 19px;
+  }
+
+  .gc-stats {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .gc-stat {
+    min-height: 68px;
+    padding: 12px;
+  }
+
+  .gc-stat-value {
+    font-size: 21px;
+  }
+
+  .gc-group-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .gc-group-card {
+    border-radius: 13px;
+  }
+
+  .gc-group-card-actions {
+    padding: 12px;
+  }
+
+  .gc-signature-detail-person {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .gc-signature-overview > div {
+    padding: 12px;
+  }
+
+  .gc-print-summary {
+    gap: 8px;
+  }
+
+  .gc-print-summary > div {
+    min-height: 65px;
+    padding: 10px;
+  }
+
+  .gc-print-summary strong {
+    font-size: 19px;
+  }
+
+  .gc-attendance-report-heading h1 {
+    font-size: 22px;
+  }
+
+  .gc-attendance-report-heading h2 {
+    font-size: 15px;
+  }
+
+  .gc-attendance-actions .gc-btn {
+    min-height: 39px;
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .gc-attendance-legend {
+    font-size: 10px;
+  }
+
+  .gc-btn {
+    min-height: 37px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .gc-modal-body {
+    padding: 16px;
+  }
+}
+
+/* Print */
 @media print {
   @page {
     size: landscape;
     margin: 10mm;
   }
 
-  body * {
-    visibility: hidden !important;
-  }
-
-  .gc-attendance-print-area,
-  .gc-attendance-print-area * {
-    visibility: visible !important;
-  }
-
-  .gc-attendance-print-area {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
+  body {
     background: #fff !important;
   }
 
-  .gc-no-print {
+  .gc-no-print,
+  .gc-attendance-actions,
+  .gc-attendance-month,
+  .gc-signature-overview,
+  .gc-signature-status-cell button,
+  .gc-page-header-actions,
+  .gc-modal-overlay {
     display: none !important;
   }
 
-  .gc-group-attendance {
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    width: 100% !important;
+  .gc-page,
+  .gc-attendance-print-area {
+    width: 100%;
+    padding: 0;
+    background: #fff !important;
   }
 
-  .gc-attendance-report-heading {
-    display: block !important;
-    text-align: center !important;
-    padding: 10px 0 15px !important;
-    margin-bottom: 12px !important;
-    border-bottom: 2px solid #183629 !important;
-  }
-
-  .gc-attendance-report-heading h1 {
-    font-size: 25px !important;
-    color: #183629 !important;
-  }
-
-  .gc-attendance-report-heading h2 {
-    font-size: 14px !important;
-  }
-
-  .gc-attendance-report-heading p {
-    font-size: 13px !important;
-  }
-
-  .gc-print-summary {
-    display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
-    margin: 10px 0 15px !important;
-  }
-
-  .gc-attendance-table-wrap {
+  .gc-attendance-table-wrap,
+  .gc-table-wrap {
     overflow: visible !important;
-    border: 1px solid #cbd5cd !important;
-    border-radius: 0 !important;
+    border: 0;
   }
 
   .gc-attendance-table {
-    width: 100% !important;
-    min-width: 0 !important;
-    table-layout: auto !important;
-    font-size: 8px !important;
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    font-size: 7px;
   }
 
   .gc-attendance-table th,
   .gc-attendance-table td {
-    padding: 5px 3px !important;
-    border: 1px solid #dce3dd !important;
-    color: #183629 !important;
-  }
-
-  .gc-attendance-table thead th {
-    position: static !important;
-    background: #eaf1eb !important;
-  }
-
-  .gc-attendance-employee-heading,
-  .gc-attendance-employee {
-    position: static !important;
-    min-width: 100px !important;
-    background: #fff !important;
-  }
-
-  .gc-attendance-employee strong {
-    font-size: 9px !important;
-    white-space: normal !important;
-  }
-
-  .gc-attendance-day-heading {
-    min-width: 0 !important;
+    padding: 3px !important;
+    border: 1px solid #bbb !important;
+    color: #111 !important;
   }
 
   .gc-print-status small {
-    display: block !important;
+    display: none;
   }
 
-  .gc-attendance-present {
-    color: #21864b !important;
+  .gc-signature-image {
+    max-width: 75px;
+    height: 30px;
   }
 
-  .gc-attendance-absent {
-    color: #d94b4b !important;
+  .gc-card {
+    border: 0 !important;
+    box-shadow: none !important;
   }
 
-  .gc-attendance-unrecorded {
-    color: #9aa49c !important;
+  .gc-attendance-report-heading {
+    padding: 0 0 12px;
+    border: 0;
+    background: #fff;
+    text-align: center;
   }
 
-  .gc-attendance-footnote {
-    margin-top: 12px !important;
-    font-size: 9px !important;
+  .gc-attendance-report-heading h1 {
+    font-size: 22px;
   }
 
-  .gc-attendance-table tr {
-    break-inside: avoid !important;
+  .gc-print-summary {
+    display: grid !important;
+    grid-template-columns: repeat(5,1fr);
+  }
+
+  .gc-group-card {
+    break-inside: avoid;
   }
 }

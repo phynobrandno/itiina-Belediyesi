@@ -793,3 +793,54 @@
 .personel-layout button:disabled {
   cursor: not-allowed;
 }
+
+/* =====================================================
+   ADMIN SUPERVISORS — FIX STATISTICS FLEX LAYOUT
+===================================================== */
+
+.admin-supervisors-page .supervisor-stats {
+  display: flex !important;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  width: 100%;
+  gap: 20px;
+}
+
+.admin-supervisors-page .supervisor-stat-card {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  width: auto;
+  max-width: none;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .admin-supervisors-page .supervisor-stats {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .admin-supervisors-page .supervisor-stat-card {
+    flex: 1 1 calc(50% - 12px);
+    min-width: 180px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .admin-supervisors-page .supervisor-stats {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-supervisors-page .supervisor-stat-card {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+}

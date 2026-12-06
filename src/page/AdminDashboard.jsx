@@ -19,6 +19,9 @@ import {
   MapPin,
   ClipboardCheck,
   AlertCircle,
+  X,
+  Eye,
+  Layers,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
@@ -104,16 +107,12 @@ const EMPTY_DASHBOARD = {
 };
 
 // =====================================================
-// OPTIMISED DASHBOARD DATA FETCHING
+// DASHBOARD DATA
 // =====================================================
 
 async function fetchAdminDashboard(month, today) {
   const monthStart = getMonthStart(month);
   const nextMonthStart = getNextMonthStart(month);
-
-  // Fetch independent data simultaneously.
-  // Attendance month totals use COUNT instead of downloading
-  // every attendance record.
 
   const [
     supervisorsResult,
@@ -162,8 +161,6 @@ async function fetchAdminDashboard(month, today) {
       .lt("work_date", nextMonthStart),
   ]);
 
-  // Check all requests.
-
   const results = [
     supervisorsResult,
     groupsResult,
@@ -183,10 +180,6 @@ async function fetchAdminDashboard(month, today) {
   const groups = groupsResult.data || [];
   const workers = workersResult.data || [];
   const todayAttendance = todayAttendanceResult.data || [];
-
-  // =====================================================
-  // BUILD LOOKUP MAPS
-  // =====================================================
 
   const supervisorMap = new Map(
     supervisors.map((person) => [
@@ -208,10 +201,6 @@ async function fetchAdminDashboard(month, today) {
       );
     }
   }
-
-  // =====================================================
-  // CALCULATE TODAY'S ATTENDANCE
-  // =====================================================
 
   let presentToday = 0;
   let absentToday = 0;
@@ -239,10 +228,6 @@ async function fetchAdminDashboard(month, today) {
     }
   }
 
-  // =====================================================
-  // BUILD GROUP INFORMATION
-  // =====================================================
-
   const groupsWithDetails = groups.map((group) => ({
     ...group,
 
@@ -259,10 +244,8 @@ async function fetchAdminDashboard(month, today) {
     supervisors,
     groups: groupsWithDetails,
     workers,
-
     presentToday,
     absentToday,
-
     monthPresent: monthPresentResult.count || 0,
     monthAbsent: monthAbsentResult.count || 0,
   };
@@ -310,13 +293,361 @@ function QuickAction({ to, icon: Icon, children, primary }) {
 }
 
 // =====================================================
+// GROUP DIRECTORY POPUP
+// =====================================================
+
+function GroupDirectoryModal({ groups, onClose }) {
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 9999,
+        background: "rgba(10, 30, 20, 0.55)",
+        backdropFilter: "blur(5px)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "20px",
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gc-group-directory-title"
+        style={{
+          width: "100%",
+          maxWidth: "720px",
+          maxHeight: "85vh",
+          overflow: "hidden",
+          background: "#ffffff",
+          borderRadius: "20px",
+          boxShadow: "0 25px 80px rgba(0,0,0,0.2)",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {/* POPUP HEADER */}
+
+        <div
+          style={{
+            padding: "22px 24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderBottom: "1px solid #e8eee9",
+            gap: "15px",
+          }}
+        >
+          <div style={{ display: "flex", gap: "13px", alignItems: "center" }}>
+            <div
+              style={{
+                width: "44px",
+                height: "44px",
+                borderRadius: "13px",
+                background: "#e8f4ec",
+                color: "#17613e",
+                display: "grid",
+                placeItems: "center",
+                flexShrink: 0,
+              }}
+            >
+              <Layers size={23} />
+            </div>
+
+            <div>
+              <h2
+                id="gc-group-directory-title"
+                style={{
+                  margin: 0,
+                  fontSize: "19px",
+                  color: "#173d2b",
+                }}
+              >
+                Group Directory
+              </h2>
+
+              <p
+                style={{
+                  margin: "5px 0 0",
+                  color: "#829087",
+                  fontSize: "13px",
+                }}
+              >
+                {groups.length} registered groups
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close group directory"
+            style={{
+              width: "38px",
+              height: "38px",
+              border: "1px solid #e5ebe6",
+              borderRadius: "10px",
+              background: "#fff",
+              color: "#52645a",
+              display: "grid",
+              placeItems: "center",
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
+          >
+            <X size={19} />
+          </button>
+        </div>
+
+        {/* GROUP LIST */}
+
+        <div
+          style={{
+            padding: "20px 24px",
+            overflowY: "auto",
+          }}
+        >
+          {groups.length === 0 ? (
+            <div
+              style={{
+                textAlign: "center",
+                padding: "45px 15px",
+                color: "#829087",
+              }}
+            >
+              <Users
+                size={35}
+                style={{ marginBottom: "12px", color: "#a9b9ae" }}
+              />
+
+              <h3 style={{ margin: "0 0 7px", color: "#294d39" }}>
+                No groups yet
+              </h3>
+
+              <p style={{ margin: 0, fontSize: "13px" }}>
+                Create your first group to see it here.
+              </p>
+            </div>
+          ) : (
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+                gap: "13px",
+              }}
+            >
+              {groups.map((group) => (
+                <div
+                  key={group.id}
+                  style={{
+                    border: "1px solid #e5eee7",
+                    borderRadius: "14px",
+                    padding: "17px",
+                    background: "#fbfdfb",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      justifyContent: "space-between",
+                      gap: "10px",
+                    }}
+                  >
+                    <div style={{ display: "flex", gap: "10px" }}>
+                      <div
+                        style={{
+                          width: "36px",
+                          height: "36px",
+                          borderRadius: "10px",
+                          background: "#e8f4ec",
+                          color: "#17613e",
+                          display: "grid",
+                          placeItems: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Users size={18} />
+                      </div>
+
+                      <div>
+                        <h3
+                          style={{
+                            margin: "2px 0 5px",
+                            fontSize: "15px",
+                            color: "#19442f",
+                          }}
+                        >
+                          {group.name}
+                        </h3>
+
+                        <span
+                          style={{
+                            fontSize: "12px",
+                            color: "#849188",
+                          }}
+                        >
+                          {group.supervisor || "No supervisor assigned"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: "9px",
+                      marginTop: "17px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        background: "#f0f5f1",
+                        borderRadius: "9px",
+                        padding: "10px",
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "11px",
+                          color: "#849188",
+                        }}
+                      >
+                        Employees
+                      </span>
+
+                      <strong
+                        style={{
+                          display: "block",
+                          marginTop: "3px",
+                          fontSize: "18px",
+                          color: "#19442f",
+                        }}
+                      >
+                        {group.workers}
+                      </strong>
+                    </div>
+
+                    <div
+                      style={{
+                        background: "#edf7ef",
+                        borderRadius: "9px",
+                        padding: "10px",
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "11px",
+                          color: "#849188",
+                        }}
+                      >
+                        Present today
+                      </span>
+
+                      <strong
+                        style={{
+                          display: "block",
+                          marginTop: "3px",
+                          fontSize: "18px",
+                          color: "#168047",
+                        }}
+                      >
+                        {group.presentToday}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <Link
+                    to="/admin?page=groups"
+                    onClick={onClose}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "7px",
+                      width: "100%",
+                      marginTop: "13px",
+                      padding: "10px",
+                      borderRadius: "9px",
+                      background: "#17613e",
+                      color: "#fff",
+                      textDecoration: "none",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    <Eye size={15} />
+                    Manage group
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* POPUP FOOTER */}
+
+        <div
+          style={{
+            padding: "15px 24px",
+            borderTop: "1px solid #e8eee9",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
+          <span style={{ fontSize: "12px", color: "#849188" }}>
+            Group information from your database
+          </span>
+
+          <Link
+            to="/admin?page=groups"
+            onClick={onClose}
+            className="gc-btn gc-btn--primary"
+          >
+            <Layers size={16} />
+            Manage all groups
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// =====================================================
 // ADMIN HOME
 // =====================================================
 
 function AdminHome({ month }) {
   const today = getLocalDate();
 
-  // React Query handles caching and refetching.
+  const [groupsModalOpen, setGroupsModalOpen] = useState(false);
 
   const {
     data,
@@ -353,9 +684,6 @@ function AdminHome({ month }) {
     dashboard.monthPresent,
     dashboard.monthAbsent,
   ]);
-
-  // Initial loading only.
-  // Background refresh keeps existing data visible.
 
   if (isLoading) {
     return (
@@ -516,95 +844,246 @@ function AdminHome({ month }) {
       {/* GROUPS AND QUICK ACTIONS */}
 
       <div className="gc-grid">
-        <section className="gc-card">
-          <div className="gc-card-head">
-            <h2 className="gc-card-title">
-              <Users />
-              Groups overview
-            </h2>
+        {/* LEFT COLUMN */}
 
-            <Link
-              to="/admin?page=groups&new=1"
-              className="gc-btn gc-btn--primary"
-            >
-              <Plus />
-              Create group
-            </Link>
-          </div>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "20px",
+            minWidth: 0,
+          }}
+        >
+          {/* EXISTING GROUPS OVERVIEW */}
 
-          <div className="gc-table-wrap">
-            <table className="gc-table">
-              <thead>
-                <tr>
-                  <th>Group</th>
-                  <th>Supervisor</th>
-                  <th className="gc-center">Workers</th>
-                  <th className="gc-center">Present today</th>
-                  <th className="gc-right">Action</th>
-                </tr>
-              </thead>
+          <section className="gc-card">
+            <div className="gc-card-head">
+              <h2 className="gc-card-title">
+                <Users />
+                Groups overview
+              </h2>
 
-              <tbody>
-                {dashboard.groups.map((group) => (
-                  <tr key={group.id}>
-                    <td
-                      data-label="Group"
-                      className="gc-group-name"
-                    >
-                      {group.name}
-                    </td>
+              <Link
+                to="/admin?page=groups&new=1"
+                className="gc-btn gc-btn--primary"
+              >
+                <Plus />
+                Create group
+              </Link>
+            </div>
 
-                    <td data-label="Supervisor">
-                      {group.supervisor || (
-                        <span className="gc-badge">
-                          Unassigned
-                        </span>
-                      )}
-                    </td>
-
-                    <td
-                      data-label="Workers"
-                      className="gc-center"
-                    >
-                      {group.workers}
-                    </td>
-
-                    <td
-                      data-label="Present today"
-                      className="gc-center"
-                    >
-                      {group.supervisor
-                        ? `${group.presentToday} / ${group.workers}`
-                        : "–"}
-                    </td>
-
-                    <td
-                      data-label="Action"
-                      className="gc-right"
-                    >
-                      <Link
-                        to="/admin?page=groups"
-                        className="gc-link-btn"
-                      >
-                        View
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-
-                {dashboard.groups.length === 0 && (
+            <div className="gc-table-wrap">
+              <table className="gc-table">
+                <thead>
                   <tr>
-                    <td colSpan="5">
-                      <div className="gc-home-empty">
-                        No groups have been created yet.
-                      </div>
-                    </td>
+                    <th>Group</th>
+                    <th>Supervisor</th>
+                    <th className="gc-center">Workers</th>
+                    <th className="gc-center">Present today</th>
+                    <th className="gc-right">Action</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                </thead>
+
+                <tbody>
+                  {dashboard.groups.map((group) => (
+                    <tr key={group.id}>
+                      <td
+                        data-label="Group"
+                        className="gc-group-name"
+                      >
+                        {group.name}
+                      </td>
+
+                      <td data-label="Supervisor">
+                        {group.supervisor ? (
+                          <span
+                            className="notranslate"
+                            translate="no"
+                          >
+                            {group.supervisor}
+                          </span>
+                        ) : (
+                          <span className="gc-badge">
+                            Unassigned
+                          </span>
+                        )}
+                      </td>
+
+                      <td
+                        data-label="Workers"
+                        className="gc-center"
+                      >
+                        {group.workers}
+                      </td>
+
+                      <td
+                        data-label="Present today"
+                        className="gc-center"
+                      >
+                        {group.supervisor
+                          ? `${group.presentToday} / ${group.workers}`
+                          : "–"}
+                      </td>
+
+                      <td
+                        data-label="Action"
+                        className="gc-right"
+                      >
+                        <Link
+                          to="/admin?page=groups"
+                          className="gc-link-btn"
+                        >
+                          View
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {dashboard.groups.length === 0 && (
+                    <tr>
+                      <td colSpan="5">
+                        <div className="gc-home-empty">
+                          No groups have been created yet.
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* NEW GROUP DIRECTORY CARD */}
+
+          <section
+            className="gc-card"
+            style={{
+              padding: "23px",
+              overflow: "hidden",
+              position: "relative",
+              background:
+                "linear-gradient(135deg, #ffffff 0%, #f0f7f1 100%)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "15px",
+                flexWrap: "wrap",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "13px",
+                }}
+              >
+                <div
+                  style={{
+                    width: "48px",
+                    height: "48px",
+                    borderRadius: "14px",
+                    background: "#e4f2e8",
+                    color: "#17613e",
+                    display: "grid",
+                    placeItems: "center",
+                  }}
+                >
+                  <Layers size={24} />
+                </div>
+
+                <div>
+                  <h2
+                    style={{
+                      margin: 0,
+                      fontSize: "17px",
+                      color: "#19442f",
+                    }}
+                  >
+                    Group Directory
+                  </h2>
+
+                  <p
+                    style={{
+                      margin: "5px 0 0",
+                      fontSize: "13px",
+                      color: "#849188",
+                    }}
+                  >
+                    View and access all registered groups.
+                  </p>
+                </div>
+              </div>
+
+              <span
+                style={{
+                  padding: "7px 12px",
+                  borderRadius: "20px",
+                  background: "#e6f3e9",
+                  color: "#17613e",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                }}
+              >
+                {dashboard.groups.length} Groups
+              </span>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "15px",
+                flexWrap: "wrap",
+                marginTop: "22px",
+                paddingTop: "17px",
+                borderTop: "1px solid #e3ece5",
+              }}
+            >
+              <div>
+                <strong
+                  style={{
+                    display: "block",
+                    color: "#294d39",
+                    fontSize: "14px",
+                  }}
+                >
+                  All your groups in one place
+                </strong>
+
+                <span
+                  style={{
+                    display: "block",
+                    marginTop: "5px",
+                    fontSize: "12px",
+                    color: "#849188",
+                  }}
+                >
+                  Open the directory to see group details.
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setGroupsModalOpen(true)}
+                className="gc-btn gc-btn--primary"
+                style={{
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "9px",
+                }}
+              >
+                <Eye size={17} />
+                View all groups
+              </button>
+            </div>
+          </section>
+        </div>
 
         {/* SIDE COLUMN */}
 
@@ -691,6 +1170,15 @@ function AdminHome({ month }) {
         </div>
       </div>
 
+      {/* GROUP DIRECTORY POPUP */}
+
+      {groupsModalOpen && (
+        <GroupDirectoryModal
+          groups={dashboard.groups}
+          onClose={() => setGroupsModalOpen(false)}
+        />
+      )}
+
       {/* FOOTER INFORMATION */}
 
       <div className="gc-home-bottom">
@@ -769,8 +1257,6 @@ export default function AdminDashboard() {
 
     const loadAdmin = async () => {
       try {
-        // Get the authenticated user once.
-
         const {
           data: { user: currentUser },
           error: authError,
@@ -794,9 +1280,6 @@ export default function AdminDashboard() {
           full_name:
             currentUser.user_metadata?.full_name || "Admin",
         };
-
-        // Fetch profile directly using the authenticated ID.
-        // Avoid calling getUser() a second time.
 
         try {
           const { data: fetchedProfile, error } = await supabase
