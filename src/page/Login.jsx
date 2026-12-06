@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+import LanguageSwitcher from "../component/LanguageSwitcher.jsx";
 import "./Login.css";
 
 function Login({ defaultRole = "supervisor" }) {
   const navigate = useNavigate();
-
   const activeTab = defaultRole;
 
   const [isRegistering, setIsRegistering] = useState(false);
@@ -35,7 +35,6 @@ function Login({ defaultRole = "supervisor" }) {
     setSuccess("");
   };
 
-  // CHECK PROFILE AND REDIRECT BASED ON THE DATABASE ROLE
   const redirectUser = async (user) => {
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
@@ -71,7 +70,6 @@ function Login({ defaultRole = "supervisor" }) {
     }
   };
 
-  // LOGIN
   const handleLogin = async (e) => {
     e.preventDefault();
 
@@ -98,7 +96,6 @@ function Login({ defaultRole = "supervisor" }) {
 
       if (!profile) {
         await supabase.auth.signOut();
-
         throw new Error(
           "Your account profile was not found. Please contact the administrator."
         );
@@ -106,7 +103,6 @@ function Login({ defaultRole = "supervisor" }) {
 
       if (!profile.active) {
         await supabase.auth.signOut();
-
         throw new Error(
           "Your account is inactive. Please contact the administrator."
         );
@@ -114,7 +110,6 @@ function Login({ defaultRole = "supervisor" }) {
 
       const userRole = profile.role?.toLowerCase();
 
-      // Verify that the account belongs on this login page.
       if (userRole !== activeTab) {
         await supabase.auth.signOut();
 
@@ -133,7 +128,6 @@ function Login({ defaultRole = "supervisor" }) {
     }
   };
 
-  // SUPERVISOR REGISTRATION ONLY
   const handleRegister = async (e) => {
     e.preventDefault();
 
@@ -185,8 +179,6 @@ function Login({ defaultRole = "supervisor" }) {
 
       setIsRegistering(false);
 
-      // If email confirmation is disabled, Supabase may
-      // automatically create a session.
       if (data.session && data.user) {
         await redirectUser(data.user);
         return;
@@ -202,7 +194,6 @@ function Login({ defaultRole = "supervisor" }) {
     }
   };
 
-  // FORGOT PASSWORD
   const handleForgotPassword = async () => {
     if (!formData.email.trim()) {
       setError("Please enter your email address first.");
@@ -236,7 +227,6 @@ function Login({ defaultRole = "supervisor" }) {
     }
   };
 
-  // OPEN REGISTRATION
   const openRegistration = () => {
     setIsRegistering(true);
     setError("");
@@ -251,7 +241,6 @@ function Login({ defaultRole = "supervisor" }) {
     });
   };
 
-  // BACK TO LOGIN
   const backToLogin = () => {
     setIsRegistering(false);
     setError("");
@@ -270,20 +259,27 @@ function Login({ defaultRole = "supervisor" }) {
     <div className="grass-login-page">
       <div className="grass-login-wrapper">
 
+        {/* CUSTOM LANGUAGE SWITCHER */}
+        <div className="grass-login-language">
+          <LanguageSwitcher />
+        </div>
+
         {/* BRAND */}
         <div className="grass-login-brand">
           <div className="grass-brand-icon">
-            <span>i</span>
+            <span className="notranslate" translate="no">i</span>
           </div>
 
-          <h1>ITina Belediyesi</h1>
+          <h1 className="notranslate" translate="no">
+            ITina Belediyesi
+          </h1>
+
           <p>EMPLOYEE MANAGEMENT SYSTEM</p>
         </div>
 
         {/* LOGIN CARD */}
         <div className="grass-login-card">
 
-          {/* HEADING */}
           <div className="grass-login-heading">
             <h2>
               {isRegistering
@@ -302,12 +298,9 @@ function Login({ defaultRole = "supervisor" }) {
             </p>
           </div>
 
-          {/* FORM */}
           <form
             onSubmit={isRegistering ? handleRegister : handleLogin}
           >
-
-            {/* FULL NAME */}
             {isRegistering && (
               <div className="grass-form-group">
                 <label>Full Name</label>
@@ -319,12 +312,13 @@ function Login({ defaultRole = "supervisor" }) {
                   value={formData.fullName}
                   onChange={handleChange}
                   autoComplete="name"
+                  className="notranslate"
+                  translate="no"
                   required
                 />
               </div>
             )}
 
-            {/* EMAIL */}
             <div className="grass-form-group">
               <label>Email Address</label>
 
@@ -335,11 +329,12 @@ function Login({ defaultRole = "supervisor" }) {
                 value={formData.email}
                 onChange={handleChange}
                 autoComplete="email"
+                className="notranslate"
+                translate="no"
                 required
               />
             </div>
 
-            {/* PASSWORD */}
             <div className="grass-form-group">
               <label>Password</label>
 
@@ -355,6 +350,8 @@ function Login({ defaultRole = "supervisor" }) {
                       ? "new-password"
                       : "current-password"
                   }
+                  className="notranslate"
+                  translate="no"
                   required
                 />
 
@@ -368,7 +365,6 @@ function Login({ defaultRole = "supervisor" }) {
               </div>
             </div>
 
-            {/* CONFIRM PASSWORD */}
             {isRegistering && (
               <div className="grass-form-group">
                 <label>Confirm Password</label>
@@ -380,12 +376,13 @@ function Login({ defaultRole = "supervisor" }) {
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   autoComplete="new-password"
+                  className="notranslate"
+                  translate="no"
                   required
                 />
               </div>
             )}
 
-            {/* FORGOT PASSWORD */}
             {!isRegistering && (
               <div className="grass-forgot-row">
                 <button
@@ -398,21 +395,18 @@ function Login({ defaultRole = "supervisor" }) {
               </div>
             )}
 
-            {/* ERROR */}
             {error && (
-              <div className="grass-message grass-error">
+              <div className="grass-message grass-error" role="alert">
                 {error}
               </div>
             )}
 
-            {/* SUCCESS */}
             {success && (
-              <div className="grass-message grass-success">
+              <div className="grass-message grass-success" role="status">
                 {success}
               </div>
             )}
 
-            {/* SUBMIT */}
             <button
               type="submit"
               className="grass-submit-button"
@@ -426,35 +420,26 @@ function Login({ defaultRole = "supervisor" }) {
             </button>
           </form>
 
-          {/* SUPERVISOR REGISTRATION */}
           {activeTab === "supervisor" && !isRegistering && (
             <div className="grass-register-link">
               <span>Don't have a supervisor account?</span>
 
-              <button
-                type="button"
-                onClick={openRegistration}
-              >
+              <button type="button" onClick={openRegistration}>
                 Create Account
               </button>
             </div>
           )}
 
-          {/* BACK TO LOGIN */}
           {isRegistering && (
             <div className="grass-register-link">
               <span>Already have an account?</span>
 
-              <button
-                type="button"
-                onClick={backToLogin}
-              >
+              <button type="button" onClick={backToLogin}>
                 Back to Login
               </button>
             </div>
           )}
 
-          {/* ADMIN NOTE */}
           {activeTab === "admin" && !isRegistering && (
             <div className="grass-admin-note">
               Admin accounts are created and managed manually through Supabase.
@@ -462,7 +447,6 @@ function Login({ defaultRole = "supervisor" }) {
           )}
         </div>
 
-        {/* FOOTER */}
         <div className="grass-login-footer">
           <p>© {new Date().getFullYear()} GrassCut Pro.</p>
           <span>Secure Employee Management</span>

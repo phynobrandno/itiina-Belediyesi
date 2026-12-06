@@ -1,9 +1,18 @@
+
 import { useEffect, useRef, useState } from "react";
-import { Menu, CalendarDays, ChevronDown, LogOut, UserCircle } from "lucide-react";
+import {
+  Menu,
+  CalendarDays,
+  ChevronDown,
+  LogOut,
+  UserCircle,
+} from "lucide-react";
+
+import LanguageSwitcher from "./LanguageSwitcher.jsx";
 
 export default function AdminHeader({
   adminName = "Admin",
-  month = "2026-11", // YYYY-MM
+  month = "2026-11",
   onMonthChange = () => {},
   onMenuClick = () => {},
   onSignOut = () => {},
@@ -11,15 +20,18 @@ export default function AdminHeader({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
-  // Close the user menu when clicking outside it
   useEffect(() => {
     const handler = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setMenuOpen(false);
       }
     };
+
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+
+    return () => {
+      document.removeEventListener("mousedown", handler);
+    };
   }, []);
 
   return (
@@ -35,7 +47,14 @@ export default function AdminHeader({
         </button>
 
         <div className="gc-header-text">
-          <h1 className="gc-header-title">Welcome, {adminName}!</h1>
+          <h1 className="gc-header-title">
+            Welcome,{" "}
+            <span className="notranslate" translate="no">
+              {adminName}
+            </span>
+            !
+          </h1>
+
           <p className="gc-header-sub">
             Manage supervisors, groups and salary approvals
           </p>
@@ -43,9 +62,22 @@ export default function AdminHeader({
       </div>
 
       <div className="gc-header-right">
+        {/* CUSTOM LANGUAGE SWITCHER */}
+        <LanguageSwitcher compact />
+
+        {/* MONTH SELECTOR */}
         <label className="gc-month">
           <CalendarDays />
-          <span style={{ position: "absolute", left: -9999 }}>Select month</span>
+
+          <span
+            style={{
+              position: "absolute",
+              left: -9999,
+            }}
+          >
+            Select month
+          </span>
+
           <input
             type="month"
             value={month}
@@ -53,6 +85,7 @@ export default function AdminHeader({
           />
         </label>
 
+        {/* ADMIN PROFILE */}
         <div className="gc-user" ref={menuRef}>
           <button
             type="button"
@@ -65,7 +98,14 @@ export default function AdminHeader({
               <UserCircle strokeWidth={1.5} />
               <span className="gc-online" />
             </span>
-            <span className="gc-user-name">{adminName}</span>
+
+            <span
+              className="gc-user-name notranslate"
+              translate="no"
+            >
+              {adminName}
+            </span>
+
             <ChevronDown className="gc-chevron" />
           </button>
 

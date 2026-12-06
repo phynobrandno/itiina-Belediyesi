@@ -7,6 +7,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 
+import LanguageSwitcher from "./LanguageSwitcher.jsx";
 import "./SupervisorLayout.css";
 
 function SupervisorHeader({
@@ -23,14 +24,13 @@ function SupervisorHeader({
     profile?.email ||
     "Supervisor";
 
-  const initials =
-    supervisorName
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase() || "S";
+  const initials = supervisorName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase() || "S";
 
   function handleSignOut() {
     setProfileOpen(false);
@@ -66,13 +66,19 @@ function SupervisorHeader({
           </div>
 
           <div className="supervisor-brand-text">
-            <h2>ITina Belediyesi</h2>
+            <h2 className="notranslate" translate="no">
+              ITina Belediyesi
+            </h2>
             <p>Supervisor Portal</p>
           </div>
         </div>
       </div>
 
       <div className="supervisor-header-right">
+        {/* CUSTOM LANGUAGE SWITCHER */}
+        <LanguageSwitcher compact />
+
+        {/* SUPERVISOR PROFILE */}
         <div className="supervisor-profile-wrapper">
           <button
             type="button"
@@ -83,12 +89,18 @@ function SupervisorHeader({
             aria-expanded={profileOpen}
             aria-label="Open supervisor profile menu"
           >
-            <div className="supervisor-profile-avatar">
+            <div
+              className="supervisor-profile-avatar notranslate"
+              translate="no"
+            >
               {initials}
             </div>
 
             <div className="supervisor-profile-details">
-              <strong>{supervisorName}</strong>
+              <strong className="notranslate" translate="no">
+                {supervisorName}
+              </strong>
+
               <span>Supervisor</span>
             </div>
 
@@ -114,7 +126,10 @@ function SupervisorHeader({
               <div className="supervisor-profile-dropdown">
                 <div className="supervisor-dropdown-user">
                   <UserCircle size={19} />
-                  <span>{supervisorName}</span>
+
+                  <span className="notranslate" translate="no">
+                    {supervisorName}
+                  </span>
                 </div>
 
                 <button

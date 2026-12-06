@@ -7,7 +7,6 @@ import {
 } from "react-router-dom";
 
 import Login from "./page/Login";
-
 import AdminDashboard from "./page/AdminDashboard";
 
 import SupervisorDashboard from "./page/SupervisorDashboard";
@@ -58,7 +57,7 @@ function App() {
           element={<Attendance />}
         />
 
-        {/* PUBLIC EMPLOYEE SIGNATURE PAGE */}
+        {/* Public employee signature page */}
         <Route
           path="/worker-signature/:token"
           element={<WorkerSignature />}

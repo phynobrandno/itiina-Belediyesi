@@ -15,6 +15,8 @@ import {
   Check,
   X,
   Clock,
+  UserRound,
+  Sparkles,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
@@ -58,6 +60,108 @@ const getWeekday = () =>
   new Date().toLocaleDateString("en-GB", {
     weekday: "long",
   });
+
+// =====================================================
+// EMPLOYEE SPOTLIGHT
+// Displays employees one by one.
+// =====================================================
+
+function EmployeeSpotlight({ workers, getWorkerStatus }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    setActiveIndex(0);
+
+    if (!workers || workers.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setActiveIndex((previous) => (previous + 1) % workers.length);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [workers]);
+
+  if (!workers || workers.length === 0) {
+    return (
+      <div className="employee-spotlight employee-spotlight-empty">
+        <div className="employee-spotlight-icon">
+          <UserRound size={32} />
+        </div>
+        <h4>No employees yet</h4>
+        <p>Employees added to this group will appear here.</p>
+      </div>
+    );
+  }
+
+  const worker = workers[activeIndex % workers.length];
+  const status = getWorkerStatus(worker.id);
+
+  return (
+    <div className="employee-spotlight">
+      <div className="employee-spotlight-top">
+        <span className="employee-spotlight-label">
+          <Sparkles size={14} />
+          EMPLOYEE SPOTLIGHT
+        </span>
+
+        <span className="employee-spotlight-counter">
+          {String((activeIndex % workers.length) + 1).padStart(2, "0")} /{" "}
+          {String(workers.length).padStart(2, "0")}
+        </span>
+      </div>
+
+      <div className="employee-spotlight-content" key={worker.id}>
+        <div className="employee-spotlight-avatar notranslate" translate="no">
+          {worker.full_name?.charAt(0).toUpperCase()}
+        </div>
+
+        <h3 className="notranslate" translate="no">
+          {worker.full_name}
+        </h3>
+
+        {worker.worker_code && (
+          <span className="employee-spotlight-code notranslate" translate="no">
+            {worker.worker_code}
+          </span>
+        )}
+
+        <span
+          className={`employee-spotlight-status ${
+            status === "present"
+              ? "spotlight-present"
+              : status === "absent"
+                ? "spotlight-absent"
+                : "spotlight-unmarked"
+          }`}
+        >
+          <span className="employee-spotlight-status-dot" />
+          {status === "present"
+            ? "Present today"
+            : status === "absent"
+              ? "Absent today"
+              : "Not marked yet"}
+        </span>
+      </div>
+
+      <div className="employee-spotlight-progress">
+        {workers.map((item, index) => (
+          <span
+            key={item.id}
+            className={
+              index === activeIndex % workers.length
+                ? "employee-spotlight-progress-active"
+                : ""
+            }
+          />
+        ))}
+      </div>
+
+      <p className="employee-spotlight-caption">
+        Group employees
+      </p>
+    </div>
+  );
+}
 
 // =====================================================
 // SUPERVISOR DASHBOARD
@@ -456,7 +560,12 @@ export default function SupervisorDashboard() {
                 SUPERVISOR PORTAL
               </span>
 
-              <h1>Welcome back, {supervisorName}</h1>
+              <h1>
+                Welcome back,{" "}
+                <span className="notranslate" translate="no">
+                  {supervisorName}
+                </span>
+              </h1>
 
               <p>
                 Here's an overview of your assigned groups and workforce.
@@ -731,6 +840,13 @@ export default function SupervisorDashboard() {
                           View group workers
                           <ArrowRight size={17} />
                         </Link>
+
+                        {/* EMPLOYEE SPOTLIGHT IN THE LEFT EMPTY AREA */}
+
+                        <EmployeeSpotlight
+                          workers={groupWorkers}
+                          getWorkerStatus={getWorkerStatus}
+                        />
                       </div>
 
                       {/* RIGHT SIDE: QUICK ATTENDANCE */}
@@ -766,13 +882,21 @@ export default function SupervisorDashboard() {
                                   key={worker.id}
                                 >
                                   <div className="supervisor-quick-worker-name">
-                                    <span className="supervisor-quick-worker-avatar">
+                                    <span
+                                      className="supervisor-quick-worker-avatar notranslate"
+                                      translate="no"
+                                    >
                                       {worker.full_name
                                         ?.charAt(0)
                                         .toUpperCase()}
                                     </span>
 
-                                    <strong>{worker.full_name}</strong>
+                                    <strong
+                                      className="notranslate"
+                                      translate="no"
+                                    >
+                                      {worker.full_name}
+                                    </strong>
                                   </div>
 
                                   <button

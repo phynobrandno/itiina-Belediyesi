@@ -1,0 +1,55 @@
+
+.gc-google-translate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.gc-google-translate .goog-te-gadget {
+  font-family: inherit !important;
+  font-size: 12px !important;
+  color: inherit !important;
+}
+
+.gc-google-translate .goog-te-combo {
+  max-width: 190px;
+  min-width: 125px;
+  height: 36px;
+  margin: 0 !important;
+  padding: 0 30px 0 10px;
+  border: 1px solid #dce5dc;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #234b35;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+
+.gc-google-translate .goog-te-combo:focus {
+  border-color: #43875b;
+  box-shadow: 0 0 0 3px rgba(67, 135, 91, 0.12);
+}
+
+.gc-google-translate-compact .goog-te-combo {
+  min-width: 115px;
+  max-width: 150px;
+  height: 34px;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .gc-google-translate .goog-te-combo {
+    max-width: 150px;
+    min-width: 110px;
+  }
+
+  .gc-google-translate-compact .goog-te-combo {
+    max-width: 125px;
+    min-width: 100px;
+  }
+}

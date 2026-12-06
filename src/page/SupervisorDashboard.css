@@ -1048,3 +1048,247 @@
     font-size: 10px;
   }
 }
+
+/* =========================================
+   EMPLOYEE SPOTLIGHT
+   Animated employee display on group cards
+========================================= */
+
+.employee-spotlight {
+  width: 100%;
+  min-height: 245px;
+  margin-top: 28px;
+  padding: 22px 16px 16px;
+  border: 1px solid #e1eee6;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(31, 130, 82, 0.09), transparent 55%),
+    linear-gradient(145deg, #f8fcf9, #ffffff);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.employee-spotlight::before {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(31, 130, 82, 0.035);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.employee-spotlight-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+
+.employee-spotlight-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #176345;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.employee-spotlight-counter {
+  color: #81958a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.employee-spotlight-content {
+  width: 100%;
+  min-height: 155px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  animation: employeeSpotlightPop 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.employee-spotlight-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #e1f3e8, #c8e8d5);
+  border: 4px solid #ffffff;
+  box-shadow: 0 7px 22px rgba(21, 95, 61, 0.13);
+  color: #145d3c;
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.employee-spotlight-content h3 {
+  color: #173c2b;
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.employee-spotlight-code {
+  color: #8a9b91;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+
+.employee-spotlight-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.employee-spotlight-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.spotlight-present {
+  color: #137447;
+  background: #e6f6ec;
+}
+
+.spotlight-absent {
+  color: #bd4848;
+  background: #fff0ef;
+}
+
+.spotlight-unmarked {
+  color: #8a7950;
+  background: #f8f3e7;
+}
+
+.employee-spotlight-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 7px;
+  position: relative;
+  z-index: 1;
+}
+
+.employee-spotlight-progress span {
+  width: 6px;
+  height: 6px;
+  border-radius: 10px;
+  background: #d5e4da;
+  transition: all 0.3s ease;
+}
+
+.employee-spotlight-progress span.employee-spotlight-progress-active {
+  width: 20px;
+  background: #176b47;
+}
+
+.employee-spotlight-caption {
+  color: #9aa99f;
+  font-size: 10px;
+  font-weight: 600;
+  margin: 9px 0 0;
+  position: relative;
+  z-index: 1;
+}
+
+.employee-spotlight-empty {
+  color: #789084;
+  gap: 10px;
+}
+
+.employee-spotlight-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #e8f4ec;
+  color: #26734d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.employee-spotlight-empty h4 {
+  color: #315a44;
+  margin: 0;
+  font-size: 14px;
+}
+
+.employee-spotlight-empty p {
+  color: #84968b;
+  font-size: 12px;
+  margin: 0;
+}
+
+@keyframes employeeSpotlightPop {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.88);
+    filter: blur(5px);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.025);
+    filter: blur(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Mobile adjustment */
+
+@media (max-width: 600px) {
+  .employee-spotlight {
+    min-height: 225px;
+    margin-top: 22px;
+  }
+
+  .employee-spotlight-avatar {
+    width: 68px;
+    height: 68px;
+    font-size: 27px;
+  }
+
+  .employee-spotlight-content h3 {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .employee-spotlight-content {
+    animation: none;
+  }
+}

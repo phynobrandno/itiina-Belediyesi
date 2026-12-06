@@ -1,0 +1,124 @@
+
+.gc-language-switcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  min-width: 175px;
+  padding: 0 12px;
+  border: 1px solid #dce8df;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #176b45;
+  flex-shrink: 0;
+}
+
+.gc-language-switcher select {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #234b35;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gc-language-chevron {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+}
+
+.gc-language-compact {
+  height: 38px;
+  min-width: 155px;
+}
+
+.gc-language-compact select {
+  font-size: 13px;
+}
+
+#gc-google-translate-hidden {
+  display: none !important;
+}
+
+.goog-te-banner-frame,
+.goog-te-balloon-frame,
+#goog-gt-tt,
+.goog-te-gadget,
+.goog-te-spinner-pos {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+@media (max-width: 600px) {
+  .gc-language-compact {
+    min-width: 125px;
+  }
+}
+/* Keep Google Translate alive but move it off-screen */
+#gc-google-translate-hidden {
+  position: fixed !important;
+  left: -10000px !important;
+  top: 0 !important;
+  width: 300px !important;
+  height: 100px !important;
+  overflow: visible !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Remove Google's top translation banner */
+.goog-te-banner-frame,
+.goog-te-balloon-frame,
+#goog-gt-tt {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+/* Hide Google Translate's top banner */
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Remove the empty space Google adds above the page */
+html,
+body {
+  top: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* Hide translation popup */
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+
+/* Keep Google's translation engine active off-screen */
+#gc-google-translate-hidden {
+  position: fixed !important;
+  left: -10000px !important;
+  top: 0 !important;
+  width: 300px !important;
+  height: 100px !important;
+  opacity: 0 !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+}

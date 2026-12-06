@@ -31,7 +31,6 @@ import "../component/SupervisorLayout.css";
 import "./Personel.css";
 
 function Personel() {
-  // Mobile sidebar state
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [workers, setWorkers] = useState([]);
@@ -68,6 +67,17 @@ function Personel() {
     month: "long",
     year: "numeric",
   });
+
+  // Protect employee names from Google Translate.
+  // Use both notranslate and translate="no".
+  const ProtectedName = ({ children, className = "" }) => (
+    <span
+      className={`notranslate ${className}`.trim()}
+      translate="no"
+    >
+      {children}
+    </span>
+  );
 
   const dateKey = (date) => {
     const year = date.getFullYear();
@@ -216,7 +226,7 @@ function Personel() {
       });
 
       setShowAddForm(false);
-      setSuccess(`${fullName} was added successfully.`);
+      setSuccess("Employee added successfully.");
     } catch (err) {
       console.error("Add employee error:", err);
 
@@ -234,6 +244,7 @@ function Personel() {
     if (savingWorker) return;
 
     setShowAddForm(false);
+
     setNewWorker({
       full_name: "",
       worker_code: "",
@@ -465,21 +476,23 @@ function Personel() {
 
   return (
     <div className="supervisor-layout personel-layout">
-      {/* Sidebar receives the mobile open state and close handler. */}
+
       <SupervisorSidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
 
       <div className="supervisor-main personel-main">
-        {/* Hamburger button controls the sidebar. */}
+
         <SupervisorHeader
           onMenuToggle={() => setSidebarOpen((open) => !open)}
         />
 
         <main className="personel-content">
+
           {!selectedWorker ? (
             <>
+
               <div className="personel-page-heading">
                 <div>
                   <span className="personel-eyebrow">
@@ -508,10 +521,12 @@ function Personel() {
               </div>
 
               <div className="personel-stat-grid">
+
                 <div className="personel-stat-card">
                   <div className="personel-stat-icon green">
                     <Users size={22} />
                   </div>
+
                   <div>
                     <span>Total employees</span>
                     <strong>{workers.length}</strong>
@@ -522,6 +537,7 @@ function Personel() {
                   <div className="personel-stat-icon gold">
                     <BriefcaseBusiness size={22} />
                   </div>
+
                   <div>
                     <span>My assigned groups</span>
                     <strong>{groups.length}</strong>
@@ -532,23 +548,29 @@ function Personel() {
                   <div className="personel-stat-icon blue">
                     <UserRound size={22} />
                   </div>
+
                   <div>
                     <span>Showing employees</span>
                     <strong>{filteredWorkers.length}</strong>
                   </div>
                 </div>
+
               </div>
 
               <section className="personel-directory">
+
                 <div className="personel-section-heading">
+
                   <div>
                     <h2>Employee directory</h2>
+
                     <p>
                       Select an employee to view their monthly attendance.
                     </p>
                   </div>
 
                   <div className="personel-directory-actions">
+
                     <span className="personel-count">
                       {filteredWorkers.length} employees
                     </span>
@@ -566,13 +588,16 @@ function Personel() {
                       <Plus size={18} />
                       Add Employee
                     </button>
+
                   </div>
                 </div>
 
                 {success && (
                   <div className="personel-success">
                     <CheckCircle2 size={18} />
+
                     <span>{success}</span>
+
                     <button
                       type="button"
                       onClick={() => setSuccess("")}
@@ -584,6 +609,7 @@ function Personel() {
                 )}
 
                 <div className="personel-toolbar">
+
                   <div className="personel-search">
                     <Search size={19} />
 
@@ -608,12 +634,15 @@ function Personel() {
                       </option>
                     ))}
                   </select>
+
                 </div>
 
                 {error && (
                   <div className="personel-error">
                     <AlertCircle size={18} />
+
                     <span>{error}</span>
+
                     <button type="button" onClick={refreshPage}>
                       Try again
                     </button>
@@ -626,11 +655,18 @@ function Personel() {
                       className="personel-spinning"
                       size={30}
                     />
+
                     <h3>Loading employees...</h3>
-                    <p>Please wait while we load your assigned personnel.</p>
+
+                    <p>
+                      Please wait while we load your assigned personnel.
+                    </p>
                   </div>
+
                 ) : filteredWorkers.length === 0 ? (
+
                   <div className="personel-empty">
+
                     <Users size={38} />
 
                     <h3>
@@ -662,17 +698,24 @@ function Personel() {
                         Add your first employee
                       </button>
                     )}
+
                   </div>
+
                 ) : (
+
                   <div className="personel-worker-grid">
+
                     {filteredWorkers.map((worker) => (
+
                       <button
                         type="button"
                         className="personel-worker-card"
                         key={worker.id}
                         onClick={() => openWorker(worker)}
                       >
+
                         <div className="personel-worker-top">
+
                           <div className="personel-worker-avatar">
                             {worker.full_name?.charAt(0)?.toUpperCase() || "?"}
                           </div>
@@ -680,29 +723,45 @@ function Personel() {
                           <span className="personel-view-label">
                             View record <ChevronRight size={15} />
                           </span>
+
                         </div>
 
                         <div className="personel-worker-info">
-                          <h3>{worker.full_name}</h3>
+
+                          <h3>
+                            <ProtectedName>
+                              {worker.full_name}
+                            </ProtectedName>
+                          </h3>
+
                           <p>{worker.worker_code || "No employee code"}</p>
+
                         </div>
 
                         <div className="personel-worker-group">
                           <MapPin size={15} />
+
                           <span>{getGroupName(worker.group_id)}</span>
                         </div>
 
                         <div className="personel-worker-footer">
                           <CalendarDays size={16} />
+
                           <span>View monthly attendance</span>
                         </div>
+
                       </button>
+
                     ))}
+
                   </div>
+
                 )}
+
               </section>
 
               {showAddForm && (
+
                 <div
                   className="personel-modal-overlay"
                   onMouseDown={(event) => {
@@ -711,19 +770,25 @@ function Personel() {
                     }
                   }}
                 >
+
                   <section
                     className="personel-add-modal"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="personel-add-title"
                   >
+
                     <div className="personel-modal-heading">
+
                       <div className="personel-modal-icon">
                         <UserPlus size={23} />
                       </div>
 
                       <div>
-                        <h2 id="personel-add-title">Add New Employee</h2>
+                        <h2 id="personel-add-title">
+                          Add New Employee
+                        </h2>
+
                         <p>
                           Add an employee to one of your assigned groups.
                         </p>
@@ -738,14 +803,17 @@ function Personel() {
                       >
                         <X size={21} />
                       </button>
+
                     </div>
 
                     <form
                       className="personel-add-form"
                       onSubmit={handleAddWorker}
                     >
+
                       <label>
                         Employee full name
+
                         <input
                           type="text"
                           placeholder="Enter employee full name"
@@ -755,11 +823,13 @@ function Personel() {
                           }
                           required
                           autoFocus
+                          translate="no"
                         />
                       </label>
 
                       <label>
                         Employee code
+
                         <input
                           type="text"
                           placeholder="Enter employee code (optional)"
@@ -772,6 +842,7 @@ function Personel() {
 
                       <label>
                         Assigned group
+
                         <select
                           value={newWorker.group_id}
                           onChange={(event) =>
@@ -779,7 +850,10 @@ function Personel() {
                           }
                           required
                         >
-                          <option value="">Select an assigned group</option>
+                          <option value="">
+                            Select an assigned group
+                          </option>
+
                           {groups.map((group) => (
                             <option key={group.id} value={group.id}>
                               {group.name}
@@ -790,6 +864,7 @@ function Personel() {
 
                       <label>
                         Daily wage
+
                         <input
                           type="number"
                           min="0"
@@ -811,6 +886,7 @@ function Personel() {
                       )}
 
                       <div className="personel-modal-actions">
+
                         <button
                           type="button"
                           className="personel-cancel-button"
@@ -840,15 +916,25 @@ function Personel() {
                             </>
                           )}
                         </button>
+
                       </div>
+
                     </form>
+
                   </section>
+
                 </div>
+
               )}
+
             </>
+
           ) : (
+
             <>
+
               <div className="personel-detail-heading">
+
                 <button
                   type="button"
                   className="personel-back-button"
@@ -859,31 +945,44 @@ function Personel() {
                 </button>
 
                 <div className="personel-detail-title">
+
                   <div className="personel-worker-avatar large">
                     {selectedWorker.full_name?.charAt(0)?.toUpperCase() || "?"}
                   </div>
 
                   <div>
+
                     <span className="personel-eyebrow">
                       EMPLOYEE ATTENDANCE
                     </span>
 
-                    <h1>{selectedWorker.full_name}</h1>
+                    <h1>
+                      <ProtectedName>
+                        {selectedWorker.full_name}
+                      </ProtectedName>
+                    </h1>
 
                     <p>
                       {selectedWorker.worker_code || "No employee code"}
+
                       <span className="personel-detail-dot"> • </span>
+
                       {getGroupName(selectedWorker.group_id)}
                     </p>
+
                   </div>
+
                 </div>
+
               </div>
 
               <div className="personel-stat-grid attendance-stats">
+
                 <div className="personel-stat-card">
                   <div className="personel-stat-icon green">
                     <CheckCircle2 size={22} />
                   </div>
+
                   <div>
                     <span>Present days</span>
                     <strong>{presentCount}</strong>
@@ -894,6 +993,7 @@ function Personel() {
                   <div className="personel-stat-icon red">
                     <XCircle size={22} />
                   </div>
+
                   <div>
                     <span>Absent days</span>
                     <strong>{absentCount}</strong>
@@ -904,21 +1004,29 @@ function Personel() {
                   <div className="personel-stat-icon blue">
                     <CalendarDays size={22} />
                   </div>
+
                   <div>
                     <span>Days in month</span>
                     <strong>{daysInMonth}</strong>
                   </div>
                 </div>
+
               </div>
 
               <section className="personel-attendance-panel">
+
                 <div className="personel-calendar-heading">
+
                   <div>
                     <h2>Monthly attendance</h2>
-                    <p>Daily attendance record for this employee.</p>
+
+                    <p>
+                      Daily attendance record for this employee.
+                    </p>
                   </div>
 
                   <div className="personel-month-controls">
+
                     <button
                       type="button"
                       aria-label="Previous month"
@@ -936,10 +1044,13 @@ function Personel() {
                     >
                       <ChevronRight size={20} />
                     </button>
+
                   </div>
+
                 </div>
 
                 <div className="personel-attendance-legend">
+
                   <span>
                     <CheckCircle2 size={17} className="legend-present" />
                     Present
@@ -954,11 +1065,13 @@ function Personel() {
                     <Clock3 size={17} className="legend-unmarked" />
                     Not recorded
                   </span>
+
                 </div>
 
                 {error && (
                   <div className="personel-error">
                     <span>{error}</span>
+
                     <button type="button" onClick={refreshPage}>
                       Try again
                     </button>
@@ -966,16 +1079,22 @@ function Personel() {
                 )}
 
                 {attendanceLoading ? (
+
                   <div className="personel-empty">
                     <RefreshCw
                       className="personel-spinning"
                       size={30}
                     />
+
                     <h3>Loading monthly attendance...</h3>
                   </div>
+
                 ) : (
+
                   <>
+
                     <div className="personel-calendar">
+
                       <div className="personel-calendar-weekdays">
                         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
                           (day) => (
@@ -985,13 +1104,16 @@ function Personel() {
                       </div>
 
                       <div className="personel-calendar-days">
+
                         {calendarDays.map((day, index) => (
+
                           <div
                             key={day ? day.key : `empty-${index}`}
                             className={`personel-calendar-day ${
                               day?.isToday ? "today" : ""
                             } ${day?.status || "not-recorded"}`}
                           >
+
                             {day && (
                               <>
                                 <span className="personel-calendar-date">
@@ -1009,26 +1131,36 @@ function Personel() {
                                 </span>
                               </>
                             )}
+
                           </div>
+
                         ))}
+
                       </div>
+
                     </div>
 
                     <div className="personel-mobile-weeks">
+
                       {attendanceWeeks.map((week, weekIndex) => {
+
                         const validDays = week.filter(Boolean);
 
                         if (validDays.length === 0) return null;
 
                         return (
+
                           <div
                             className="personel-mobile-week"
                             key={weekIndex}
                           >
+
                             <h3>Week {weekIndex + 1}</h3>
 
                             <div className="personel-mobile-week-days">
+
                               {week.map((day, dayIndex) => (
+
                                 <div
                                   key={
                                     day
@@ -1039,6 +1171,7 @@ function Personel() {
                                     day?.status || "not-recorded"
                                   }`}
                                 >
+
                                   {day && (
                                     <>
                                       <span>
@@ -1056,15 +1189,23 @@ function Personel() {
                                       {getDayStatus(day)}
                                     </>
                                   )}
+
                                 </div>
+
                               ))}
+
                             </div>
+
                           </div>
+
                         );
+
                       })}
+
                     </div>
 
                     <div className="personel-attendance-summary">
+
                       <div>
                         <strong>{presentCount}</strong>
                         <span>Present</span>
@@ -1082,18 +1223,28 @@ function Personel() {
                             daysInMonth - presentCount - absentCount
                           )}
                         </strong>
+
                         <span>Not recorded</span>
                       </div>
+
                     </div>
+
                   </>
+
                 )}
+
               </section>
+
             </>
+
           )}
+
         </main>
 
         <SupervisorFooter />
+
       </div>
+
     </div>
   );
 }

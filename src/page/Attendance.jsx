@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -29,6 +30,25 @@ import SupervisorSidebar from "../component/SupervisorSidebar";
 import SupervisorFooter from "../component/SupervisorFooter";
 
 import "./Attendance.css";
+
+/* =====================================================
+   PERSONAL INFORMATION TRANSLATION PROTECTION
+
+   Use both translate="no" and notranslate.
+   Employee names and worker codes should remain exactly
+   as saved in Supabase.
+===================================================== */
+
+function ProtectedText({ children, className = "" }) {
+  return (
+    <span
+      className={`notranslate ${className}`.trim()}
+      translate="no"
+    >
+      {children}
+    </span>
+  );
+}
 
 /* =====================================================
    DATE HELPERS
@@ -142,6 +162,23 @@ function getErrorMessage(error) {
 }
 
 /* =====================================================
+   WORKER ORDERING
+===================================================== */
+
+function sortWorkersByCreationDate(workers) {
+  return [...workers].sort((a, b) => {
+    const dateA = new Date(a.created_at || 0).getTime();
+    const dateB = new Date(b.created_at || 0).getTime();
+
+    if (dateA !== dateB) {
+      return dateA - dateB;
+    }
+
+    return String(a.id).localeCompare(String(b.id));
+  });
+}
+
+/* =====================================================
    ATTENDANCE COMPONENT
 ===================================================== */
 
@@ -164,6 +201,7 @@ function Attendance() {
   const [workerName, setWorkerName] = useState("");
 
   /* WORKER MANAGEMENT */
+
   const [showWorkerManagement, setShowWorkerManagement] = useState(false);
   const [workerSearch, setWorkerSearch] = useState("");
   const [selectedManageWorker, setSelectedManageWorker] = useState(null);
@@ -294,7 +332,7 @@ function Attendance() {
 
   /* =====================================================
      LOAD WORKERS AND ATTENDANCE
-  ===================================================== */
+===================================================== */
 
   const loadWorkersAndAttendance = useCallback(async () => {
     if (!selectedGroup) {
@@ -311,13 +349,15 @@ function Attendance() {
       const { data: workerData, error: workerError } =
         await supabase
           .from("workers")
-          .select("id, worker_code, full_name, group_id, daily_wage")
+          .select("id, worker_code, full_name, group_id, daily_wage, created_at")
           .eq("group_id", selectedGroup)
-          .order("full_name");
+          .order("created_at", { ascending: true })
+          .order("id", { ascending: true });
 
       if (workerError) throw workerError;
 
-      const loadedWorkers = workerData || [];
+      const loadedWorkers = sortWorkersByCreationDate(workerData || []);
+
       setWorkers(loadedWorkers);
 
       if (!loadedWorkers.length) {
@@ -429,19 +469,17 @@ function Attendance() {
         .update({ full_name: newName })
         .eq("id", selectedManageWorker.id)
         .eq("group_id", selectedGroup)
-        .select("id, worker_code, full_name, group_id, daily_wage")
+        .select("id, worker_code, full_name, group_id, daily_wage, created_at")
         .single();
 
       if (updateError) throw updateError;
 
       setWorkers((current) =>
-        current
-          .map((worker) =>
+        sortWorkersByCreationDate(
+          current.map((worker) =>
             worker.id === data.id ? data : worker
           )
-          .sort((a, b) =>
-            a.full_name.localeCompare(b.full_name)
-          )
+        )
       );
 
       setSelectedManageWorker(data);
@@ -701,15 +739,13 @@ function Attendance() {
           full_name: name,
           group_id: selectedGroup,
         })
-        .select("id, worker_code, full_name, group_id, daily_wage")
+        .select("id, worker_code, full_name, group_id, daily_wage, created_at")
         .single();
 
       if (insertError) throw insertError;
 
       setWorkers((current) =>
-        [...current, data].sort((a, b) =>
-          a.full_name.localeCompare(b.full_name)
-        )
+        sortWorkersByCreationDate([...current, data])
       );
 
       setWorkerName("");
@@ -1387,7 +1423,7 @@ function Attendance() {
             return (
               <tr key={worker.id}>
                 <td className="attendance-worker-name">
-                  {worker.full_name}
+                  <ProtectedText>{worker.full_name}</ProtectedText>
                 </td>
 
                 {dates.map((date) => {
@@ -1465,8 +1501,8 @@ function Attendance() {
                   {signed && signature?.signature_data ? (
                     <img
                       src={signature.signature_data}
-                      alt={`${worker.full_name}'s signature`}
-                      title={`${worker.full_name} signed their attendance`}
+                      alt="Employee signature"
+                      title="Employee signed their attendance"
                       style={{
                         display: "block",
                         width: "58px",
@@ -1495,7 +1531,7 @@ function Attendance() {
                       type="button"
                       className="attendance-signature-action"
                       onClick={() => startSignature(worker)}
-                      title={`Collect ${worker.full_name}'s signature`}
+                      title="Collect employee signature"
                       style={{
                         width: "58px",
                         minWidth: "0",
@@ -1738,6 +1774,8 @@ function Attendance() {
                 onChange={(e) => setWorkerName(e.target.value)}
                 required
                 disabled={!selectedGroup}
+                className="notranslate"
+                translate="no"
               />
             </div>
 
@@ -1774,7 +1812,8 @@ function Attendance() {
                   <div>
                     <h3>Edit or Delete Worker</h3>
                     <p>
-                      Search for an employee in {selectedGroupName},
+                      Search for an employee in{" "}
+                      <ProtectedText>{selectedGroupName}</ProtectedText>,
                       then select their name.
                     </p>
                   </div>
@@ -1793,6 +1832,8 @@ function Attendance() {
                       setEditWorkerName("");
                     }}
                     autoComplete="off"
+                    className="notranslate"
+                    translate="no"
                   />
 
                   {workerSearch && (
@@ -1816,14 +1857,18 @@ function Attendance() {
                           className="attendance-manage-result"
                           onClick={() => selectWorkerToManage(worker)}
                         >
-                          <span className="attendance-manage-avatar">
+                          <span className="attendance-manage-avatar notranslate" translate="no">
                             {worker.full_name.charAt(0).toUpperCase()}
                           </span>
 
                           <span className="attendance-manage-result-info">
-                            <strong>{worker.full_name}</strong>
+                            <strong className="notranslate" translate="no">
+                              {worker.full_name}
+                            </strong>
                             <small>
-                              {worker.worker_code || "Employee"}
+                              <ProtectedText>
+                                {worker.worker_code || "Employee"}
+                              </ProtectedText>
                             </small>
                           </span>
 
@@ -1845,7 +1890,7 @@ function Attendance() {
                     onSubmit={handleUpdateWorkerName}
                   >
                     <div className="attendance-manage-selected">
-                      <div className="attendance-manage-avatar">
+                      <div className="attendance-manage-avatar notranslate" translate="no">
                         {selectedManageWorker.full_name
                           .charAt(0)
                           .toUpperCase()}
@@ -1853,7 +1898,7 @@ function Attendance() {
 
                       <div>
                         <strong>Selected Employee</strong>
-                        <span>
+                        <span className="notranslate" translate="no">
                           {selectedManageWorker.full_name}
                         </span>
                       </div>
@@ -1879,6 +1924,8 @@ function Attendance() {
                         setEditWorkerName(e.target.value)
                       }
                       placeholder="Enter new employee name"
+                      className="notranslate"
+                      translate="no"
                       required
                     />
 
@@ -1939,7 +1986,7 @@ function Attendance() {
               <h2>{formatMonth(selectedMonth)} Attendance</h2>
 
               <p>
-                {selectedGroupName || "No group selected"}
+                <ProtectedText>{selectedGroupName}</ProtectedText>
                 {" · "}
                 Today: {formatDate(today)}
               </p>
@@ -2106,12 +2153,16 @@ function Attendance() {
                     key={worker.id}
                   >
                     <div className="attendance-signature-person">
-                      <strong>{worker.full_name}</strong>
+                      <strong className="notranslate" translate="no">
+                        {worker.full_name}
+                      </strong>
 
                       <span>
-                        {worker.worker_code || "Employee"}
+                        <ProtectedText>
+                          {worker.worker_code || "Employee"}
+                        </ProtectedText>
                         {" · "}
-                        {selectedGroupName}
+                        <ProtectedText>{selectedGroupName}</ProtectedText>
                       </span>
 
                       <small>
@@ -2192,8 +2243,6 @@ function Attendance() {
                               : "Generate sign link"}
                           </button>
 
-                          {/* NEW: UNAUTHORIZE SIGNING BUTTON */}
-
                           <button
                             type="button"
                             className="attendance-signature-action"
@@ -2248,6 +2297,8 @@ function Attendance() {
                             readOnly
                             value={employeeSigningLinks[worker.id].url}
                             onFocus={(e) => e.target.select()}
+                            className="notranslate"
+                            translate="no"
                           />
 
                           <div className="attendance-employee-link-actions">
@@ -2320,12 +2371,16 @@ function Attendance() {
               <div>
                 <span>EMPLOYEE SIGN-OFF</span>
 
-                <h2 id="attendance-signature-title">
+                <h2
+                  id="attendance-signature-title"
+                  className="notranslate"
+                  translate="no"
+                >
                   {signingWorker.full_name}
                 </h2>
 
                 <p>
-                  {selectedGroupName}
+                  <ProtectedText>{selectedGroupName}</ProtectedText>
                   {" · "}
                   {formatMonth(selectedMonth)}
                 </p>
