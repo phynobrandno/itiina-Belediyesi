@@ -12,6 +12,9 @@ const LANGUAGES = [
 ];
 
 const CONTAINER_ID = "gc-google-translate-hidden";
+const GOOGLE_TRANSLATION_FONT = 'font[style*="vertical-align"]';
+const NON_TRANSLATABLE_SELECTOR =
+  ".notranslate, [translate='no'], #gc-google-translate-hidden, .goog-te-gadget, .skiptranslate";
 
 let googlePromise;
 
@@ -99,6 +102,38 @@ function protectPersonalInformation() {
   });
 }
 
+function isGoogleTranslateMutation(mutation) {
+  const target =
+    mutation.target.nodeType === Node.ELEMENT_NODE
+      ? mutation.target
+      : mutation.target.parentElement;
+
+  if (target?.closest(NON_TRANSLATABLE_SELECTOR)) {
+    return true;
+  }
+
+  if (mutation.type === "characterData") {
+    return Boolean(target?.closest(GOOGLE_TRANSLATION_FONT));
+  }
+
+  const changedNodes = [
+    ...mutation.addedNodes,
+    ...mutation.removedNodes,
+  ];
+  const changedElements = changedNodes.filter(
+    (node) => node.nodeType === Node.ELEMENT_NODE
+  );
+
+  return (
+    changedElements.length > 0 &&
+    changedElements.every(
+      (node) =>
+        node.matches(GOOGLE_TRANSLATION_FONT) ||
+        node.matches(NON_TRANSLATABLE_SELECTOR)
+    )
+  );
+}
+
 // Hide Google's translation banner without removing its translation engine.
 function hideGoogleBanner() {
   document
@@ -132,7 +167,6 @@ function hideGoogleBanner() {
     }
   });
 
-  protectPersonalInformation();
 }
 
 export default function LanguageSwitcher({ compact = false }) {
@@ -146,17 +180,48 @@ export default function LanguageSwitcher({ compact = false }) {
     let cancelled = false;
     let observer;
     let selectorTimer;
+    let translationTimer;
 
     function startBannerProtection() {
       hideGoogleBanner();
+      protectPersonalInformation();
 
-      observer = new MutationObserver(() => {
+      observer = new MutationObserver((mutations) => {
         hideGoogleBanner();
+
+        const appContentChanged = mutations.some(
+          (mutation) => !isGoogleTranslateMutation(mutation)
+        );
+
+        if (!appContentChanged) return;
+
+        protectPersonalInformation();
+
+        const savedLanguage =
+          localStorage.getItem("gc-language") || "en";
+
+        if (savedLanguage === "en") return;
+
+        clearTimeout(translationTimer);
+        translationTimer = setTimeout(() => {
+          if (cancelled) return;
+
+          const googleSelect = document.querySelector(".goog-te-combo");
+
+          if (!googleSelect) return;
+
+          googleSelect.value = savedLanguage;
+          googleSelect.dispatchEvent(
+            new Event("change", { bubbles: true })
+          );
+          hideGoogleBanner();
+        }, 250);
       });
 
       observer.observe(document.documentElement, {
         childList: true,
         subtree: true,
+        characterData: true,
       });
     }
 
@@ -223,6 +288,7 @@ export default function LanguageSwitcher({ compact = false }) {
       cancelled = true;
       observer?.disconnect();
       clearTimeout(selectorTimer);
+      clearTimeout(translationTimer);
     };
   }, []);
 

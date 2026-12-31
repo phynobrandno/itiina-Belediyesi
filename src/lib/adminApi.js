@@ -59,7 +59,7 @@ const unwrap = ({ data, error }) => {
 // Fetch large datasets without losing records
 // to Supabase's normal response row limit.
 
-async function fetchAllRows(buildQuery) {
+export async function fetchAllRows(buildQuery) {
   const size = 1000;
   const rows = [];
 

@@ -76,12 +76,20 @@ function Login({ defaultRole = "supervisor" }) {
     setError("");
     setSuccess("");
     setLoading(true);
+    setShowPassword(false);
+
+    const password = formData.password;
+    setFormData((previous) => ({
+      ...previous,
+      password: "",
+      confirmPassword: "",
+    }));
 
     try {
       const { data, error: loginError } =
         await supabase.auth.signInWithPassword({
           email: formData.email.trim(),
-          password: formData.password,
+          password,
         });
 
       if (loginError) throw loginError;
@@ -154,13 +162,20 @@ function Login({ defaultRole = "supervisor" }) {
       return;
     }
 
+    const password = formData.password;
+    setFormData((previous) => ({
+      ...previous,
+      password: "",
+      confirmPassword: "",
+    }));
+    setShowPassword(false);
     setLoading(true);
 
     try {
       const { data, error: signupError } =
         await supabase.auth.signUp({
           email: formData.email.trim(),
-          password: formData.password,
+          password,
           options: {
             data: {
               full_name: formData.fullName.trim(),
@@ -312,8 +327,6 @@ function Login({ defaultRole = "supervisor" }) {
                   value={formData.fullName}
                   onChange={handleChange}
                   autoComplete="name"
-                  className="notranslate"
-                  translate="no"
                   required
                 />
               </div>
@@ -329,8 +342,6 @@ function Login({ defaultRole = "supervisor" }) {
                 value={formData.email}
                 onChange={handleChange}
                 autoComplete="email"
-                className="notranslate"
-                translate="no"
                 required
               />
             </div>
@@ -350,8 +361,6 @@ function Login({ defaultRole = "supervisor" }) {
                       ? "new-password"
                       : "current-password"
                   }
-                  className="notranslate"
-                  translate="no"
                   required
                 />
 
@@ -376,8 +385,6 @@ function Login({ defaultRole = "supervisor" }) {
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   autoComplete="new-password"
-                  className="notranslate"
-                  translate="no"
                   required
                 />
               </div>

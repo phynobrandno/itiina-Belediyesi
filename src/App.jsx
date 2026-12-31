@@ -12,6 +12,7 @@ import AdminDashboard from "./page/AdminDashboard";
 import SupervisorDashboard from "./page/SupervisorDashboard";
 import Personel from "./page/Personel";
 import Attendance from "./page/Attendance";
+import AttendanceHistory from "./page/AttendanceHistory";
 
 import WorkerSignature from "./page/WorkerSignature";
 
@@ -55,6 +56,11 @@ function App() {
         <Route
           path="/supervisor/attendance"
           element={<Attendance />}
+        />
+
+        <Route
+          path="/supervisor/attendance-records"
+          element={<AttendanceHistory />}
         />
 
         {/* Public employee signature page */}

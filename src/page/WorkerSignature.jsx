@@ -483,7 +483,7 @@ function WorkerSignature() {
                 </div>
 
                 <div className="worker-summary-item unmarked">
-                  <span>Unmarked</span>
+                  <span>No record</span>
                   <strong>{totals.unmarked}</strong>
                 </div>
               </div>
@@ -528,7 +528,9 @@ function WorkerSignature() {
                                 ? "day-absent"
                                 : "day-unmarked"
                           }`}
-                          title={`${formatDate(date)}: ${status}`}
+                          title={`${formatDate(date)}: ${
+                            status === "unmarked" ? "No record" : status
+                          }`}
                         >
                           <strong>{dayNumber}</strong>
 
@@ -549,7 +551,7 @@ function WorkerSignature() {
               <div className="worker-calendar-legend">
                 <span><i className="legend-green" /> Present</span>
                 <span><i className="legend-red" /> Absent</span>
-                <span><i className="legend-grey" /> Unmarked</span>
+                <span><i className="legend-grey" /> No record</span>
               </div>
 
               <div className="worker-total-worked">

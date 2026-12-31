@@ -1939,7 +1939,12 @@ export default function AdminGroups() {
           ) : null}
 
           <div className="gc-attendance-footnote">
-            <span>Group: {attendanceGroup.name}</span>
+            <span>
+              Group:{" "}
+              <span className="notranslate" translate="no">
+                {attendanceGroup.name}
+              </span>
+            </span>
             <span>Report month: {monthLabel}</span>
             <span>Month key: {monthKey}</span>
           </div>
@@ -1978,7 +1983,9 @@ export default function AdminGroups() {
               <div className="gc-signature-detail-grid">
                 <div>
                   <span>Group</span>
-                  <strong>{attendanceGroup.name}</strong>
+                  <strong className="notranslate" translate="no">
+                    {attendanceGroup.name}
+                  </strong>
                 </div>
 
                 <div>
@@ -2239,22 +2246,31 @@ export default function AdminGroups() {
                           </div>
 
                           <div className="gc-group-card-content">
-                            <h3>{group.name}</h3>
+                            <h3 className="notranslate" translate="no">
+                              {group.name}
+                            </h3>
 
                             <p className="gc-group-card-location">
                               <MapPin size={14} />
-                              {location.name}
+                              <span className="notranslate" translate="no">
+                                {location.name}
+                              </span>
                             </p>
 
                             <div className="gc-group-card-supervisor">
                               <span>Supervisor</span>
 
-                              <strong
-                                className="notranslate"
-                                translate="no"
-                              >
-                                {assignedSupervisor?.full_name ||
-                                  "Unassigned"}
+                              <strong>
+                                {assignedSupervisor?.full_name ? (
+                                  <span
+                                    className="notranslate"
+                                    translate="no"
+                                  >
+                                    {assignedSupervisor.full_name}
+                                  </span>
+                                ) : (
+                                  "Unassigned"
+                                )}
                               </strong>
                             </div>
 

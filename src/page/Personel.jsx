@@ -30,6 +30,14 @@ import SupervisorFooter from "../component/SupervisorFooter";
 import "../component/SupervisorLayout.css";
 import "./Personel.css";
 
+function ProtectedName({ children, className = "" }) {
+  return (
+    <span className={`notranslate ${className}`.trim()} translate="no">
+      {children}
+    </span>
+  );
+}
+
 function Personel() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -67,17 +75,6 @@ function Personel() {
     month: "long",
     year: "numeric",
   });
-
-  // Protect employee names from Google Translate.
-  // Use both notranslate and translate="no".
-  const ProtectedName = ({ children, className = "" }) => (
-    <span
-      className={`notranslate ${className}`.trim()}
-      translate="no"
-    >
-      {children}
-    </span>
-  );
 
   const dateKey = (date) => {
     const year = date.getFullYear();
@@ -629,7 +626,12 @@ function Personel() {
                     <option value="all">My assigned groups</option>
 
                     {groups.map((group) => (
-                      <option key={group.id} value={group.id}>
+                      <option
+                        key={group.id}
+                        value={group.id}
+                        className="notranslate"
+                        translate="no"
+                      >
                         {group.name}
                       </option>
                     ))}
@@ -716,7 +718,10 @@ function Personel() {
 
                         <div className="personel-worker-top">
 
-                          <div className="personel-worker-avatar">
+                          <div
+                            className="personel-worker-avatar notranslate"
+                            translate="no"
+                          >
                             {worker.full_name?.charAt(0)?.toUpperCase() || "?"}
                           </div>
 
@@ -734,14 +739,26 @@ function Personel() {
                             </ProtectedName>
                           </h3>
 
-                          <p>{worker.worker_code || "No employee code"}</p>
+                          <p>
+                            {worker.worker_code ? (
+                              <ProtectedName>{worker.worker_code}</ProtectedName>
+                            ) : (
+                              "No employee code"
+                            )}
+                          </p>
 
                         </div>
 
                         <div className="personel-worker-group">
                           <MapPin size={15} />
 
-                          <span>{getGroupName(worker.group_id)}</span>
+                          {!groups.some((group) => group.id === worker.group_id) ? (
+                            "Unassigned"
+                          ) : (
+                            <ProtectedName>
+                              {getGroupName(worker.group_id)}
+                            </ProtectedName>
+                          )}
                         </div>
 
                         <div className="personel-worker-footer">
@@ -823,7 +840,6 @@ function Personel() {
                           }
                           required
                           autoFocus
-                          translate="no"
                         />
                       </label>
 
@@ -855,7 +871,12 @@ function Personel() {
                           </option>
 
                           {groups.map((group) => (
-                            <option key={group.id} value={group.id}>
+                            <option
+                              key={group.id}
+                              value={group.id}
+                              className="notranslate"
+                              translate="no"
+                            >
                               {group.name}
                             </option>
                           ))}
@@ -946,7 +967,7 @@ function Personel() {
 
                 <div className="personel-detail-title">
 
-                  <div className="personel-worker-avatar large">
+                  <div className="personel-worker-avatar large notranslate" translate="no">
                     {selectedWorker.full_name?.charAt(0)?.toUpperCase() || "?"}
                   </div>
 
@@ -963,11 +984,25 @@ function Personel() {
                     </h1>
 
                     <p>
-                      {selectedWorker.worker_code || "No employee code"}
+                      {selectedWorker.worker_code ? (
+                        <ProtectedName>
+                          {selectedWorker.worker_code}
+                        </ProtectedName>
+                      ) : (
+                        "No employee code"
+                      )}
 
                       <span className="personel-detail-dot"> • </span>
 
-                      {getGroupName(selectedWorker.group_id)}
+                      {!groups.some(
+                        (group) => group.id === selectedWorker.group_id
+                      ) ? (
+                        "Unassigned"
+                      ) : (
+                        <ProtectedName>
+                          {getGroupName(selectedWorker.group_id)}
+                        </ProtectedName>
+                      )}
                     </p>
 
                   </div>

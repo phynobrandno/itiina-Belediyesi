@@ -771,7 +771,9 @@ export default function SupervisorDashboard() {
                           </span>
                         </div>
 
-                        <h3>{group.name}</h3>
+                        <h3 className="notranslate" translate="no">
+                          {group.name}
+                        </h3>
 
                         <div className="supervisor-dashboard-group-location">
                           <MapPin size={15} />

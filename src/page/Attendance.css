@@ -503,6 +503,12 @@ body {
   border-color: #176b54;
 }
 
+.attendance-submit-button {
+  color: #fff;
+  background: #087346;
+  border-color: #087346;
+}
+
 .attendance-export-button:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(24, 89, 79, 0.12);
@@ -2733,6 +2739,146 @@ body {
   }
 
   .attendance-manage-toggle {
+    width: 100%;
+  }
+}
+
+.attendance-submit-review {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 20px 18px;
+  padding: 18px;
+  border: 1px solid #e5c879;
+  border-left: 4px solid #d6a532;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #58451d;
+}
+
+.attendance-submit-review-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.attendance-submit-review-heading > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #a67509;
+}
+
+.attendance-submit-review-heading h3 {
+  margin: 0;
+  color: #553f10;
+  font-size: 16px;
+}
+
+.attendance-submit-review-heading p,
+.attendance-submit-review-instructions {
+  margin: 5px 0 0;
+  color: #75633b;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.attendance-submit-review-instructions {
+  margin: 0;
+}
+
+.attendance-submit-review-list {
+  display: grid;
+  gap: 6px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0 8px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.attendance-submit-review-list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #f0e4c4;
+  border-radius: 7px;
+  background: #fff;
+  color: #39584a;
+  font-size: 11px;
+}
+
+.attendance-submit-review-list li > span:first-child {
+  min-width: 0;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.attendance-submit-review-list li > span:last-child {
+  flex: 0 0 auto;
+  color: #75633b;
+  text-align: right;
+}
+
+.attendance-submit-review-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.attendance-submit-review-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 39px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.attendance-review-manual {
+  border-color: #d4e4dc;
+  background: #fff;
+  color: #176b54;
+}
+
+.attendance-review-confirm {
+  background: #087346;
+  color: #fff;
+}
+
+.attendance-submit-review-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .attendance-submit-review {
+    margin: 0 12px 14px;
+    padding: 14px;
+  }
+
+  .attendance-submit-review-list li {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .attendance-submit-review-list li > span:last-child {
+    text-align: left;
+  }
+
+  .attendance-submit-review-actions {
+    flex-direction: column-reverse;
+  }
+
+  .attendance-submit-review-actions button {
     width: 100%;
   }
 }

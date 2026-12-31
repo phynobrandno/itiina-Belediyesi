@@ -267,7 +267,7 @@ export default function EmployeeSignature() {
             <strong>{totals.absent || 0}</strong>
           </div>
           <div>
-            <span>Unmarked</span>
+            <span>No record</span>
             <strong>{totals.unmarked || 0}</strong>
           </div>
         </div>
@@ -284,7 +284,7 @@ export default function EmployeeSignature() {
                     ? "Present"
                     : day.status === "absent"
                       ? "Absent"
-                      : "Unmarked"}
+                      : "No record"}
                 </strong>
               </div>
             ))}

@@ -32,6 +32,8 @@ import AdminFooter from "../component/AdminFooter";
 
 import AdminSupervisors from "./AdminSupervisors";
 import AdminGroups from "./AdminGroups";
+import AdminAttendance from "./AdminAttendance";
+import AdminAttendanceHistory from "./AdminAttendanceHistory";
 import AdminApprovals from "./AdminApprovals";
 import AdminReports from "./AdminReports";
 import AdminSettings from "./AdminSettings";
@@ -499,7 +501,9 @@ function GroupDirectoryModal({ groups, onClose }) {
                             color: "#19442f",
                           }}
                         >
-                          {group.name}
+                          <span className="notranslate" translate="no">
+                            {group.name}
+                          </span>
                         </h3>
 
                         <span
@@ -891,7 +895,9 @@ function AdminHome({ month }) {
                         data-label="Group"
                         className="gc-group-name"
                       >
-                        {group.name}
+                        <span className="notranslate" translate="no">
+                          {group.name}
+                        </span>
                       </td>
 
                       <td data-label="Supervisor">
@@ -1213,6 +1219,8 @@ const PAGES = {
   dashboard: AdminHome,
   supervisors: AdminSupervisors,
   groups: AdminGroups,
+  attendance: AdminAttendance,
+  "attendance-history": AdminAttendanceHistory,
   approvals: AdminApprovals,
   reports: AdminReports,
   settings: AdminSettings,

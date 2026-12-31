@@ -241,7 +241,7 @@ export default function AdminSupervisors() {
                     <tr key={group.id}>
 
                       <td data-label="Group name">
-                        <span className="supervisor-group-name">
+                        <span className="supervisor-group-name notranslate" translate="no">
                           {group.name}
                         </span>
                       </td>
@@ -249,7 +249,15 @@ export default function AdminSupervisors() {
                       <td data-label="Current supervisor">
                         <div className="supervisor-current-name">
                           <UserRound size={16} />
-                          <span>{currentSupervisor}</span>
+                          <span>
+                            {currentSupervisor === "Unassigned" ? (
+                              currentSupervisor
+                            ) : (
+                              <span className="notranslate" translate="no">
+                                {currentSupervisor}
+                              </span>
+                            )}
+                          </span>
                         </div>
                       </td>
 
@@ -281,6 +289,8 @@ export default function AdminSupervisors() {
                                 <option
                                   key={supervisor.id}
                                   value={supervisor.id}
+                                  className="notranslate"
+                                  translate="no"
                                 >
                                   {supervisor.full_name}
                                 </option>
@@ -347,14 +357,14 @@ export default function AdminSupervisors() {
 
                     <td data-label="Supervisor name">
                       <div className="supervisor-person">
-                        <div className="supervisor-avatar">
+                        <div className="supervisor-avatar notranslate" translate="no">
                           {supervisor.full_name
                             ?.trim()
                             ?.charAt(0)
                             ?.toUpperCase() || "S"}
                         </div>
 
-                        <span className="supervisor-person-name">
+                        <span className="supervisor-person-name notranslate" translate="no">
                           {supervisor.full_name}
                         </span>
                       </div>
@@ -364,7 +374,7 @@ export default function AdminSupervisors() {
                       {supervisor.groups?.length > 0 ? (
                         <div className="supervisor-group-list">
                           {supervisor.groups.map((group) => (
-                            <span key={group.id}>
+                            <span key={group.id} className="notranslate" translate="no">
                               {group.name}
                             </span>
                           ))}

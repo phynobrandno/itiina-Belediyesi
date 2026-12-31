@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Users,
   CalendarCheck,
+  BarChart3,
   X,
   Sprout,
 } from "lucide-react";
@@ -50,6 +51,11 @@ function SupervisorSidebar({ open = false, onClose = () => {} }) {
       name: "Attendance",
       path: "/supervisor/attendance",
       icon: CalendarCheck,
+    },
+    {
+      name: "Attendance Records",
+      path: "/supervisor/attendance-records",
+      icon: BarChart3,
     },
   ];
 

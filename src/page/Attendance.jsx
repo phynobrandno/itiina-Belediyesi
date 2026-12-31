@@ -227,6 +227,8 @@ function Attendance() {
   const [loading, setLoading] = useState(true);
   const [addingWorker, setAddingWorker] = useState(false);
   const [savingCell, setSavingCell] = useState("");
+  const [submittingAttendance, setSubmittingAttendance] = useState(false);
+  const [attendanceSubmitPrompt, setAttendanceSubmitPrompt] = useState(null);
   const [savingSignature, setSavingSignature] = useState(false);
   const [generatingLinkFor, setGeneratingLinkFor] = useState("");
   const [unauthorizingWorker, setUnauthorizingWorker] = useState("");
@@ -241,6 +243,7 @@ function Attendance() {
   const signatureCanvasRef = useRef(null);
   const signatureDrawingRef = useRef(false);
   const signatureHasInkRef = useRef(false);
+  const attendanceSheetRef = useRef(null);
 
   const monthDates = useMemo(
     () => getMonthDates(selectedMonth),
@@ -709,6 +712,111 @@ function Attendance() {
     } finally {
       setSavingCell("");
     }
+  }
+
+  async function handleSubmitAttendance() {
+    if (!selectedGroup || loading || submittingAttendance || savingCell) return;
+
+    const workersById = new Map(workers.map((worker) => [worker.id, worker]));
+    const unmarkedRecords = workers.flatMap((worker) =>
+      monthDates
+        .filter(
+          (date) =>
+            date <= today &&
+            !getStatus(worker.id, date) &&
+            !isAttendanceLocked(worker.id, date)
+        )
+        .map((date) => ({
+          worker_id: worker.id,
+          work_date: date,
+          status: "absent",
+        }))
+    );
+
+    if (!unmarkedRecords.length) {
+      setSuccess(
+        `All eligible attendance dates in ${formatMonth(selectedMonth)} are already marked.`
+      );
+      setError("");
+      return;
+    }
+
+    const unmarkedByWorker = new Map();
+    unmarkedRecords.forEach((record) => {
+      const worker = workersById.get(record.worker_id);
+      if (!worker) return;
+      const entry = unmarkedByWorker.get(worker.id) || {
+        id: worker.id,
+        name: worker.full_name,
+        days: [],
+      };
+      entry.days.push(getDayNumber(record.work_date));
+      unmarkedByWorker.set(worker.id, entry);
+    });
+
+    setAttendanceSubmitPrompt({
+      records: unmarkedRecords,
+      month: selectedMonth,
+      groupId: selectedGroup,
+      workers: Array.from(unmarkedByWorker.values()),
+    });
+    setError("");
+  }
+
+  async function confirmAttendanceSubmission() {
+    if (!attendanceSubmitPrompt || submittingAttendance) return;
+    if (attendanceSubmitPrompt.groupId !== selectedGroup) {
+      setAttendanceSubmitPrompt(null);
+      setError("The selected group changed. Please review attendance again.");
+      return;
+    }
+
+    setSubmittingAttendance(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const { data, error: saveError } = await supabase
+        .from("attendance")
+        .upsert(attendanceSubmitPrompt.records, {
+          onConflict: "worker_id,work_date",
+          ignoreDuplicates: true,
+        })
+        .select("id, worker_id, work_date, status");
+
+      if (saveError) throw saveError;
+
+      const savedRecords = data || [];
+      setAttendance((current) => [
+        ...current.filter(
+          (record) =>
+            !savedRecords.some(
+              (saved) =>
+                saved.worker_id === record.worker_id &&
+                saved.work_date === record.work_date
+            )
+        ),
+        ...savedRecords,
+      ]);
+
+      setSuccess(
+        `${savedRecords.length} attendance day${savedRecords.length === 1 ? "" : "s"} marked absent for ${formatMonth(attendanceSubmitPrompt.month)}.`
+      );
+      setAttendanceSubmitPrompt(null);
+    } catch (err) {
+      console.error("Submitting attendance:", err);
+      setError(getErrorMessage(err));
+    } finally {
+      setSubmittingAttendance(false);
+    }
+  }
+
+  function continueToManualAttendance() {
+    setAttendanceSubmitPrompt(null);
+    attendanceSheetRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   }
 
   /* =====================================================
@@ -1270,7 +1378,7 @@ function Attendance() {
             ? "Present"
             : status === "absent"
               ? "Absent"
-              : "Unmarked";
+              : "No record";
         }),
         totals.present,
         totals.absent,
@@ -1672,17 +1780,23 @@ function Attendance() {
               value={selectedGroup}
               onChange={(e) => {
                 setSelectedGroup(e.target.value);
+                setAttendanceSubmitPrompt(null);
                 setSelectedManageWorker(null);
                 setWorkerSearch("");
                 setEditWorkerName("");
               }}
-              disabled={loading || groups.length === 0}
+              disabled={loading || submittingAttendance || groups.length === 0}
             >
               {groups.length === 0 ? (
                 <option value="">No assigned groups</option>
               ) : (
                 groups.map((group) => (
-                  <option key={group.id} value={group.id}>
+                  <option
+                    key={group.id}
+                    value={group.id}
+                    className="notranslate"
+                    translate="no"
+                  >
                     {group.name}
                   </option>
                 ))
@@ -1768,8 +1882,6 @@ function Attendance() {
                 onChange={(e) => setWorkerName(e.target.value)}
                 required
                 disabled={!selectedGroup}
-                className="notranslate"
-                translate="no"
               />
             </div>
 
@@ -1826,8 +1938,6 @@ function Attendance() {
                       setEditWorkerName("");
                     }}
                     autoComplete="off"
-                    className="notranslate"
-                    translate="no"
                   />
 
                   {workerSearch && (
@@ -1860,9 +1970,13 @@ function Attendance() {
                               {worker.full_name}
                             </strong>
                             <small>
-                              <ProtectedText>
-                                {worker.worker_code || "Employee"}
-                              </ProtectedText>
+                              {worker.worker_code ? (
+                                <ProtectedText>
+                                  {worker.worker_code}
+                                </ProtectedText>
+                              ) : (
+                                "Employee"
+                              )}
                             </small>
                           </span>
 
@@ -1872,7 +1986,10 @@ function Attendance() {
                     ) : (
                       <div className="attendance-manage-no-results">
                         <Search size={22} />
-                        <span>No worker found matching "{workerSearch}".</span>
+                        <span>
+                          No worker found matching "
+                          <ProtectedText>{workerSearch}</ProtectedText>".
+                        </span>
                       </div>
                     )}
                   </div>
@@ -1918,8 +2035,6 @@ function Attendance() {
                         setEditWorkerName(e.target.value)
                       }
                       placeholder="Enter new employee name"
-                      className="notranslate"
-                      translate="no"
                       required
                     />
 
@@ -1974,7 +2089,7 @@ function Attendance() {
 
         {/* ATTENDANCE SHEET */}
 
-        <section className="attendance-sheet-section">
+        <section className="attendance-sheet-section" ref={attendanceSheetRef}>
           <div className="attendance-sheet-heading">
             <div>
               <h2>{formatMonth(selectedMonth)} Attendance</h2>
@@ -1987,6 +2102,27 @@ function Attendance() {
             </div>
 
             <div className="attendance-sheet-actions">
+              <button
+                type="button"
+                className="attendance-export-button attendance-submit-button"
+                onClick={handleSubmitAttendance}
+                disabled={
+                  loading ||
+                  submittingAttendance ||
+                  Boolean(savingCell) ||
+                  workers.length === 0
+                }
+              >
+                {submittingAttendance ? (
+                  <RefreshCw size={15} className="attendance-loading-icon" />
+                ) : (
+                  <Save size={15} />
+                )}
+                {submittingAttendance
+                  ? "Submitting..."
+                  : "Submit Monthly Attendance"}
+              </button>
+
               <button
                 type="button"
                 className="attendance-export-button attendance-print-button"
@@ -2014,6 +2150,74 @@ function Attendance() {
               <span><Lock size={13} /> Locked dates</span>
             </div>
           </div>
+
+          {attendanceSubmitPrompt && (
+            <div
+              className="attendance-submit-review"
+              role="region"
+              aria-labelledby="attendance-submit-review-title"
+              aria-live="polite"
+            >
+              <div className="attendance-submit-review-heading">
+                <AlertCircle size={21} />
+                <div>
+                  <h3 id="attendance-submit-review-title">
+                    Attendance needs review
+                  </h3>
+                  <p>
+                    {attendanceSubmitPrompt.records.length}{" "}
+                    {attendanceSubmitPrompt.records.length === 1
+                      ? "attendance date"
+                      : "attendance dates"}{" "}
+                    without a mark{" "}
+                    for {attendanceSubmitPrompt.workers.length}{" "}
+                    {attendanceSubmitPrompt.workers.length === 1 ? "worker" : "workers"}{" "}
+                    in {formatMonth(attendanceSubmitPrompt.month)}.
+                  </p>
+                </div>
+              </div>
+
+              <p className="attendance-submit-review-instructions">
+                Review the day numbers below. Choose <strong>Mark manually</strong>{" "}
+                to update them in the attendance table, or choose{" "}
+                <strong>Okay, mark absent</strong> to set all of them to absent.
+                Future and locked dates are not included.
+              </p>
+
+              <ul className="attendance-submit-review-list">
+                {attendanceSubmitPrompt.workers.map(({ id, name, days }) => (
+                  <li key={id}>
+                    <ProtectedText>{name}</ProtectedText>
+                    <span>Days: {days.join(", ")}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="attendance-submit-review-actions">
+                <button
+                  type="button"
+                  className="attendance-review-manual"
+                  onClick={continueToManualAttendance}
+                  disabled={submittingAttendance}
+                >
+                  Mark manually
+                </button>
+                <button
+                  type="button"
+                  className="attendance-review-confirm"
+                  onClick={confirmAttendanceSubmission}
+                  disabled={submittingAttendance}
+                >
+                  {submittingAttendance ? (
+                    <RefreshCw size={15} className="attendance-loading-icon" />
+                  ) : (
+                    <Check size={15} />
+                  )}
+                  {submittingAttendance ? "Submitting..." : "Okay, mark absent"}
+                </button>
+              </div>
+            </div>
+          )}
 
           {loading ? (
             <div className="attendance-empty-state">
@@ -2121,7 +2325,7 @@ function Attendance() {
 
           <p className="attendance-signature-note">
             Only days marked Present count as worked days. Absent and
-            unmarked days are not included in the worked-day total.
+            days without an attendance mark are not included in the worked-day total.
           </p>
 
           {workers.length === 0 ? (
@@ -2151,9 +2355,11 @@ function Attendance() {
                       </strong>
 
                       <span>
-                        <ProtectedText>
-                          {worker.worker_code || "Employee"}
-                        </ProtectedText>
+                        {worker.worker_code ? (
+                          <ProtectedText>{worker.worker_code}</ProtectedText>
+                        ) : (
+                          "Employee"
+                        )}
                         {" · "}
                         <ProtectedText>{selectedGroupName}</ProtectedText>
                       </span>
@@ -2408,7 +2614,7 @@ function Attendance() {
                 </div>
 
                 <div>
-                  <span>Unmarked</span>
+                  <span>No record</span>
                   <strong>
                     {Math.max(
                       0,

@@ -4,6 +4,8 @@ import {
   LayoutDashboard,
   UserCog,
   Users,
+  CalendarDays,
+  CalendarRange,
   ClipboardCheck,
   BarChart3,
   Settings,
@@ -11,12 +13,13 @@ import {
   X,
 } from "lucide-react";
 
-// Admin only manages supervisors and groups. Workers and attendance entry
-// belong to the Supervisor dashboard.
+// Supervisors enter attendance; admins can review attendance records.
 const NAV_ITEMS = [
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { key: "supervisors", label: "Supervisors", icon: UserCog },
   { key: "groups", label: "Groups", icon: Users },
+  { key: "attendance", label: "Attendance", icon: CalendarDays },
+  { key: "attendance-history", label: "Attendance History", icon: CalendarRange },
   { key: "approvals", label: "Approvals", icon: ClipboardCheck },
   { key: "reports", label: "Reports", icon: BarChart3 },
   { key: "settings", label: "Settings", icon: Settings },

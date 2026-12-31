@@ -676,9 +676,13 @@ export default function AdminApprovals() {
                     <div className="approvals-group-supervisor">
                       <UserRound size={14} />
                       <span>
-                        <ProtectedText>
-                          {group.supervisorName}
-                        </ProtectedText>
+                        {group.supervisorName === "Not assigned" ? (
+                          group.supervisorName
+                        ) : (
+                          <ProtectedText>
+                            {group.supervisorName}
+                          </ProtectedText>
+                        )}
                       </span>
                     </div>
 
@@ -757,9 +761,13 @@ export default function AdminApprovals() {
                   <p>
                     <UserRound size={14} />
                     Supervisor:{" "}
-                    <ProtectedText>
-                      {selectedGroup.supervisorName}
-                    </ProtectedText>
+                    {selectedGroup.supervisorName === "Not assigned" ? (
+                      selectedGroup.supervisorName
+                    ) : (
+                      <ProtectedText>
+                        {selectedGroup.supervisorName}
+                      </ProtectedText>
+                    )}
                   </p>
                 </div>
               </div>

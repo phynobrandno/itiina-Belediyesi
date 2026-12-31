@@ -946,9 +946,13 @@ function AdminReports() {
                               </td>
 
                               <td className="report-employee-name">
-                                <ProtectedText>
-                                  {worker.full_name || "Unnamed employee"}
-                                </ProtectedText>
+                                {worker.full_name ? (
+                                  <ProtectedText>
+                                    {worker.full_name}
+                                  </ProtectedText>
+                                ) : (
+                                  "Unnamed employee"
+                                )}
                               </td>
 
                               <td>
