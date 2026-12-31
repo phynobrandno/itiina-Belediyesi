@@ -14,6 +14,7 @@ import {
 import { fetchAllRows } from "../lib/adminApi";
 import { supabase } from "../lib/supabaseClient";
 import { PageHeader } from "../component/AdminUI";
+import AttendanceMonthCards from "../component/AttendanceMonthCards";
 import "./AdminAttendanceHistory.css";
 
 const MONTHS = [
@@ -646,6 +647,10 @@ function AdminAttendanceHistory() {
                   </div>
               </header>
 
+              <p className="admin-history-table-scroll-hint">
+                On smaller screens, scroll the attendance table horizontally to see every date.
+              </p>
+
               {visibleMonths.length === 0 ? (
                 <div className="admin-history-empty">
                   No recorded months match “{monthSearch}” in {selectedYear}.
@@ -661,7 +666,11 @@ function AdminAttendanceHistory() {
                     const summary = monthSummaries.get(month.key);
 
                     return (
-                      <details className="admin-history-month" key={month.key}>
+                      <details
+                        className="admin-history-month"
+                        key={month.key}
+                        open
+                      >
                         <summary className="admin-history-month-summary">
                           <div>
                             <h3>{month.name} {selectedYear}</h3>
@@ -685,7 +694,19 @@ function AdminAttendanceHistory() {
                               Export {month.name} CSV
                             </button>
                           </div>
-                          <div className="admin-history-table-wrap">
+                          <AttendanceMonthCards
+                            workers={visibleWorkers}
+                            monthKey={month.key}
+                            dayCount={month.dayCount}
+                            attendanceByWorkerDate={attendanceByWorkerDate}
+                            signatureByWorkerMonth={signatureByWorkerMonth}
+                          />
+                          <div
+                            className="admin-history-table-wrap"
+                            role="region"
+                            aria-label={`${month.name} ${selectedYear} attendance table`}
+                            tabIndex={0}
+                          >
                             <table className="admin-history-table">
                               <thead>
                                 <tr>

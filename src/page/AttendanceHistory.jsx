@@ -16,6 +16,7 @@ import { fetchAllRows } from "../lib/adminApi";
 import SupervisorHeader from "../component/SupervisorHeader";
 import SupervisorSidebar from "../component/SupervisorSidebar";
 import SupervisorFooter from "../component/SupervisorFooter";
+import AttendanceMonthCards from "../component/AttendanceMonthCards";
 
 import "../component/SupervisorLayout.css";
 import "./AttendanceHistory.css";
@@ -754,6 +755,10 @@ function AttendanceHistory() {
               <span><i className="is-unmarked" /> No record</span>
             </div>
 
+            <p className="attendance-history-table-scroll-hint">
+              On smaller screens, scroll the attendance table horizontally to see every date.
+            </p>
+
             <div className="attendance-archive-months">
               {visibleMonths.map((month) => (
                 <section className="attendance-archive-month" key={month.key}>
@@ -825,8 +830,21 @@ function AttendanceHistory() {
                               : "No workers match the current filters."}
                           </p>
                         ) : (
-                          <div className="attendance-archive-table-wrap">
-                            <table className="attendance-archive-table">
+                          <>
+                            <AttendanceMonthCards
+                              workers={visibleWorkers}
+                              monthKey={month.key}
+                              dayCount={month.days}
+                              attendanceByWorkerDate={attendanceByWorkerDate}
+                              signatureByWorkerMonth={signaturesByWorkerMonth}
+                            />
+                            <div
+                              className="attendance-archive-table-wrap"
+                              role="region"
+                              aria-label={`${month.name} ${effectiveYear}, ${group.name} attendance table`}
+                              tabIndex={0}
+                            >
+                              <table className="attendance-archive-table">
                               <thead>
                                 <tr>
                                   <th className="archive-employee-column" scope="col">
@@ -943,8 +961,9 @@ function AttendanceHistory() {
                                   );
                                 })}
                               </tbody>
-                            </table>
-                          </div>
+                              </table>
+                            </div>
+                          </>
                         )}
                       </section>
                     );
