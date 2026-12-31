@@ -6,6 +6,7 @@
 
 .admin-approvals-page {
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   color: #183c2b;
   padding-bottom: 30px;

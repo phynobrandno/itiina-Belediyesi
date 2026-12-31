@@ -6,6 +6,8 @@
 
 .admin-reports-page {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: calc(100vh - 100px);
   padding: 30px;
   background: #f3f6f2;
