@@ -14,7 +14,6 @@ import {
   AlertCircle,
   Check,
   X,
-  Clock,
   UserRound,
   Sparkles,
 } from "lucide-react";
@@ -356,7 +355,7 @@ export default function SupervisorDashboard() {
 
   // =====================================================
   // MARK ATTENDANCE
-  // Blank -> Present -> Absent -> Blank
+  // Blank -> Present -> Absent -> Present
   // Each worker saves independently.
   // =====================================================
 
@@ -365,15 +364,8 @@ export default function SupervisorDashboard() {
 
     const currentStatus = getWorkerStatus(worker.id);
 
-    let nextStatus = "";
-
-    if (currentStatus === "") {
-      nextStatus = "present";
-    } else if (currentStatus === "present") {
-      nextStatus = "absent";
-    } else {
-      nextStatus = "";
-    }
+    const nextStatus =
+      currentStatus === "present" ? "absent" : "present";
 
     setSavingWorkers((current) => {
       const updated = new Set(current);
@@ -384,41 +376,27 @@ export default function SupervisorDashboard() {
     setError("");
 
     try {
-      if (nextStatus === "") {
-        const { error: deleteError } = await supabase
-          .from("attendance")
-          .delete()
-          .eq("worker_id", worker.id)
-          .eq("work_date", getTodayDate());
+      const { data, error: saveError } = await supabase
+        .from("attendance")
+        .upsert(
+          {
+            worker_id: worker.id,
+            work_date: getTodayDate(),
+            status: nextStatus,
+          },
+          {
+            onConflict: "worker_id,work_date",
+          }
+        )
+        .select("id, worker_id, work_date, status")
+        .single();
 
-        if (deleteError) throw deleteError;
+      if (saveError) throw saveError;
 
-        setAttendance((current) =>
-          current.filter((item) => item.worker_id !== worker.id)
-        );
-      } else {
-        const { data, error: saveError } = await supabase
-          .from("attendance")
-          .upsert(
-            {
-              worker_id: worker.id,
-              work_date: getTodayDate(),
-              status: nextStatus,
-            },
-            {
-              onConflict: "worker_id,work_date",
-            }
-          )
-          .select("id, worker_id, work_date, status")
-          .single();
-
-        if (saveError) throw saveError;
-
-        setAttendance((current) => [
-          ...current.filter((item) => item.worker_id !== worker.id),
-          data,
-        ]);
-      }
+      setAttendance((current) => [
+        ...current.filter((item) => item.worker_id !== worker.id),
+        data,
+      ]);
     } catch (err) {
       console.error("ATTENDANCE SAVE ERROR:", err);
 
@@ -916,7 +894,7 @@ export default function SupervisorDashboard() {
                                       status === "present"
                                         ? "Present — click to mark absent"
                                         : status === "absent"
-                                          ? "Absent — click to clear"
+                                          ? "Absent — click to mark present"
                                           : "Click to mark present"
                                     }
                                     aria-label={`Mark ${worker.full_name} attendance`}
@@ -929,9 +907,7 @@ export default function SupervisorDashboard() {
                                       <Check size={17} strokeWidth={3} />
                                     ) : status === "absent" ? (
                                       <X size={17} strokeWidth={3} />
-                                    ) : (
-                                      <Clock size={15} />
-                                    )}
+                                    ) : null}
                                   </button>
                                 </div>
                               );
@@ -948,11 +924,6 @@ export default function SupervisorDashboard() {
                           <span>
                             <b className="quick-legend-absent">✕</b>
                             Absent
-                          </span>
-
-                          <span>
-                            <b className="quick-legend-empty">○</b>
-                            Unmarked
                           </span>
                         </div>
                       </div>

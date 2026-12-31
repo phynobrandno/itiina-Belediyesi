@@ -31,6 +31,21 @@ import SupervisorFooter from "../component/SupervisorFooter";
 
 import "./Attendance.css";
 
+const COMPANY_STORAGE_KEY = "itina-belediyesi-company-settings";
+const DEFAULT_COMPANY_NAME = "ITina Belediyesi";
+
+function getCompanyName() {
+  try {
+    const saved = JSON.parse(
+      window.localStorage.getItem(COMPANY_STORAGE_KEY) || "null"
+    );
+
+    return saved?.name?.trim() || DEFAULT_COMPANY_NAME;
+  } catch {
+    return DEFAULT_COMPANY_NAME;
+  }
+}
+
 /* =====================================================
    PERSONAL INFORMATION TRANSLATION PROTECTION
 
@@ -657,11 +672,7 @@ function Attendance() {
     const currentStatus = getStatus(workerId, date);
 
     const nextStatus =
-      currentStatus === ""
-        ? "present"
-        : currentStatus === "present"
-          ? "absent"
-          : "";
+      currentStatus === "present" ? "absent" : "present";
 
     const cellKey = `${workerId}-${date}`;
 
@@ -670,45 +681,28 @@ function Attendance() {
     setSuccess("");
 
     try {
-      if (!nextStatus) {
-        const { error: deleteError } = await supabase
-          .from("attendance")
-          .delete()
-          .eq("worker_id", workerId)
-          .eq("work_date", date);
+      const { data, error: saveError } = await supabase
+        .from("attendance")
+        .upsert(
+          {
+            worker_id: workerId,
+            work_date: date,
+            status: nextStatus,
+          },
+          { onConflict: "worker_id,work_date" }
+        )
+        .select()
+        .single();
 
-        if (deleteError) throw deleteError;
+      if (saveError) throw saveError;
 
-        setAttendance((current) =>
-          current.filter(
-            (r) =>
-              !(r.worker_id === workerId && r.work_date === date)
-          )
-        );
-      } else {
-        const { data, error: saveError } = await supabase
-          .from("attendance")
-          .upsert(
-            {
-              worker_id: workerId,
-              work_date: date,
-              status: nextStatus,
-            },
-            { onConflict: "worker_id,work_date" }
-          )
-          .select()
-          .single();
-
-        if (saveError) throw saveError;
-
-        setAttendance((current) => [
-          ...current.filter(
-            (r) =>
-              !(r.worker_id === workerId && r.work_date === date)
-          ),
-          data,
-        ]);
-      }
+      setAttendance((current) => [
+        ...current.filter(
+          (r) =>
+            !(r.worker_id === workerId && r.work_date === date)
+        ),
+        data,
+      ]);
     } catch (err) {
       console.error("Saving attendance:", err);
       setError(getErrorMessage(err));
@@ -2017,7 +2011,6 @@ function Attendance() {
             <div className="attendance-sheet-legend">
               <span><b className="legend-present">✓</b> Present</span>
               <span><b className="legend-absent">✕</b> Absent</span>
-              <span><b className="legend-empty">—</b> Unmarked</span>
               <span><Lock size={13} /> Locked dates</span>
             </div>
           </div>
@@ -2316,7 +2309,7 @@ function Attendance() {
                             <a
                               className="attendance-signature-action"
                               href={`https://wa.me/?text=${encodeURIComponent(
-                                `Hello ${worker.full_name}, please review and sign your ${formatMonth(selectedMonth)} attendance. Your link is: ${employeeSigningLinks[worker.id].url}`
+                                `*${getCompanyName()}*\nHello ${worker.full_name}, please review and sign your ${formatMonth(selectedMonth)} attendance. Your link is: ${employeeSigningLinks[worker.id].url}`
                               )}`}
                               target="_blank"
                               rel="noreferrer"
