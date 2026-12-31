@@ -22,9 +22,10 @@
 ===================================================== */
 
 .supervisor-dashboard-page {
-  width: calc(100% - 244px);
+  width: calc(100% - var(--supervisor-sidebar-width));
+  min-width: 0;
   min-height: calc(100vh - 100px);
-  margin-left: 244px;
+  margin-left: var(--supervisor-sidebar-width);
   padding: 30px;
   box-sizing: border-box;
   background: var(--dashboard-background);
@@ -848,8 +849,6 @@
 
 @media (max-width: 1100px) {
   .supervisor-dashboard-page {
-    width: calc(100% - 220px);
-    margin-left: 220px;
     padding: 24px 20px;
   }
 
@@ -875,6 +874,14 @@
 
   .supervisor-quick-worker-name strong {
     font-size: 11px;
+  }
+}
+
+@media (max-width: 900px) {
+  .supervisor-dashboard-page {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
   }
 }
 

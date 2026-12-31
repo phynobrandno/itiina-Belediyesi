@@ -1,10 +1,273 @@
 
 .worker-signature-page {
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 35px 16px;
   background: #f0f5f2;
   color: #214b3d;
   font-family: inherit;
+  overflow-x: clip;
+}
+
+.worker-background-decoration {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 8%, rgba(32, 129, 93, .08), transparent 28%),
+    radial-gradient(circle at 92% 92%, rgba(139, 211, 79, .08), transparent 26%);
+}
+
+.worker-modal-overlay {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.worker-signature-modal {
+  width: min(100%, 900px);
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #dce8e1;
+  border-radius: 19px;
+  box-shadow: 0 12px 40px rgba(26, 76, 55, .1);
+}
+
+.worker-thank-you-modal {
+  max-width: 650px;
+  margin: auto;
+}
+
+.worker-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 22px;
+  border-bottom: 1px solid #e8eee9;
+}
+
+.worker-modal-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #17684f;
+  font-size: 15px;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.worker-modal-brand svg {
+  flex: 0 0 auto;
+}
+
+.worker-close-button {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: #f0f5f2;
+  color: #52685d;
+  cursor: pointer;
+}
+
+.worker-close-button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.worker-modal-content {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 28px);
+}
+
+.worker-employee-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.worker-employee-header > div:first-child {
+  min-width: 0;
+}
+
+.worker-employee-header h1,
+.worker-employee-header p,
+.worker-confirmation-notice p {
+  overflow-wrap: anywhere;
+}
+
+.worker-employee-header h1 {
+  margin: 8px 0 5px;
+  color: #194e3b;
+  font-size: clamp(22px, 4vw, 30px);
+  line-height: 1.2;
+}
+
+.worker-employee-header p {
+  margin: 0;
+  color: #82938a;
+  font-size: 13px;
+}
+
+.worker-month-icon {
+  display: grid;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 12px;
+  background: #eff7f2;
+  color: #236a50;
+}
+
+.worker-confirmation-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  margin: 20px 0;
+  padding: 14px;
+  border: 1px solid #ccebd5;
+  border-radius: 11px;
+  background: #eff9f2;
+  color: #315a44;
+}
+
+.worker-confirmation-notice svg {
+  flex: 0 0 auto;
+}
+
+.worker-confirmation-notice p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.worker-attendance-section {
+  min-width: 0;
+}
+
+.worker-section-heading {
+  margin: 22px 0 12px;
+}
+
+.worker-section-heading h2,
+.worker-calendar-heading h2,
+.worker-signature-instructions h2 {
+  margin: 0;
+  color: #194e3b;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.worker-section-heading p {
+  margin: 4px 0 0;
+  color: #82938a;
+  font-size: 12px;
+}
+
+.worker-calendar-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.worker-calendar-heading span {
+  color: #71877c;
+  font-size: 12px;
+}
+
+.worker-calendar {
+  min-width: 0;
+}
+
+.worker-signature-divider {
+  height: 1px;
+  margin: 24px 0;
+  background: #e8eee9;
+}
+
+.worker-signature-instructions {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.worker-signature-board {
+  width: 100%;
+  max-width: 100%;
+}
+
+.worker-board-caption {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  color: #82938a;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.worker-action-right {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+  min-width: 0;
+}
+
+.worker-cancel-button {
+  background: #f0f3f1;
+  color: #52685d;
+}
+
+.worker-success-icon {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 12px;
+  place-items: center;
+  border-radius: 50%;
+  background: #d8f1df;
+  color: #188050;
+}
+
+.worker-success-details {
+  display: grid;
+  gap: 5px;
+  margin-top: 16px;
+}
+
+.worker-success-details strong,
+.worker-success-details span,
+.worker-success-details small {
+  overflow-wrap: anywhere;
+}
+
+.worker-thank-you-close {
+  margin: 20px 0 0;
+  color: #70867b;
+  font-size: 12px;
+}
+
+.worker-modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid #e8eee9;
+  color: #87988e;
+  font-size: 11px;
+  text-align: center;
 }
 
 .worker-signature-container {
@@ -461,7 +724,54 @@
 
 @media (max-width: 600px) {
   .worker-signature-page {
-    padding: 18px 10px;
+    padding: max(10px, env(safe-area-inset-top)) 10px
+      max(10px, env(safe-area-inset-bottom));
+  }
+
+  .worker-signature-modal {
+    border-radius: 14px;
+  }
+
+  .worker-modal-top {
+    min-height: 58px;
+    padding: 9px 13px;
+  }
+
+  .worker-modal-content {
+    padding: 16px 13px;
+  }
+
+  .worker-confirmation-notice {
+    margin: 15px 0;
+    padding: 11px;
+  }
+
+  .worker-calendar {
+    padding: 8px;
+  }
+
+  .worker-calendar-day {
+    min-width: 0;
+  }
+
+  .worker-signature-actions {
+    flex-wrap: wrap;
+  }
+
+  .worker-action-right {
+    flex: 1 1 100%;
+  }
+
+  .worker-action-right button {
+    flex: 1 1 auto;
+  }
+
+  .worker-clear-button {
+    flex: 1 1 100%;
+  }
+
+  .worker-security-note {
+    align-items: flex-start;
   }
 
   .worker-signature-card {
@@ -531,5 +841,41 @@
 
   .worker-calendar-legend {
     gap: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .worker-signature-page {
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  .worker-modal-content {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .worker-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .worker-summary-item:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .worker-calendar {
+    padding: 5px;
+  }
+
+  .worker-calendar-grid {
+    gap: 2px;
+  }
+
+  .worker-calendar-day {
+    min-height: 43px;
+  }
+
+  .worker-calendar-weekday {
+    font-size: 8px;
   }
 }

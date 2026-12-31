@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import {
   Check,
   X,
@@ -11,7 +11,6 @@ import {
   AlertCircle,
   RefreshCw,
   Lock,
-  ChevronLeft,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
@@ -59,7 +58,6 @@ function formatDate(date) {
 
 function WorkerSignature() {
   const { token } = useParams();
-  const navigate = useNavigate();
 
   const canvasRef = useRef(null);
   const drawingRef = useRef(false);
@@ -69,6 +67,7 @@ function WorkerSignature() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [signed, setSigned] = useState(false);
+  const [exited, setExited] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -117,7 +116,9 @@ function WorkerSignature() {
         data.is_signed === true
       ) {
         setSigned(true);
-        setSuccess("This attendance record has already been signed.");
+        setSuccess(
+          `Thank you, ${data.worker_name}, for working with ITina Belediyesi. This attendance record has already been signed.`
+        );
       }
     } catch (err) {
       console.error("Loading employee signing page:", err);
@@ -305,7 +306,7 @@ function WorkerSignature() {
 
       setSigned(true);
       setSuccess(
-        "Your attendance has been verified and your signature has been saved successfully."
+        `Thank you, ${details.worker_name}, for working with ITina Belediyesi. Your attendance signature has been saved successfully.`
       );
     } catch (err) {
       console.error("Submitting employee signature:", err);
@@ -316,7 +317,7 @@ function WorkerSignature() {
   }
 
   function cancelSigning() {
-    navigate("/");
+    setExited(true);
   }
 
   if (loading) {
@@ -357,6 +358,56 @@ function WorkerSignature() {
               <RefreshCw size={16} />
               Try again
             </button>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  if (signed || exited) {
+    return (
+      <main className="worker-signature-page">
+        <div className="worker-background-decoration" />
+        <div className="worker-modal-overlay">
+          <section className="worker-signature-modal worker-thank-you-modal">
+            <header className="worker-modal-top">
+              <div className="worker-modal-brand">
+                <ShieldCheck size={23} />
+                <span>ITina Belediyesi</span>
+              </div>
+            </header>
+
+            <div className="worker-modal-content">
+              <div className="worker-signed-success">
+                <div className="worker-success-icon">
+                  <ShieldCheck size={36} />
+                </div>
+                <h2>
+                  {signed
+                    ? "Attendance signed successfully"
+                    : `Thank you, ${details.worker_name}!`}
+                </h2>
+                <p>
+                  {signed
+                    ? success
+                    : `We appreciate your work with ITina Belediyesi. Your signature was not submitted.`}
+                </p>
+                <div className="worker-success-details">
+                  <span>{details.worker_name}</span>
+                  {signed && (
+                    <strong>{totals.present} verified working days</strong>
+                  )}
+                  <small>{formatMonth(month)}</small>
+                </div>
+                <p className="worker-thank-you-close">
+                  You may now close this page.
+                </p>
+              </div>
+            </div>
+
+            <footer className="worker-modal-footer">
+              ITina Belediyesi · Itina Spaces. Better Living.
+            </footer>
           </section>
         </div>
       </main>
@@ -521,89 +572,68 @@ function WorkerSignature() {
               <PenLine size={19} />
             </div>
 
-            {signed ? (
-              <div className="worker-signed-success">
-                <div className="worker-success-icon">
-                  <ShieldCheck size={36} />
-                </div>
+            <div className="worker-signature-board">
+              <canvas
+                ref={canvasRef}
+                width={1000}
+                height={300}
+                onPointerDown={startDrawing}
+                onPointerMove={draw}
+                onPointerUp={stopDrawing}
+                onPointerCancel={stopDrawing}
+                onLostPointerCapture={stopDrawing}
+              />
 
-                <h2>Attendance signed successfully</h2>
-                <p>{success}</p>
+              {!hasInkRef.current && (
+                <span className="worker-sign-hint">Sign here</span>
+              )}
 
-                <div className="worker-success-details">
-                  <span>{details.worker_name}</span>
-                  <strong>{totals.present} verified working days</strong>
-                  <small>{formatMonth(month)}</small>
-                </div>
+              <div className="worker-board-caption">
+                Employee signature
               </div>
-            ) : (
-              <>
-                <div className="worker-signature-board">
-                  <canvas
-                    ref={canvasRef}
-                    width={1000}
-                    height={300}
-                    onPointerDown={startDrawing}
-                    onPointerMove={draw}
-                    onPointerUp={stopDrawing}
-                    onPointerCancel={stopDrawing}
-                    onLostPointerCapture={stopDrawing}
-                  />
+            </div>
 
-                  {!hasInkRef.current && (
-                    <span className="worker-sign-hint">
-                      Sign here
-                    </span>
+            {error && (
+              <div className="worker-signature-error">
+                <AlertCircle size={17} />
+                {error}
+              </div>
+            )}
+
+            <div className="worker-signature-actions">
+              <button
+                className="worker-clear-button"
+                onClick={clearSignature}
+                disabled={saving}
+              >
+                <Trash2 size={17} />
+                Clear
+              </button>
+
+              <div className="worker-action-right">
+                <button
+                  className="worker-cancel-button"
+                  onClick={cancelSigning}
+                  disabled={saving}
+                >
+                  Back
+                </button>
+
+                <button
+                  className="worker-submit-button"
+                  onClick={submitSignature}
+                  disabled={saving}
+                >
+                  {saving ? (
+                    <RefreshCw size={17} className="worker-spin" />
+                  ) : (
+                    <Check size={18} />
                   )}
 
-                  <div className="worker-board-caption">
-                    Employee signature
-                  </div>
-                </div>
-
-                {error && (
-                  <div className="worker-signature-error">
-                    <AlertCircle size={17} />
-                    {error}
-                  </div>
-                )}
-
-                <div className="worker-signature-actions">
-                  <button
-                    className="worker-clear-button"
-                    onClick={clearSignature}
-                    disabled={saving}
-                  >
-                    <Trash2 size={17} />
-                    Clear
-                  </button>
-
-                  <div className="worker-action-right">
-                    <button
-                      className="worker-cancel-button"
-                      onClick={cancelSigning}
-                      disabled={saving}
-                    >
-                      Cancel
-                    </button>
-
-                    <button
-                      className="worker-submit-button"
-                      onClick={submitSignature}
-                      disabled={saving}
-                    >
-                      {saving ? (
-                        <RefreshCw size={17} className="worker-spin" />
-                      ) : (
-                        <Check size={18} />
-                      )}
-
-                      {saving ? "Saving..." : "Save signature"}
-                    </button>
-                  </div>
-                </div>
-              </>
-            )}
+                  {saving ? "Saving..." : "Save signature"}
+                </button>
+              </div>
+            </div>
 
             <div className="worker-security-note">
               <Lock size={15} />

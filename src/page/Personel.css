@@ -1547,3 +1547,41 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+@media (max-width: 900px) {
+  .personel-layout .supervisor-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    z-index: 2000 !important;
+    width: min(290px, 85vw) !important;
+    min-width: 0 !important;
+    height: 100dvh !important;
+    transform: translateX(-105%) !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .personel-layout .supervisor-sidebar.sidebar-open {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  .personel-layout .supervisor-sidebar-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1999 !important;
+  }
+
+  .personel-layout .personel-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .personel-layout .personel-content {
+    width: 100%;
+    max-width: 100%;
+  }
+}
