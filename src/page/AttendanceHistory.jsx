@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  ArrowLeft,
   AlertCircle,
+  CalendarDays,
+  CalendarRange,
   Check,
   Download,
   Printer,
@@ -73,7 +76,6 @@ function safeFilename(value) {
 
 function AttendanceHistory() {
   const navigate = useNavigate();
-  const [currentYear] = useState(() => new Date().getFullYear());
   const today = getTodayDate();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -82,10 +84,10 @@ function AttendanceHistory() {
   const [workers, setWorkers] = useState([]);
   const [attendance, setAttendance] = useState([]);
   const [monthlySignatures, setMonthlySignatures] = useState([]);
-  const [selectedYear, setSelectedYear] = useState(currentYear);
-  const [selectedGroup, setSelectedGroup] = useState("all");
-  const [selectedMonthKey, setSelectedMonthKey] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedYear, setSelectedYear] = useState(null);
+  const [selectedGroupId, setSelectedGroupId] = useState(null);
+  const [monthSearch, setMonthSearch] = useState("");
+  const [submittedMonthSearch, setSubmittedMonthSearch] = useState("");
   const [workerSearch, setWorkerSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchError, setSearchError] = useState("");
@@ -135,11 +137,6 @@ function AttendanceHistory() {
       const groupList = groupData || [];
       setProfile(profileData);
       setGroups(groupList);
-      setSelectedGroup((current) =>
-        current === "all" || groupList.some((group) => group.id === current)
-          ? current
-          : "all"
-      );
 
       if (!groupList.length) {
         setWorkers([]);
@@ -207,63 +204,67 @@ function AttendanceHistory() {
     loadHistory();
   }, [loadHistory]);
 
-  const workersInView = useMemo(
-    () =>
-      selectedGroup === "all"
-        ? workers
-        : workers.filter((worker) => worker.group_id === selectedGroup),
-    [selectedGroup, workers]
-  );
-
-  const workerIdsInView = useMemo(
-    () => new Set(workersInView.map((worker) => worker.id)),
-    [workersInView]
+  const workersById = useMemo(
+    () => new Map(workers.map((worker) => [worker.id, worker])),
+    [workers]
   );
 
   const availableYears = useMemo(() => {
     const years = new Set();
     attendance.forEach((record) => {
       const year = Number(record.work_date.slice(0, 4));
-      if (
-        workerIdsInView.has(record.worker_id) &&
-        Number.isInteger(year)
-      ) {
+      if (workersById.has(record.worker_id) && Number.isInteger(year)) {
         years.add(year);
       }
     });
     return Array.from(years).sort((left, right) => right - left);
-  }, [attendance, workerIdsInView]);
+  }, [attendance, workersById]);
 
-  const effectiveYear = availableYears.includes(selectedYear)
-    ? selectedYear
-    : availableYears[0] ?? null;
+  const groupStatsForYear = useMemo(() => {
+    const statsByGroup = new Map();
+    if (!selectedYear) return statsByGroup;
 
-  const recordedMonthKeys = useMemo(
-    () =>
-      new Set(
-        attendance
-          .filter((record) => workerIdsInView.has(record.worker_id))
-          .map((record) => record.work_date.slice(0, 7))
-      ),
-    [attendance, workerIdsInView]
+    attendance.forEach((record) => {
+      if (Number(record.work_date.slice(0, 4)) !== selectedYear) return;
+      const worker = workersById.get(record.worker_id);
+      if (!worker?.group_id) return;
+
+      const stats = statsByGroup.get(worker.group_id) || {
+        employeeIds: new Set(),
+        recordCount: 0,
+      };
+      stats.employeeIds.add(worker.id);
+      stats.recordCount += 1;
+      statsByGroup.set(worker.group_id, stats);
+    });
+
+    return statsByGroup;
+  }, [attendance, selectedYear, workersById]);
+
+  const groupsForYear = useMemo(
+    () => groups.filter((group) => groupStatsForYear.has(group.id)),
+    [groupStatsForYear, groups]
   );
 
+  const selectedGroup = groups.find((group) => group.id === selectedGroupId) || null;
   const groupsInView = useMemo(
-    () =>
-      selectedGroup === "all"
-        ? groups
-        : groups.filter((group) => group.id === selectedGroup),
-    [groups, selectedGroup]
+    () => (selectedGroup ? [selectedGroup] : []),
+    [selectedGroup]
+  );
+
+  const selectedGroupWorkers = useMemo(
+    () => workers.filter((worker) => worker.group_id === selectedGroupId),
+    [selectedGroupId, workers]
   );
 
   const workersByGroup = useMemo(() => {
     const grouped = new Map();
-    workersInView.forEach((worker) => {
+    workers.forEach((worker) => {
       if (!grouped.has(worker.group_id)) grouped.set(worker.group_id, []);
       grouped.get(worker.group_id).push(worker);
     });
     return grouped;
-  }, [workersInView]);
+  }, [workers]);
 
   const attendanceByWorkerDate = useMemo(
     () =>
@@ -287,36 +288,35 @@ function AttendanceHistory() {
     [monthlySignatures]
   );
 
-  const recordedMonths = useMemo(
-    () =>
-      new Set(
-        attendance
-          .filter(
-            (record) =>
-              workerIdsInView.has(record.worker_id) &&
-              Number(record.work_date.slice(0, 4)) === effectiveYear
-          )
-          .map((record) => record.work_date.slice(0, 7))
-      ),
-    [attendance, effectiveYear, workerIdsInView]
-  );
+  const recordedMonths = useMemo(() => {
+    if (!selectedYear || !selectedGroupId) return [];
+    const monthKeys = new Set();
 
-  const monthsForYear = useMemo(() => {
-    if (!effectiveYear) return [];
-    return Array.from({ length: 12 }, (_, index) => {
-      const key = `${effectiveYear}-${String(index + 1).padStart(2, "0")}`;
-      return {
-        month: index,
-        key,
-        name: MONTHS[index],
-        days: new Date(effectiveYear, index + 1, 0).getDate(),
-      };
-    }).filter((month) => recordedMonths.has(month.key));
-  }, [effectiveYear, recordedMonths]);
+    attendance.forEach((record) => {
+      if (Number(record.work_date.slice(0, 4)) !== selectedYear) return;
+      if (workersById.get(record.worker_id)?.group_id !== selectedGroupId) return;
+      monthKeys.add(record.work_date.slice(0, 7));
+    });
 
-  const visibleMonths = selectedMonthKey
-    ? monthsForYear.filter((month) => month.key === selectedMonthKey)
-    : monthsForYear;
+    return Array.from(monthKeys)
+      .sort()
+      .map((key) => {
+        const monthIndex = Number(key.slice(5, 7)) - 1;
+        return {
+          key,
+          month: monthIndex,
+          name: MONTHS[monthIndex],
+          days: new Date(selectedYear, monthIndex + 1, 0).getDate(),
+        };
+      });
+  }, [attendance, selectedGroupId, selectedYear, workersById]);
+
+  const visibleMonths = useMemo(() => {
+    if (!submittedMonthSearch) return recordedMonths;
+    return recordedMonths.filter((month) =>
+      month.name.toLowerCase().includes(submittedMonthSearch)
+    );
+  }, [recordedMonths, submittedMonthSearch]);
 
   function getWorkerMonthStatuses(worker, month) {
     return Array.from({ length: month.days }, (_, dayIndex) => {
@@ -382,6 +382,16 @@ function AttendanceHistory() {
     };
   }
 
+  const monthSummaries = recordedMonths.map((month) => ({
+    ...month,
+    stats: getGroupMonthStats(selectedGroupWorkers, month),
+    signedCount: selectedGroupWorkers.filter(
+      (worker) =>
+        signaturesByWorkerMonth.get(`${worker.id}:${month.key}`)?.status ===
+        "signed"
+    ).length,
+  }));
+
   function getGroupsWithMonthRecords(groupsForMonth, month) {
     return groupsForMonth.filter((group) =>
       (workersByGroup.get(group.id) || []).some((worker) =>
@@ -441,19 +451,69 @@ function AttendanceHistory() {
 
     downloadCsv(
       `${safeFilename(
-        selectedGroup === "all"
-          ? "attendance"
-          : groupsInView[0]?.name || "attendance"
+        selectedGroup?.name || "attendance"
       )}-${month.key}.csv`,
       rows
     );
   }
 
-  function handleSearch(event) {
+  function exportYearCsv() {
+    if (!selectedGroup || !selectedYear || recordedMonths.length === 0) return;
+
+    const dates = recordedMonths.flatMap((month) =>
+      Array.from(
+        { length: month.days },
+        (_, index) => `${month.key}-${String(index + 1).padStart(2, "0")}`
+      )
+    );
+    const rows = [
+      ["Group", "Employee", "Employee code", ...dates, "Present", "Absent", "No record", "Completion (%)"],
+    ];
+
+    selectedGroupWorkers.forEach((worker) => {
+      let present = 0;
+      let absent = 0;
+      let expectedDays = 0;
+      const statuses = dates.map((date) => {
+        const status = attendanceByWorkerDate.get(`${worker.id}:${date}`) || "";
+        const startDate = worker.created_at?.slice(0, 10);
+        if (date > today) return "—";
+        if (startDate && date < startDate) {
+          return status || "Not assigned";
+        }
+        expectedDays += 1;
+        if (status === "present") present += 1;
+        if (status === "absent") absent += 1;
+        return status || "No record";
+      });
+      const noRecord = Math.max(0, expectedDays - present - absent);
+
+      rows.push([
+        selectedGroup.name,
+        worker.full_name,
+        worker.worker_code || "",
+        ...statuses,
+        present,
+        absent,
+        noRecord,
+        expectedDays
+          ? Math.round(((present + absent) / expectedDays) * 100)
+          : 0,
+      ]);
+    });
+
+    downloadCsv(
+      `${safeFilename(selectedGroup.name)}-${selectedYear}-attendance.csv`,
+      rows
+    );
+  }
+
+  function handleMonthSearch(event) {
     event.preventDefault();
-    const query = searchTerm.trim();
+    const query = monthSearch.trim();
 
     if (!query) {
+      setSubmittedMonthSearch("");
       setSearchError("Enter a month or year to search.");
       return;
     }
@@ -475,7 +535,7 @@ function AttendanceHistory() {
       } else {
         monthIndex = MONTHS.findIndex(
           (month) =>
-            month.toLowerCase() === monthToken ||
+            month.toLowerCase().startsWith(monthToken) ||
             month.slice(0, 3).toLowerCase() === monthToken
         );
       }
@@ -487,45 +547,73 @@ function AttendanceHistory() {
     }
 
     if (requestedYear && !availableYears.includes(requestedYear)) {
-      setSearchError(`No records found for ${requestedYear}.`);
+      setSearchError(`No attendance records were found for ${requestedYear}.`);
+      return;
+    }
+
+    const targetYear = requestedYear || selectedYear;
+    if (requestedYear && requestedYear !== selectedYear) {
+      setSelectedYear(requestedYear);
+      const matchingGroupMonth =
+        monthIndex >= 0 &&
+        selectedGroupId &&
+        attendance.some((record) => {
+          const worker = workersById.get(record.worker_id);
+          return (
+            worker?.group_id === selectedGroupId &&
+            record.work_date.startsWith(
+              `${requestedYear}-${String(monthIndex + 1).padStart(2, "0")}`
+            )
+          );
+        });
+
+      if (matchingGroupMonth) {
+        setSubmittedMonthSearch(MONTHS[monthIndex].toLowerCase());
+        setSearchError("");
+      } else {
+        setSelectedGroupId(null);
+        setSubmittedMonthSearch("");
+      }
+
+      if (monthIndex >= 0 && !matchingGroupMonth) {
+        setSearchError(
+          `Choose a group with ${MONTHS[monthIndex]} records for ${requestedYear}.`
+        );
+      } else if (monthIndex < 0) {
+        setSearchError("");
+      }
       return;
     }
 
     if (monthIndex >= 0) {
-      const monthNumber = String(monthIndex + 1).padStart(2, "0");
-      const matchingYears = availableYears.filter((year) =>
-        recordedMonthKeys.has(`${year}-${monthNumber}`)
-      );
-      const targetYear =
-        requestedYear ||
-        (matchingYears.includes(effectiveYear)
-          ? effectiveYear
-          : matchingYears[0]);
-      const targetMonthKey = targetYear
-        ? `${targetYear}-${monthNumber}`
-        : "";
-
-      if (!targetYear || !recordedMonthKeys.has(targetMonthKey)) {
+      const monthKey = `${targetYear}-${String(monthIndex + 1).padStart(2, "0")}`;
+      if (!recordedMonths.some((month) => month.key === monthKey)) {
+        setSubmittedMonthSearch(MONTHS[monthIndex].toLowerCase());
         setSearchError(
-          `No records found for ${MONTHS[monthIndex]}${requestedYear ? ` ${requestedYear}` : ""}.`
+          `No attendance records were found for ${MONTHS[monthIndex]} ${targetYear}.`
         );
         return;
       }
-
-      setSelectedYear(targetYear);
-      setSelectedMonthKey(targetMonthKey);
+      setSubmittedMonthSearch(MONTHS[monthIndex].toLowerCase());
       setSearchError("");
       return;
     }
 
     if (requestedYear) {
-      setSelectedYear(requestedYear);
-      setSelectedMonthKey(null);
+      setSelectedGroupId(null);
+      setSubmittedMonthSearch("");
       setSearchError("");
       return;
     }
 
-    setSearchError("Search by a year or a month name, such as January 2026.");
+    setSubmittedMonthSearch(monthToken);
+    setSearchError(
+      recordedMonths.some((month) =>
+        month.name.toLowerCase().includes(monthToken)
+      )
+        ? ""
+        : `No attendance records were found for "${query}".`
+    );
   }
 
   async function handleLogout() {
@@ -554,10 +642,10 @@ function AttendanceHistory() {
         <header className="attendance-history-heading">
           <div>
             <span className="attendance-history-eyebrow">
-              SUPERVISOR WORKSPACE
+              SUPERVISOR ATTENDANCE HISTORY
             </span>
-            <h1>Attendance Records</h1>
-            <p>View the saved attendance entries for your groups by year.</p>
+            <h1>Attendance History</h1>
+            <p>Review attendance saved for your assigned groups, year by year.</p>
           </div>
           <button
             type="button"
@@ -584,83 +672,44 @@ function AttendanceHistory() {
           </div>
         )}
 
-        <section
-          className="attendance-history-filters"
-          aria-label="Attendance record filters"
-        >
-          <div className="attendance-history-group-filter">
-            <label htmlFor="attendance-history-group">Group</label>
-            <select
-              id="attendance-history-group"
-              value={selectedGroup}
-              onChange={(event) => {
-                setSelectedGroup(event.target.value);
-                setSelectedYear(currentYear);
-                setSelectedMonthKey(null);
-                setSearchError("");
-              }}
-              disabled={loading || groups.length === 0}
-            >
-              <option value="all">All groups</option>
-              {groups.map((group) => (
-                <option
-                  key={group.id}
-                  value={group.id}
-                  className="notranslate"
-                  translate="no"
-                >
-                  {group.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <form className="attendance-history-search" onSubmit={handleSearch}>
-            <label htmlFor="attendance-record-search">Search month or year</label>
-            <div>
-              <input
-                id="attendance-record-search"
-                type="search"
-                value={searchTerm}
-                onChange={(event) => {
-                  setSearchTerm(event.target.value);
-                  setSearchError("");
-                }}
-                placeholder="e.g. January 2026"
-              />
-              <button type="submit" disabled={loading || availableYears.length === 0}>
-                <Search size={15} />
-                Search
-              </button>
+        {!loading && availableYears.length > 0 && (
+          <section className="attendance-history-hierarchy">
+            <div className="attendance-history-section-heading">
+              <div>
+                <span className="attendance-history-eyebrow">ARCHIVE</span>
+                <h2>Choose a year</h2>
+                <p>Select a year to see the groups with saved attendance.</p>
+              </div>
             </div>
-            {searchError && (
-              <span className="attendance-history-search-error" role="status">
-                {searchError}
-              </span>
-            )}
-          </form>
-
-          <div className="attendance-history-year-picker">
-            <span>Select year</span>
-            <div role="group" aria-label="Attendance year">
+            <div className="attendance-history-year-cards">
               {availableYears.map((year) => (
                 <button
                   key={year}
                   type="button"
-                  className={year === effectiveYear ? "is-active" : ""}
-                  aria-pressed={year === effectiveYear}
+                  className={`attendance-history-year-card ${
+                    year === selectedYear ? "is-active" : ""
+                  }`}
+                  aria-pressed={year === selectedYear}
                   onClick={() => {
                     setSelectedYear(year);
-                    setSelectedMonthKey(null);
+                    setSelectedGroupId(null);
+                    setSubmittedMonthSearch("");
+                    setMonthSearch("");
                     setSearchError("");
                   }}
                 >
-                  {year}
+                  <CalendarRange size={21} />
+                  <strong>{year}</strong>
+                  <span>
+                    {year === selectedYear
+                      ? "Selected year"
+                      : "View group records"}
+                  </span>
                 </button>
               ))}
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {loading ? (
           <div className="attendance-history-empty" role="status">
@@ -673,46 +722,171 @@ function AttendanceHistory() {
             <h2>No groups assigned</h2>
             <p>Attendance records will appear here when you have an assigned group.</p>
           </div>
-        ) : workersInView.length === 0 ? (
+        ) : workers.length === 0 ? (
           <div className="attendance-history-empty">
             <Users size={30} />
             <h2>No workers yet</h2>
             <p>Add workers to your group to start recording attendance.</p>
           </div>
-        ) : !effectiveYear ? (
+        ) : availableYears.length === 0 ? (
           <div className="attendance-history-empty">
             <Users size={30} />
             <h2>No saved attendance yet</h2>
-            <p>A year will appear here after attendance is recorded for this group.</p>
+            <p>A year will appear here after attendance is recorded for your groups.</p>
+          </div>
+        ) : !selectedYear ? (
+          <div className="attendance-history-empty">
+            <CalendarRange size={30} />
+            <h2>Select an attendance year</h2>
+            <p>Choose a year above to browse its groups and monthly records.</p>
           </div>
         ) : (
-          <section
+          <>
+            <section
+              className="attendance-history-hierarchy"
+              aria-label={`${selectedYear} attendance groups`}
+            >
+              <div className="attendance-history-section-heading">
+                <div>
+                  <span className="attendance-history-eyebrow">{selectedYear} ARCHIVE</span>
+                  <h2>Choose a group</h2>
+                  <p>Only groups with saved attendance in this year are shown.</p>
+                </div>
+              </div>
+              {groupsForYear.length === 0 ? (
+                <div className="attendance-history-empty">
+                  <Users size={28} />
+                  <h3>No group records for {selectedYear}</h3>
+                  <p>Choose another year to see saved attendance.</p>
+                </div>
+              ) : (
+                <div className="attendance-history-group-cards">
+                  {groupsForYear.map((group) => {
+                    const stats = groupStatsForYear.get(group.id);
+                    const employeeCount = stats?.employeeIds.size || 0;
+                    return (
+                      <button
+                        className="attendance-history-group-card"
+                        key={group.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedGroupId(group.id);
+                          setMonthSearch("");
+                          setSubmittedMonthSearch("");
+                          setSearchError("");
+                          setWorkerSearch("");
+                          setStatusFilter("all");
+                        }}
+                      >
+                        <span className="attendance-history-group-card-icon">
+                          <Users size={20} />
+                        </span>
+                        <span className="attendance-history-group-card-content">
+                          <strong className="notranslate" translate="no">
+                            {group.name}
+                          </strong>
+                          <span>
+                            Supervisor:{" "}
+                            <span className="notranslate" translate="no">
+                              {profile?.full_name || "Supervisor"}
+                            </span>
+                          </span>
+                          <span className="attendance-history-group-card-stats">
+                            {employeeCount} {employeeCount === 1 ? "employee" : "employees"}
+                            <span aria-hidden="true">·</span>
+                            {stats?.recordCount || 0} attendance records
+                          </span>
+                        </span>
+                        <CalendarDays size={18} aria-hidden="true" />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            {searchError && !selectedGroup && (
+              <p className="attendance-history-search-error" role="status">
+                {searchError}
+              </p>
+            )}
+
+            {selectedGroup && (
+            <section
             className="attendance-archive-year"
-            aria-label={`${effectiveYear} monthly attendance`}
+            aria-label={`${selectedYear} monthly attendance`}
           >
             <header className="attendance-archive-year-heading">
               <div>
-                <h2>{effectiveYear} attendance</h2>
+                <h2>{selectedYear} attendance</h2>
                 <p>
-                  {selectedGroup === "all"
-                    ? "All assigned groups"
-                    : (
-                      <span className="notranslate" translate="no">
-                        {groupsInView[0]?.name}
-                      </span>
-                    )}
+                  <span className="notranslate" translate="no">
+                    {selectedGroup.name}
+                  </span>
                 </p>
               </div>
-              <span>
-                {availableYears.length} year
-                {availableYears.length === 1 ? "" : "s"} with saved attendance
-              </span>
+              <div className="attendance-history-archive-actions">
+                <button
+                  type="button"
+                  className="attendance-history-back"
+                  onClick={() => {
+                    setSelectedGroupId(null);
+                    setMonthSearch("");
+                    setSubmittedMonthSearch("");
+                    setSearchError("");
+                  }}
+                >
+                  <ArrowLeft size={15} />
+                  My groups
+                </button>
+                <button
+                  type="button"
+                  className="attendance-history-export"
+                  onClick={() => exportYearCsv()}
+                >
+                  <Download size={15} />
+                  Export year CSV
+                </button>
+              </div>
             </header>
 
             <section
               className="attendance-history-record-controls"
               aria-label="Filter attendance records"
             >
+              <form
+                className="attendance-history-search"
+                onSubmit={handleMonthSearch}
+              >
+                <label htmlFor="attendance-record-search">
+                  Search recorded months
+                </label>
+                <div>
+                  <input
+                    id="attendance-record-search"
+                    type="search"
+                    value={monthSearch}
+                    onChange={(event) => {
+                      setMonthSearch(event.target.value);
+                      setSearchError("");
+                    }}
+                    placeholder={`e.g. January ${selectedYear}`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={recordedMonths.length === 0}
+                  >
+                    <Search size={15} />
+                    Search
+                  </button>
+                </div>
+                {searchError && (
+                  <span className="attendance-history-search-error" role="status">
+                    {searchError}
+                  </span>
+                )}
+              </form>
+
               <label className="attendance-history-worker-search">
                 <span>Search workers</span>
                 <div>
@@ -764,7 +938,7 @@ function AttendanceHistory() {
                 <section className="attendance-archive-month" key={month.key}>
                   <header className="attendance-archive-month-heading">
                     <div>
-                      <h3>{month.name} {effectiveYear}</h3>
+                      <h3>{month.name} {selectedYear}</h3>
                       <span className="attendance-archive-month-note">
                         No-record counts cover dates through today only.
                       </span>
@@ -785,13 +959,11 @@ function AttendanceHistory() {
                       groupWorkers,
                       month
                     );
-                    const stats = getGroupMonthStats(groupWorkers, month);
-                    const signedCount = groupWorkers.filter(
-                      (worker) =>
-                        signaturesByWorkerMonth.get(
-                          `${worker.id}:${month.key}`
-                        )?.status === "signed"
-                    ).length;
+                    const summary = monthSummaries.find(
+                      (item) => item.key === month.key
+                    );
+                    const stats = summary?.stats || getGroupMonthStats(groupWorkers, month);
+                    const signedCount = summary?.signedCount || 0;
 
                     return (
                       <section
@@ -841,7 +1013,7 @@ function AttendanceHistory() {
                             <div
                               className="attendance-archive-table-wrap"
                               role="region"
-                              aria-label={`${month.name} ${effectiveYear}, ${group.name} attendance table`}
+                              aria-label={`${month.name} ${selectedYear}, ${group.name} attendance table`}
                               tabIndex={0}
                             >
                               <table className="attendance-archive-table">
@@ -972,6 +1144,8 @@ function AttendanceHistory() {
               ))}
             </div>
           </section>
+            )}
+          </>
         )}
       </main>
       <SupervisorFooter />
