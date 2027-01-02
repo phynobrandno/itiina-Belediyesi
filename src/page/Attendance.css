@@ -232,11 +232,42 @@ body {
   color: #36a895;
 }
 
+.attendance-month-nav {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #d7e7e0;
+  border-radius: 8px;
+  background: #fff;
+  color: #246f64;
+  cursor: pointer;
+}
+
+.attendance-month-nav:hover:not(:disabled) {
+  border-color: #36a895;
+  background: #eff9f5;
+}
+
+.attendance-month-nav:focus-visible {
+  outline: 2px solid rgba(54, 181, 163, 0.45);
+  outline-offset: 2px;
+}
+
+.attendance-month-nav:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .attendance-month-input strong {
+  flex: 1;
   min-width: 0;
   color: #246f64;
   font-size: 14px;
   font-weight: 850;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 

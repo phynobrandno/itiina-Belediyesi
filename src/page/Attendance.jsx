@@ -89,6 +89,13 @@ function getMonthDates(month) {
   );
 }
 
+function shiftMonth(month, amount) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const shifted = new Date(year, monthNumber - 1 + amount, 1);
+
+  return `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, "0")}`;
+}
+
 function getMonthWeeks(month) {
   const dates = getMonthDates(month);
   const weeks = [];
@@ -212,6 +219,7 @@ function Attendance() {
   const [today, setToday] = useState(getToday());
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
+  const currentMonth = today.slice(0, 7);
 
   const [workerName, setWorkerName] = useState("");
 
@@ -281,7 +289,6 @@ function Attendance() {
       const current = getToday();
 
       setToday(current);
-      setSelectedMonth(current.slice(0, 7));
     }, 30000);
 
     return () => clearInterval(interval);
@@ -866,11 +873,21 @@ function Attendance() {
 
   async function handleRefresh() {
     setToday(getToday());
-    setSelectedMonth(getCurrentMonth());
     setError("");
     setSuccess("");
 
     await loadWorkersAndAttendance();
+  }
+
+  function changeMonth(amount) {
+    setSelectedMonth((current) => {
+      const nextMonth = shiftMonth(current, amount);
+      return nextMonth > currentMonth ? current : nextMonth;
+    });
+    setSelectedWeekIndex(0);
+    setAttendanceSubmitPrompt(null);
+    setError("");
+    setSuccess("");
   }
 
   /* =====================================================
@@ -1807,9 +1824,34 @@ function Attendance() {
           <div className="attendance-filter">
             <label>Attendance Month</label>
 
-            <div className="attendance-month-input">
+            <div className="attendance-month-input" aria-label="Attendance month">
+              <button
+                type="button"
+                className="attendance-month-nav"
+                onClick={() => changeMonth(-1)}
+                disabled={loading || submittingAttendance || Boolean(savingCell)}
+                aria-label={`Go to previous month, ${formatMonth(shiftMonth(selectedMonth, -1))}`}
+                title="Previous month"
+              >
+                <ChevronLeft size={18} />
+              </button>
               <CalendarDays size={18} />
-              <strong>{formatMonth(selectedMonth)}</strong>
+              <strong aria-live="polite">{formatMonth(selectedMonth)}</strong>
+              <button
+                type="button"
+                className="attendance-month-nav"
+                onClick={() => changeMonth(1)}
+                disabled={
+                  loading ||
+                  submittingAttendance ||
+                  Boolean(savingCell) ||
+                  selectedMonth >= currentMonth
+                }
+                aria-label={`Go to next month, ${formatMonth(shiftMonth(selectedMonth, 1))}`}
+                title="Next month"
+              >
+                <ChevronRight size={18} />
+              </button>
             </div>
           </div>
         </section>
